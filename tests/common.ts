@@ -1,11 +1,12 @@
 import { expect, type Page } from "@playwright/test"
 
-/** the language the app reads back on the next load. */
-export const LANGUAGE_KEY = "language"
+/**
+ * the language the app reads back on the next load
+ */
+const LANGUAGE_KEY = "language"
 
 /**
- * the native pickers cannot be driven from a test, and the fallbacks they hide
- * can: a hidden file input on the way in, a download on the way out.
+ * a hidden file input on the way in, a download on the way out
  */
 export async function openApp(page: Page, language = "en"): Promise<void> {
 	await page.addInitScript(
@@ -32,12 +33,16 @@ export function primaryKey(page: Page): Promise<string> {
 	)
 }
 
-/** the third status bar cell, which reads "<width> x <height>px". */
+/**
+ * the third status bar cell, which reads "<width> x <height>px"
+ */
 export function documentSize(page: Page) {
 	return page.locator(".status-bar__cell").nth(2)
 }
 
-/** hands the app a picture the way a file input would. */
+/**
+ * hands the app a picture the way a file input would
+ */
 export async function openPicture(
 	page: Page,
 	file: Buffer,
@@ -50,7 +55,9 @@ export async function openPicture(
 	await picked.setFiles({ name, mimeType: "image/png", buffer: file })
 }
 
-/** saves through the download the app falls back to without a picker. */
+/**
+ * saves through the download the app falls back to without a picker
+ */
 export async function savePicture(page: Page): Promise<Buffer> {
 	const download = page.waitForEvent("download")
 	await page.keyboard.press(`${await primaryKey(page)}+s`)
@@ -59,7 +66,9 @@ export async function savePicture(page: Page): Promise<Buffer> {
 	return readFile(saved)
 }
 
-/** one pixel of a png, decoded in the page rather than by hand in node. */
+/**
+ * one pixel of a png, decoded in the page rather than by hand in node
+ */
 export function pixelOf(
 	page: Page,
 	file: Buffer,
@@ -67,7 +76,7 @@ export function pixelOf(
 	y: number,
 ): Promise<number[]> {
 	return page.evaluate(
-		async ({ base64, at }) => {
+		async ({ at, base64 }) => {
 			const bytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0))
 			const bitmap = await createImageBitmap(new Blob([bytes]))
 			const canvas = document.createElement("canvas")

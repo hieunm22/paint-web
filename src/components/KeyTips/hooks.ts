@@ -100,7 +100,7 @@ export function useKeyTips(): KeyTipTarget[] {
 		}
 
 		const back = () => {
-			const { openMenu, backstageOpen, ribbon } = store.getState().ui
+			const { backstageOpen, openMenu, ribbon } = store.getState().ui
 
 			if (topKeyTipMenu()) {
 				if (openMenu) dispatch(closeMenu())

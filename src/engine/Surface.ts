@@ -4,18 +4,33 @@ import { needsVirtual, viewWindow, wholeDocument } from "engine/virtual"
 import type {
 	RGBA,
 	Size,
-	SurfaceContexts,
 	SurfaceLayers,
-	SurfaceStore,
 } from "types/engine.types"
 import type { Rect } from "types/store.types"
+
+interface SurfaceContexts {
+	base: CanvasRenderingContext2D
+	preview: CanvasRenderingContext2D
+	overlay: CanvasRenderingContext2D
+}
+
+/**
+ * where the picture is really held. a document small enough draws into the dom
+ * canvases themselves; a larger one draws into a detached pair
+ */
+interface SurfaceStore {
+	base: HTMLCanvasElement
+	preview: HTMLCanvasElement
+	baseCtx: CanvasRenderingContext2D
+	previewCtx: CanvasRenderingContext2D
+}
 
 const EMPTY: Size = { width: 0, height: 0 }
 const NOWHERE: Rect = { x: 0, y: 0, w: 0, h: 0 }
 
 /**
- * no willReadFrequently here: it pins the surface to the CPU and costs well over
- * a hundred megabytes on a large document. pixel reads get a small scratch canvas.
+ * it pins the surface to the CPU and costs well over a hundred megabytes on a
+ * large document. pixel reads get a small scratch canvas
  */
 function context2d(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
 	const ctx = canvas.getContext("2d")
@@ -23,7 +38,9 @@ function context2d(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
 	return ctx
 }
 
-/** detached copy of a canvas, used to carry pixels across a resize. */
+/**
+ * detached copy of a canvas, used to carry pixels across a resize
+ */
 function copyOf(source: HTMLCanvasElement): HTMLCanvasElement | null {
 	if (source.width === 0 || source.height === 0) return null
 
@@ -41,7 +58,9 @@ function detachedCanvas(width: number, height: number): HTMLCanvasElement {
 	return canvas
 }
 
-/** one window blit, squares kept square whichever way the zoom goes. */
+/**
+ * one window blit, squares kept square whichever way the zoom goes
+ */
 function blit(
 	target: CanvasRenderingContext2D,
 	source: HTMLCanvasElement,
@@ -56,29 +75,30 @@ function blit(
 	target.drawImage(source, box.x, box.y, box.w, box.h, 0, 0, width, height)
 }
 
-/**
- * drives the three stacked canvases of one document. base keeps the committed
- * bitmap, preview the stroke in progress, overlay the screen-space chrome.
- *
- * a document too large for the dom, or one zoomed far in, keeps its two
- * picture layers detached and shows the visible part through a window.
- */
 export class Surface {
 	private layers: SurfaceLayers | null = null
 	private ctx: SurfaceContexts | null = null
-	/** where the picture really lives, which is the dom canvas when direct. */
+	/**
+	 * where the picture really lives, which is the dom canvas when direct
+	 */
 	private store: SurfaceStore | null = null
 	private docSize: Size = EMPTY
 	private overlayCss: Size = EMPTY
 	private scratch: CanvasRenderingContext2D | null = null
-	/** the cursor last written, which keeps a pointer move off the dom. */
+	/**
+	 * the cursor last written, which keeps a pointer move off the dom
+	 */
 	private cursor = ""
 	private virtual = false
 	private zoom = 1
-	/** what the viewport shows in image pixels, null until it reports. */
+	/**
+	 * what the viewport shows in image pixels, null until it reports
+	 */
 	private view: Rect | null = null
 	private window: Rect = NOWHERE
-	/** set by the drawing getters: nothing reaches the picture without one. */
+	/**
+	 * nothing reaches the picture without one
+	 */
 	private stale = false
 	private repaint: number | null = null
 
@@ -112,12 +132,16 @@ export class Surface {
 		return this.ctx !== null
 	}
 
-	/** document size in image pixels. */
+	/**
+	 * document size in image pixels
+	 */
 	get documentSize(): Size {
 		return this.docSize
 	}
 
-	/** overlay size in css pixels, which is what callers draw in. */
+	/**
+	 * overlay size in css pixels, which is what callers draw in
+	 */
 	get overlaySize(): Size {
 		return this.overlayCss
 	}
@@ -157,7 +181,9 @@ export class Surface {
 		this.present()
 	}
 
-	/** paints the window now if anything has touched the picture since the last. */
+	/**
+	 * paints the window now if anything has touched the picture since the last
+	 */
 	flush(): void {
 		if (this.stale) this.present()
 	}
@@ -166,7 +192,7 @@ export class Surface {
 	 * sizes the picture layers in image pixels, never scaled by devicePixelRatio.
 	 * old pixels stay anchored top-left and the new area comes out white, like Paint.
 	 */
-	resizeDocument({ width, height }: Size): void {
+	resizeDocument({ height, width }: Size): void {
 		if (!this.layers) return
 		if (width === this.docSize.width && height === this.docSize.height) return
 
@@ -195,21 +221,24 @@ export class Surface {
 		this.present()
 	}
 
-	/** puts a whole saved bitmap back, which is how a size change undoes. */
+	/**
+	 * puts a whole saved bitmap back, which is how a size change undoes
+	 */
 	restoreDocument(data: ImageData): void {
 		this.resizeLayers(data.width, data.height)
 		this.store?.baseCtx.putImageData(data, 0, 0)
 		this.present()
 	}
 
-	/** detached copy of the committed bitmap, which a transform reads from. */
+	/**
+	 * detached copy of the committed bitmap, which a transform reads from
+	 */
 	snapshot(): HTMLCanvasElement | null {
 		return this.store ? copyOf(this.store.base) : null
 	}
 
 	/**
-	 * draws the whole picture into a box of another canvas, the stroke in
-	 * progress included: a thumbnail has to follow the hand that is drawing.
+	 * a thumbnail has to follow the hand that is drawing
 	 */
 	drawInto(target: CanvasRenderingContext2D, box: Rect): void {
 		const { store } = this
@@ -220,11 +249,11 @@ export class Surface {
 	}
 
 	/**
-	 * overlay lives in screen space: its bitmap is device pixels while the
-	 * transform lets callers keep drawing in css pixels.
+	 * its bitmap is device pixels while the transform lets callers keep drawing
+	 * in css pixels
 	 */
-	resizeOverlay({ width, height }: Size): void {
-		const { layers, ctx } = this
+	resizeOverlay({ height, width }: Size): void {
+		const { ctx, layers } = this
 		if (!layers || !ctx) return
 
 		const dpr = window.devicePixelRatio || 1
@@ -234,17 +263,21 @@ export class Surface {
 		this.overlayCss = { width, height }
 	}
 
-	/** committed pixels of a box, clipped by the caller to the document. */
+	/**
+	 * committed pixels of a box, clipped by the caller to the document
+	 */
 	readRegion({
+		h,
+		w,
 		x,
 		y,
-		w,
-		h,
 	}: Rect): ImageData | null {
 		return this.store?.baseCtx.getImageData(x, y, w, h) ?? null
 	}
 
-	/** writes pixels back at an image-space position, replacing what was there. */
+	/**
+	 * writes pixels back at an image-space position, replacing what was there
+	 */
 	writeRegion(data: ImageData, x: number, y: number): void {
 		this.store?.baseCtx.putImageData(data, x, y)
 		this.present()
@@ -281,17 +314,19 @@ export class Surface {
 	}
 
 	clearPreview(): void {
-		const { width, height } = this.docSize
+		const { height, width } = this.docSize
 		this.store?.previewCtx.clearRect(0, 0, width, height)
 		this.present()
 	}
 
 	clearOverlay(): void {
-		const { width, height } = this.overlayCss
+		const { height, width } = this.overlayCss
 		this.ctx?.overlay.clearRect(0, 0, width, height)
 	}
 
-	/** bakes preview into base, which is how a stroke becomes permanent. */
+	/**
+	 * bakes preview into base, which is how a stroke becomes permanent
+	 */
 	commitPreview(): void {
 		const { store } = this
 		if (!store) return
@@ -300,10 +335,12 @@ export class Surface {
 		this.clearPreview()
 	}
 
-	/** repaints the whole document white, dropping every committed pixel. */
+	/**
+	 * repaints the whole document white, dropping every committed pixel
+	 */
 	clearDocument(): void {
 		const { store } = this
-		const { width, height } = this.docSize
+		const { height, width } = this.docSize
 		if (!store) return
 
 		store.baseCtx.fillStyle = PAPER_COLOR
@@ -351,14 +388,13 @@ export class Surface {
 	}
 
 	/**
-	 * moves the picture onto the layers the chosen mode draws into. the old
-	 * pixels ride across on a copy: a zoom step must not wipe the canvas.
+	 * a zoom step must not wipe the canvas
 	 */
 	private buildStore(virtual: boolean): void {
 		const { layers } = this
 		if (!layers) return
 
-		const { width, height } = this.docSize
+		const { height, width } = this.docSize
 		const oldBase = this.store ? copyOf(this.store.base) : null
 		const oldPreview = this.store ? copyOf(this.store.preview) : null
 
@@ -389,7 +425,9 @@ export class Surface {
 		if (oldPreview) this.store.previewCtx.drawImage(oldPreview, 0, 0)
 	}
 
-	/** the css box of the two picture layers, which the frame is measured in. */
+	/**
+	 * the css box of the two picture layers, which the frame is measured in
+	 */
 	private placeWindow(): void {
 		const { layers } = this
 		if (!layers) return
@@ -416,7 +454,7 @@ export class Surface {
 		this.cancelRepaint()
 		this.stale = false
 
-		const { layers, ctx, store } = this
+		const { ctx, layers, store } = this
 		if (!layers || !ctx || !store || !this.virtual) return
 
 		const box = this.window

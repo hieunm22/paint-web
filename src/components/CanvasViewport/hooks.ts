@@ -6,23 +6,22 @@ import {
 	useRef,
 	useState,
 	useSyncExternalStore,
+
 	type ChangeEvent,
 	type PointerEvent,
 	type RefObject,
 } from "react"
-import { HAS_RAW_POINTER, TEXT_PADDING } from "common/constant"
-import {
-	CANVAS_MARGIN,
-	THUMBNAIL_FRAME,
-	THUMBNAIL_INTERVAL_MS,
-	THUMBNAIL_PULL,
-	WHEEL_NOTCH,
-} from "./constant"
-import { isSecondaryButton } from "common/platform"
+import { TEXT_PADDING } from "common/constant"
+import { CANVAS_MARGIN } from "./constant"
 import { writeSettings } from "common/settings"
 import {
-	boxToThumb,
+	coalescedPoints,
+	discardFrame,
+	drawThumbnail,
 	fittedBox,
+	modifiersOf,
+	paneOffset,
+	pointOf,
 	resizedDocument,
 	screenToImage,
 	thumbnailBox,
@@ -32,15 +31,9 @@ import {
 import { getCursor, reportCursor, subscribeCursor } from "engine/cursor"
 import { getOverlayState, subscribeOverlay } from "engine/overlay"
 import { paint } from "engine/PaintEngine"
-import { penPressure, penTilt, smoothPressure } from "engine/pressure"
 import { useAppDispatch } from "store/hooks"
 import { zoomAround } from "store/slices/viewSlice"
-import type {
-	Modifiers,
-	OverlayState,
-	Size,
-	StrokePoint,
-} from "types/engine.types"
+import type { OverlayState, Size } from "types/engine.types"
 import type {
 	Point,
 	Rect,
@@ -49,24 +42,102 @@ import type {
 	ZoomFocus,
 } from "types/store.types"
 import type {
+	CanvasPointerEvent,
 	HandlePosition,
 	NativePointer,
 	PointerBatch,
-	ResizeSession,
 	RulerOrientation,
-	TextDragSession,
-	ThumbnailResize,
-	ThumbnailResizeSession,
+	ThumbnailCorner,
 } from "./types"
 
-type CanvasPointerEvent = PointerEvent<HTMLCanvasElement>
+/**
+ * live handle drag, kept in a ref to stop pointer moves re-rendering
+ */
+interface ResizeSession {
+	pointerId: number
+	handle: HandlePosition
+	/**
+	 * where the pointer went down, in client pixels
+	 */
+	start: Point
+	/**
+	 * the paper the drag has reached, committed when the pointer lifts
+	 */
+	size: Size
+}
 
-/** what the pane measures before the first layout has run. */
+interface ThumbnailResize {
+	corner: ThumbnailCorner
+	/**
+	 * the width the panel stands at, which the drag carries on from
+	 */
+	width: number
+	doc: Size
+	/**
+	 * the largest the panel may grow, which the drawing area sets
+	 */
+	max: Size
+	onResize: (width: number) => void
+}
+
+/**
+ * live thumbnail grip drag, kept in a ref to stop pointer moves re-rendering
+ */
+interface ThumbnailResizeSession {
+	pointerId: number
+	/**
+	 * where the pointer went down, in client pixels
+	 */
+	start: Point
+	/**
+	 * the width the grip began at, and the one it has reached
+	 */
+	width: number
+	next: number
+}
+
+/**
+ * live text box drag, kept in a ref to stop pointer moves re-rendering
+ */
+interface TextDragSession {
+	pointerId: number
+	start: Point
+	/**
+	 * the corner the box sat at when the drag began, in image pixels
+	 */
+	origin: Point
+}
+
+const HAS_RAW_POINTER =
+	typeof window !== "undefined" && "onpointerrawupdate" in window
+
+/**
+ * wheel travel in pixels that counts as one notch. a mouse sends a whole
+ * notch at a time; a trackpad pinch sends many small ones that add up here.
+ */
+const WHEEL_NOTCH = 50
+
+const THUMBNAIL_PULL: Record<ThumbnailCorner, Point> = {
+	nw: { x: -1, y: -1 },
+	ne: { x: 1, y: -1 },
+	se: { x: 1, y: 1 },
+	sw: { x: -1, y: 1 },
+}
+
+/**
+ * the engine draws outside react, and this is often enough to follow a stroke
+ * without costing a frame of it
+ */
+const THUMBNAIL_INTERVAL_MS = 100
+
+/**
+ * what the pane measures before the first layout has run
+ */
 const EMPTY_PANE: Size = { width: 0, height: 0 }
 
 /**
  * keeps the engine's surface in step with the document and the viewport.
- * the engine owns the canvas bitmaps, react only sets their css size.
+ * the engine owns the canvas bitmaps, react only sets their css size
  */
 export function useSurface(width: number, height: number) {
 	const baseRef = useRef<HTMLCanvasElement>(null)
@@ -88,7 +159,7 @@ export function useSurface(width: number, height: number) {
 		paint.resizeDocument({ width, height })
 	}, [width, height])
 
-	// the overlay is screen-sized: it follows the pane rather than the document
+	// it follows the pane rather than the document
 	useEffect(() => {
 		const pane = paneRef.current
 		if (!pane) return
@@ -107,7 +178,7 @@ export function useSurface(width: number, height: number) {
 
 /**
  * tells the engine what the viewport shows. a large picture, or one zoomed far
- * in, keeps only that part in the dom, and a scroll has to carry the window.
+ * in, keeps only that part in the dom, and a scroll has to carry the window
  */
 export function useVirtualView(
 	viewportRef: RefObject<HTMLDivElement>,
@@ -136,8 +207,7 @@ export function useVirtualView(
 }
 
 /**
- * drives the engine straight from the pointer, dispatching nothing: a move
- * must not re-render the app. memoised to keep one handler identity.
+ * a move must not re-render the app. memoised to keep one handler identity
  */
 export function usePointerTools(
 	zoom: number,
@@ -173,7 +243,9 @@ export function usePointerTools(
 			held.rect = null
 		}
 
-		/** the positions of one event, queued for the frame that draws them. */
+		/**
+		 * the positions of one event, queued for the frame that draws them
+		 */
 		const sample = (e: NativePointer, rect: DOMRect) => {
 			const held = batch.current
 			const points = coalescedPoints(e, rect, zoom, held)
@@ -182,17 +254,23 @@ export function usePointerTools(
 			if (held.frame === null) held.frame = requestAnimationFrame(draw)
 		}
 
-		/** a palm on the tablet is a touch beside a pen, and draws nothing. */
+		/**
+		 * a palm on the tablet is a touch beside a pen, and draws nothing
+		 */
 		const rejected = (e: NativePointer | CanvasPointerEvent) =>
 			batch.current.penActive && e.pointerType === "touch"
 
-		/** an event from a finger that joined a gesture another pointer owns. */
+		/**
+		 * an event from a finger that joined a gesture another pointer owns
+		 */
 		const foreign = (e: CanvasPointerEvent) =>
 			batch.current.pointerId !== null &&
 			batch.current.pointerId !== e.pointerId
 
 		return {
-			/** chromium reports between frames, ahead of the next pointermove. */
+			/**
+			 * chromium reports between frames, ahead of the next pointermove
+			 */
 			raw: (e: NativePointer) => {
 				const held = batch.current
 				const rect = held.rect
@@ -216,8 +294,6 @@ export function usePointerTools(
 					const held = batch.current
 					held.pointerId = e.pointerId
 					held.penActive = e.pointerType === "pen"
-					// measured once: a raw listener firing at 1000 hz must not
-					// ask the layout where the canvas is on every sample
 					held.rect = e.currentTarget.getBoundingClientRect()
 					e.currentTarget.setPointerCapture(e.pointerId)
 					paint.begin(pointOf(e, zoom, held), modifiersOf(e))
@@ -233,8 +309,6 @@ export function usePointerTools(
 						drawing && HAS_RAW_POINTER
 							? []
 							: coalescedPoints(e.nativeEvent, rect, zoom, held)
-					// a plain position for the hover: folding this sample into the
-					// pressure filter as well would count it twice
 					const at =
 						points[points.length - 1] ??
 						screenToImage(
@@ -255,8 +329,6 @@ export function usePointerTools(
 				onPointerUp: (e: CanvasPointerEvent) => {
 					if (rejected(e) || foreign(e)) return
 
-					// what is still buffered belongs to this stroke, not to the frame
-					// that would land after it ends
 					discardFrame(batch.current)
 					draw()
 					const held = batch.current
@@ -291,11 +363,6 @@ export function usePointerTools(
 	}, [tools, previewRef])
 
 	return tools.props
-}
-
-function discardFrame(held: PointerBatch): void {
-	if (held.frame !== null) cancelAnimationFrame(held.frame)
-	held.frame = null
 }
 
 export function useZoomFocus(focus: ZoomFocus | null) {
@@ -355,14 +422,16 @@ export function useWheelZoom(
 	}, [viewportRef, zoom, dispatch])
 }
 
-/** guidance one tool drew must not outlive the switch to another. */
+/**
+ * guidance one tool drew must not outlive the switch to another
+ */
 export function useOverlayReset(tool: ToolId) {
 	useEffect(() => paint.clearOverlay(), [tool])
 }
 
 /**
  * holds what is typed in the text box and hands it to the engine, which keeps
- * it until something bakes it. the box follows the text down as it grows.
+ * it until something bakes it. the box follows the text down as it grows
  */
 export function useTextBox(zoom: number) {
 	const ref = useRef<HTMLTextAreaElement>(null)
@@ -386,8 +455,8 @@ export function useTextBox(zoom: number) {
 }
 
 /**
- * drags the open text box by the band around it. the engine takes the new
- * corner straight: one dispatch per pointer move would re-render the app.
+ * drags the open text box by the band around it.
+ * one dispatch per pointer move would re-render the app
  */
 export function useTextBoxDrag(box: Rect, zoom: number) {
 	const session = useRef<TextDragSession | null>(null)
@@ -435,8 +504,7 @@ export function useTextBoxDrag(box: Rect, zoom: number) {
 }
 
 /**
- * drags the paper's edge. the outline follows the pointer through the dom and
- * only the lift reaches the engine: a size per move would redraw the app.
+ * drags the paper's edge. a size per move would redraw the app
  */
 export function useDocumentResize(doc: Size, zoom: number) {
 	const previewRef = useRef<HTMLDivElement>(null)
@@ -513,7 +581,7 @@ export function useDocumentResize(doc: Size, zoom: number) {
 
 /**
  * keeps the thumbnail painted and lets its frame scroll the viewport. neither
- * the timer nor a drag goes through react.
+ * the timer nor a drag goes through react
  */
 export function useThumbnail(
 	zoom: number,
@@ -569,7 +637,9 @@ export function useThumbnail(
 	}
 }
 
-/** the visible drawing area, which is as large as the thumbnail may ever grow. */
+/**
+ * the visible drawing area, which is as large as the thumbnail may ever grow
+ */
 export function usePaneSize(scrollRef: RefObject<HTMLDivElement>): Size {
 	const [size, setSize] = useState<Size>(EMPTY_PANE)
 
@@ -591,9 +661,10 @@ export function usePaneSize(scrollRef: RefObject<HTMLDivElement>): Size {
 
 export function useThumbnailResize({
 	corner,
-	width,
 	doc,
 	max,
+	width,
+
 	onResize,
 }: ThumbnailResize) {
 	const session = useRef<ThumbnailResizeSession | null>(null)
@@ -640,7 +711,7 @@ export function useThumbnailResize({
 
 /**
  * the red mark Paint runs along both rulers at the pointer. the position goes
- * straight onto the node, which keeps a pointer move out of react's hands.
+ * straight onto the node, which keeps a pointer move out of react's hands
  */
 export function useRulerMarker(orientation: RulerOrientation, zoom: number) {
 	const ref = useRef<HTMLDivElement>(null)
@@ -670,109 +741,8 @@ export function useRulerMarker(orientation: RulerOrientation, zoom: number) {
 	return ref
 }
 
-/** the picture scaled into the box, with the viewed part framed in red. */
-function drawThumbnail(
-	target: CanvasRenderingContext2D,
-	scroller: HTMLDivElement,
-	zoom: number,
-	box: Size,
-): void {
-	const doc = paint.surface.documentSize
-	const fit = fittedBox(doc, box)
-	target.clearRect(0, 0, box.width, box.height)
-	if (!fit) return
-
-	paint.surface.drawInto(target, fit)
-
-	const view = boxToThumb(
-		visibleRect(
-			{ x: scroller.scrollLeft, y: scroller.scrollTop },
-			{ width: scroller.clientWidth, height: scroller.clientHeight },
-			zoom,
-		),
-		doc,
-		fit,
-	)
-	target.save()
-	target.strokeStyle = THUMBNAIL_FRAME
-	target.lineWidth = 1
-	target.strokeRect(
-		Math.round(view.x) + 0.5,
-		Math.round(view.y) + 0.5,
-		Math.round(Math.min(view.w, fit.w)),
-		Math.round(Math.min(view.h, fit.h)),
-	)
-	target.restore()
-}
-
-/** pointer position in the overlay's own css pixels. */
-function paneOffset(
-	e: CanvasPointerEvent,
-	paneRef: RefObject<HTMLDivElement>,
-): Point | null {
-	const pane = paneRef.current?.getBoundingClientRect()
-	return pane ? { x: e.clientX - pane.left, y: e.clientY - pane.top } : null
-}
-
 /**
- * one position with what the pen reported about the touch. the smoothed force
- * is carried on the batch: a filter needs the sample before this one.
- */
-function strokePoint(
-	e: NativePointer,
-	rect: DOMRect,
-	zoom: number,
-	held: PointerBatch,
-): StrokePoint {
-	held.pressure = smoothPressure(
-		held.pressure,
-		penPressure(e.pointerType, e.pressure),
-	)
-
-	return {
-		...screenToImage(e.clientX, e.clientY, rect, zoom, paint.surface.viewBox),
-		pressure: held.pressure,
-		tilt: penTilt(e.pointerType, e.tiltX, e.tiltY),
-	}
-}
-
-function pointOf(
-	e: CanvasPointerEvent,
-	zoom: number,
-	held: PointerBatch,
-): StrokePoint {
-	const rect = e.currentTarget.getBoundingClientRect()
-	return strokePoint(e.nativeEvent, rect, zoom, held)
-}
-
-/**
- * a pen fires far faster than the display refreshes; the browser holds the
- * intermediate positions back and hands them over with the event.
- */
-function coalescedPoints(
-	e: NativePointer,
-	rect: DOMRect,
-	zoom: number,
-	held: PointerBatch,
-): StrokePoint[] {
-	const batch = e.getCoalescedEvents?.() ?? []
-	const events = batch.length ? batch : [e]
-
-	return events.map(ev => strokePoint(ev, rect, zoom, held))
-}
-
-function modifiersOf(e: NativePointer | CanvasPointerEvent): Modifiers {
-	return {
-		secondary: isSecondaryButton(e.button, e.ctrlKey),
-		shift: e.shiftKey,
-		alt: e.altKey,
-		ctrl: e.ctrlKey,
-	}
-}
-
-/**
- * marching ants and the handles of an unfinished shape, live from the engine:
- * a drag has to redraw them without dispatching on every pointer move.
+ * a drag has to redraw them without dispatching on every pointer move
  */
 export function useOverlayState(): OverlayState {
 	return useSyncExternalStore(subscribeOverlay, getOverlayState)

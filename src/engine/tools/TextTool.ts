@@ -1,6 +1,5 @@
 import {
 	POINT_TO_PIXEL,
-	TEXT_BOX_DEFAULT,
 	TEXT_LINE_HEIGHT,
 	TEXT_PADDING,
 } from "common/constant"
@@ -13,7 +12,12 @@ import {
 import { reportTextBox } from "engine/overlay"
 import { translate } from "locales/translate"
 import { hideTextTab, showTextTab } from "store/slices/uiSlice"
-import type { Modifiers, Tool, ToolContext } from "types/engine.types"
+import type {
+	Modifiers,
+	Size,
+	Tool,
+	ToolContext,
+} from "types/engine.types"
 import type {
 	Point,
 	Rect,
@@ -21,15 +25,23 @@ import type {
 	ToolId,
 } from "types/store.types"
 
+const TEXT_BOX_DEFAULT: Size = { width: 220, height: 26 }
+
 const ORIGIN: Point = { x: 0, y: 0 }
 
-/** a drag shorter than this on either side counts as a click. */
+/**
+ * a drag shorter than this on either side counts as a click
+ */
 const MIN_DRAG = 4
 
-/** thickness of the underline and the strikethrough rules. */
+/**
+ * thickness of the underline and the strikethrough rules
+ */
 const RULE = 1
 
-/** where the strikethrough crosses the glyphs, as a fraction of the em. */
+/**
+ * where the strikethrough crosses the glyphs, as a fraction of the em
+ */
 const STRIKE_AT = 0.62
 
 /**
@@ -63,7 +75,9 @@ export class TextTool implements Tool {
 		reportTextBox(this.box)
 	}
 
-	/** a click opens a default box; a drag opens the one that was dragged. */
+	/**
+	 * a click opens a default box; a drag opens the one that was dragged
+	 */
 	end(_pt: Point, _mods: Modifiers, ctx: ToolContext): void {
 		if (!this.dragging) return
 
@@ -97,12 +111,16 @@ export class TextTool implements Tool {
 		return this.box
 	}
 
-	/** the textarea hands its value over on every keystroke, ready for the bake. */
+	/**
+	 * the textarea hands its value over on every keystroke, ready for the bake
+	 */
 	setValue(value: string): void {
 		this.value = value
 	}
 
-	/** the box is dragged by its border, carrying the text along unchanged. */
+	/**
+	 * the box is dragged by its border, carrying the text along unchanged
+	 */
 	moveTo(x: number, y: number): void {
 		if (!this.box) return
 
@@ -110,7 +128,9 @@ export class TextTool implements Tool {
 		reportTextBox(this.box)
 	}
 
-	/** the box grows downwards as the text outgrows it, the way Paint's does. */
+	/**
+	 * the box grows downwards as the text outgrows it, the way Paint's does
+	 */
 	growTo(height: number): void {
 		if (!this.box || height <= this.box.h) return
 
@@ -147,8 +167,7 @@ export class TextTool implements Tool {
 }
 
 /**
- * writes the box onto preview, which the engine then bakes into base. the
- * glyphs sit where the textarea drew them: centered in a line of their own.
+ * centered in a line of their own
  */
 function paintText(ctx: ToolContext, box: Rect, value: string): void {
 	const options = ctx.text
@@ -180,7 +199,9 @@ function paintText(ctx: ToolContext, box: Rect, value: string): void {
 	preview.restore()
 }
 
-/** the css font shorthand: style, then weight, then size and family. */
+/**
+ * style, then weight, then size and family
+ */
 function fontOf(options: TextOptions, em: number): string {
 	const style = options.italic ? "italic " : ""
 	const weight = options.bold ? "bold " : ""

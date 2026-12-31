@@ -1,4 +1,4 @@
-import { SHAPE_DEFS } from "common/constant"
+import { shapeDefs } from "common/common"
 import type { ShapeSubpath } from "types/engine.types"
 import type { Point, Rect, ShapeKind } from "types/store.types"
 
@@ -6,7 +6,6 @@ function at(x: number, y: number): Point {
 	return { x, y }
 }
 
-/** unit-box point placed in the drag box. */
 function place(p: Point, rect: Rect): Point {
 	return at(rect.x + p.x * rect.w, rect.y + p.y * rect.h)
 }
@@ -30,9 +29,8 @@ function addSubpath(path: Path2D, subpath: ShapeSubpath, rect: Rect): void {
 	if (subpath.closed) path.closePath()
 }
 
-/** the shape scaled into `rect`, or null for one that follows drawn points. */
 export function buildShapePath(kind: ShapeKind, rect: Rect): Path2D | null {
-	const { outline } = SHAPE_DEFS[kind]
+	const { outline } = shapeDefs()[kind]
 	if (!outline) return null
 
 	const path = new Path2D()
@@ -40,10 +38,6 @@ export function buildShapePath(kind: ShapeKind, rect: Rect): Path2D | null {
 	return path
 }
 
-/**
- * the line and its bends: no control point draws a straight line, one draws a
- * quadratic and two a cubic, which is how Paint's curve grows.
- */
 export function buildCurvePath(
 	from: Point,
 	to: Point,

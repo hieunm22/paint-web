@@ -5,7 +5,9 @@ import { useAppDispatch } from "store/hooks"
 import { useCamera } from "../hooks"
 import { closeDialog, showToast } from "store/slices/uiSlice"
 
-/** From camera: one frame of the live stream becomes the document. */
+/**
+ * one frame of the live stream becomes the document
+ */
 export function CameraDialog() {
 	const { t } = useTranslation()
 	const dispatch = useAppDispatch()

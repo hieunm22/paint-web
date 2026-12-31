@@ -5,8 +5,8 @@ const LISTED = ["Arial", "Calibri", "Verdana"]
 
 describe("availableFonts", () => {
 	/**
-	 * a node run has no document to measure with. the fallback matters more
-	 * than the measurement: a failed probe must not empty the font box.
+	 * a node run has no document to measure with
+	 * a failed probe must not empty the font box
 	 */
 	it("hands the whole list back when it cannot measure", () => {
 		expect(availableFonts(LISTED)).toEqual(LISTED)

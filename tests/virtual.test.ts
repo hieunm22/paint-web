@@ -6,28 +6,46 @@ import {
 	pixelOf,
 	savePicture,
 } from "./common"
+import type { ImagePoint } from "./types"
 
-/** the page a fresh app opens with. */
+interface BitmapSize {
+	width: number
+	height: number
+}
+
+/**
+ * the page a fresh app opens with
+ */
 const PAGE = { width: 1152, height: 648 }
 
-/** the palette's red, which a swatch carries as its own label. */
+/**
+ * the palette's red, which a swatch carries as its own label
+ */
 const RED = "#ED1C24"
 
-/** a picture past the side the windowed renderer takes over at. */
+/**
+ * a picture past the side the windowed renderer takes over at
+ */
 const WIDE = { width: 4800, height: 400 }
 
-/** where the pencil is put down, in image pixels. */
+/**
+ * where the pencil is put down, in image pixels
+ */
 const TARGET = { x: 260, y: 150 }
 
-/** the bitmap of the layer the picture is drawn onto, in device pixels. */
-function surfaceBitmap(page: Page): Promise<{ width: number; height: number }> {
+/**
+ * the bitmap of the layer the picture is drawn onto, in device pixels
+ */
+function surfaceBitmap(page: Page): Promise<BitmapSize> {
 	return page.locator(".canvas__surface").first().evaluate(el => {
 		const canvas = el as HTMLCanvasElement
 		return { width: canvas.width, height: canvas.height }
 	})
 }
 
-/** steps the status bar zoom up to the asked-for level. */
+/**
+ * steps the status bar zoom up to the asked-for level
+ */
 async function zoomTo(page: Page, percent: number): Promise<void> {
 	const label = page.locator(".status-bar__zoom-label")
 	const button = page.getByRole("button", { name: "Zoom in", exact: true })
@@ -35,8 +53,10 @@ async function zoomTo(page: Page, percent: number): Promise<void> {
 	while ((await label.innerText()) !== `${percent}%`) await button.click()
 }
 
-/** presses the pencil down on one image pixel and lifts it again. */
-async function dotAt(page: Page, at: { x: number; y: number }, zoom: number) {
+/**
+ * presses the pencil down on one image pixel and lifts it again
+ */
+async function dotAt(page: Page, at: ImagePoint, zoom: number) {
 	const frame = await page.locator(".canvas__frame").boundingBox()
 	if (!frame) throw new Error("the paper is not on screen")
 
@@ -68,7 +88,7 @@ test("a picture wider than the limit is windowed at any zoom", async ({
 	page,
 }) => {
 	await openApp(page)
-	const base64 = await page.evaluate(async ({ width, height }) => {
+	const base64 = await page.evaluate(async ({ height, width }) => {
 		const canvas = document.createElement("canvas")
 		canvas.width = width
 		canvas.height = height

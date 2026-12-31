@@ -1,16 +1,22 @@
 import { hexToRgba } from "engine/color"
 import { clampRect, insideRect, rectUnion } from "engine/geometry"
 import { canvasOf, transformImage } from "engine/transform"
-import type {
-	ImageRecipe,
-	SelectionMask,
-	ToolContext,
-} from "types/engine.types"
+import type { ImageRecipe, ToolContext } from "types/engine.types"
 import type { Point, Rect, SelectionKind } from "types/store.types"
+
+/**
+ * a free-form selection keeps the drawn path, with the rule that fills it
+ */
+interface SelectionMask {
+	path: Path2D
+	rule: CanvasFillRule
+}
 
 let prober: CanvasRenderingContext2D | null | undefined
 
-/** one scratch context, the only way to ask a Path2D whether it holds a point. */
+/**
+ * one scratch context, the only way to ask a Path2D whether it holds a point
+ */
 function probe(): CanvasRenderingContext2D | null {
 	if (prober === undefined) {
 		prober =
@@ -21,20 +27,25 @@ function probe(): CanvasRenderingContext2D | null {
 }
 
 /**
- * the one floating selection: which pixels are picked, where they sit now and
- * whether they have left the base bitmap yet. both select tools share it.
+ * which pixels are picked, where they sit now and whether they have left the
+ * base bitmap yet. both select tools share it
  */
 export class SelectionManager {
 	private shape: SelectionKind = "none"
-	/** where the pixels were taken from, which the hole fill and undo need. */
+	/**
+	 * where the pixels were taken from, which the hole fill and undo need
+	 */
 	private source: Rect | null = null
 	private box: Rect | null = null
 	private mask: SelectionMask | null = null
-	/** the traced corners, kept in step with the box so the ants follow them. */
 	private outline: Point[] | null = null
-	/** the pixels as they were picked up, before transparency is applied. */
+	/**
+	 * the pixels as they were picked up, before transparency is applied
+	 */
 	private raw: HTMLCanvasElement | null = null
-	/** the picked-up pixels stretched into a resized box, drawn from the raw. */
+	/**
+	 * the picked-up pixels stretched into a resized box, drawn from the raw
+	 */
 	private stretched: HTMLCanvasElement | null = null
 	private buffer: HTMLCanvasElement | null = null
 
@@ -50,7 +61,9 @@ export class SelectionManager {
 		return this.outline
 	}
 
-	/** true once the pixels have been picked up off the base bitmap. */
+	/**
+	 * true once the pixels have been picked up off the base bitmap
+	 */
 	get isFloating(): boolean {
 		return this.raw !== null
 	}
@@ -59,12 +72,16 @@ export class SelectionManager {
 		return this.shape !== "none"
 	}
 
-	/** the floating pixels at their current size, untouched by transparency. */
+	/**
+	 * the floating pixels at their current size, untouched by transparency
+	 */
 	private get pixels(): HTMLCanvasElement | null {
 		return this.stretched ?? this.raw
 	}
 
-	/** marks out a region whose pixels are still part of the picture. */
+	/**
+	 * marks out a region whose pixels are still part of the picture
+	 */
 	define(
 		kind: SelectionKind,
 		bounds: Rect,
@@ -92,7 +109,9 @@ export class SelectionManager {
 		this.buffer = null
 	}
 
-	/** the box first, then the traced path: a lasso leaves corners outside it. */
+	/**
+	 * a lasso leaves corners outside it
+	 */
 	contains(pt: Point): boolean {
 		const { box, mask, source } = this
 		if (!box || !insideRect(box, pt)) return false
@@ -125,9 +144,11 @@ export class SelectionManager {
 		if (erase) this.erase(ctx)
 	}
 
-	/** repaints the floating pixels at their current place on the preview. */
+	/**
+	 * repaints the floating pixels at their current place on the preview
+	 */
 	draw(ctx: ToolContext): void {
-		const { buffer, box } = this
+		const { box, buffer } = this
 		ctx.surface.clearPreview()
 		if (!buffer || !box) return
 
@@ -135,8 +156,7 @@ export class SelectionManager {
 	}
 
 	/**
-	 * re-applies color 2 and the transparency switch to pixels already lifted.
-	 * the raw copy is what makes it reversible: the knock-out is never baked.
+	 * the knock-out is never baked
 	 */
 	refresh(ctx: ToolContext): void {
 		const pixels = this.pixels
@@ -147,8 +167,7 @@ export class SelectionManager {
 	}
 
 	/**
-	 * stretches the floating pixels into a new box, always from the copy picked
-	 * up: scaling the scaled one softens a little more with every drag.
+	 * scaling the scaled one softens a little more with every drag
 	 */
 	resizeTo(ctx: ToolContext, box: Rect): void {
 		const raw = this.raw
@@ -168,8 +187,7 @@ export class SelectionManager {
 	}
 
 	/**
-	 * rotates, flips or resizes the floating pixels about their center. what
-	 * comes back is a plain box: a traced outline no longer fits them.
+	 * a traced outline no longer fits them
 	 */
 	reshape(ctx: ToolContext, make: ImageRecipe): void {
 		this.lift(ctx, true)
@@ -205,9 +223,11 @@ export class SelectionManager {
 		this.draw(ctx)
 	}
 
-	/** Shift-drag drops a copy at each step, which is Paint's stamp trail. */
+	/**
+	 * Shift-drag drops a copy at each step, which is Paint's stamp trail
+	 */
 	stamp(ctx: ToolContext): void {
-		const { buffer, box } = this
+		const { box, buffer } = this
 		if (!buffer || !box) return
 
 		const dirty = clampRect(box, ctx.doc)
@@ -224,11 +244,10 @@ export class SelectionManager {
 	}
 
 	/**
-	 * the floating pixels are about to be flattened: the step has to cover both
-	 * the hole they left and the place they land.
+	 * the step has to cover both the hole they left and the place they land
 	 */
 	commit(ctx: ToolContext): void {
-		const { buffer, box, source } = this
+		const { box, buffer, source } = this
 		if (!buffer || !box) return
 
 		const dirty = clampRect(source ? rectUnion(box, source) : box, ctx.doc)
@@ -240,7 +259,9 @@ export class SelectionManager {
 		this.source = box
 	}
 
-	/** paints color 2 over the region, which is Delete and half of Cut. */
+	/**
+	 * paints color 2 over the region, which is Delete and half of Cut
+	 */
 	erase(ctx: ToolContext): void {
 		const rect = this.box && clampRect(this.box, ctx.doc)
 		if (!rect) return
@@ -253,7 +274,9 @@ export class SelectionManager {
 		ctx.base.restore()
 	}
 
-	/** the selected pixels, off the buffer when floating and off base if not. */
+	/**
+	 * the selected pixels, off the buffer when floating and off base if not
+	 */
 	read(ctx: ToolContext): ImageData | null {
 		const rect = this.box && clampRect(this.box, ctx.doc)
 		if (!rect) return null
@@ -299,7 +322,7 @@ export class SelectionManager {
 		const box = this.box
 		if (!box) return
 
-		const { width, height } = ctx.doc
+		const { height, width } = ctx.doc
 		const path = new Path2D()
 		path.rect(0, 0, width, height)
 		if (this.mask) path.addPath(this.mask.path)
@@ -312,7 +335,9 @@ export class SelectionManager {
 		)
 	}
 
-	/** a pasted picture arrives already floating, at the corner it was given. */
+	/**
+	 * a pasted picture arrives already floating, at the corner it was given
+	 */
 	adopt(ctx: ToolContext, bitmap: ImageBitmap, at: Point): void {
 		const canvas = canvasOf(bitmap.width, bitmap.height)
 		canvas.getContext("2d")?.drawImage(bitmap, 0, 0)
@@ -350,8 +375,7 @@ export class SelectionManager {
 	}
 
 	/**
-	 * transparent selection, applied to a copy rather than to the pixels: the
-	 * switch and color 2 both stay live while the selection floats.
+	 * the switch and color 2 both stay live while the selection floats
 	 */
 	private shade(
 		ctx: ToolContext,
@@ -369,7 +393,9 @@ export class SelectionManager {
 	}
 }
 
-/** every pixel holding exactly color 2 turns clear, with no tolerance. */
+/**
+ * every pixel holding exactly color 2 turns clear, with no tolerance
+ */
 function knockOut(
 	target: CanvasRenderingContext2D,
 	width: number,
@@ -377,7 +403,7 @@ function knockOut(
 	color: string,
 ): void {
 	const image = target.getImageData(0, 0, width, height)
-	const { r, g, b } = hexToRgba(color)
+	const { b, g, r } = hexToRgba(color)
 	const data = image.data
 
 	for (let i = 0; i < data.length; i += 4) {

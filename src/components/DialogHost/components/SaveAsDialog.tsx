@@ -1,6 +1,5 @@
 import { useTranslation } from "react-i18next"
 import { EXTENSIONS, FORMATS, NO_AUTOFILL } from "common/constant"
-import { FORMAT_HINT_KEYS } from "../constant"
 import { Dialog } from "./Dialog"
 import { useFileCommands } from "hooks/useFileCommands"
 import { useAppDispatch, useAppSelector } from "store/hooks"
@@ -8,7 +7,18 @@ import { useSaveAsForm } from "../hooks"
 import { closeDialog } from "store/slices/uiSlice"
 import type { ImageFormat } from "types/store.types"
 
-/** name, format and quality in one place, then straight on to the save picker. */
+const FORMAT_HINT_KEYS: Record<ImageFormat, string> = {
+	png: "dialog.save-as.hint-png",
+	jpeg: "dialog.save-as.hint-jpeg",
+	bmp: "dialog.save-as.hint-bmp",
+	gif: "dialog.save-as.hint-gif",
+	webp: "dialog.save-as.hint-webp",
+	ico: "dialog.save-as.hint-ico",
+}
+
+/**
+ * name, format and quality in one place, then straight on to the save picker
+ */
 export function SaveAsDialog() {
 	const { t } = useTranslation()
 	const dispatch = useAppDispatch()

@@ -1,11 +1,9 @@
 import classnames from "classnames"
 import { useTranslation } from "react-i18next"
-import { RIBBON_TABS } from "./constant"
 import { Icon } from "components/Icon"
 import { BrushesGroup } from "./components/BrushesGroup"
 import { ClipboardGroup } from "./components/ClipboardGroup"
 import { ColorsGroup } from "./components/ColorsGroup"
-import { ExtrasGroup } from "./components/ExtrasGroup"
 import { ImageGroup } from "./components/ImageGroup"
 import { ShapesGroup } from "./components/ShapesGroup"
 import { SizeGroup } from "./components/SizeGroup"
@@ -24,6 +22,17 @@ import {
 } from "store/slices/uiSlice"
 import type { RibbonTabId } from "types/store.types"
 import "./Ribbon.scss"
+
+interface RibbonTabDef {
+	id: RibbonTabId
+	labelKey: string
+	keyTip: string
+}
+
+const RIBBON_TABS: RibbonTabDef[] = [
+	{ id: "home", labelKey: "ribbon.tab.home", keyTip: "H" },
+	{ id: "view", labelKey: "ribbon.tab.view", keyTip: "V" },
+]
 
 export function Ribbon() {
 	const { t } = useTranslation()
@@ -44,8 +53,6 @@ export function Ribbon() {
 		"ribbon__tab--active": tab === "text",
 	})
 
-	// a tab picked while minimised brings the ribbon out until the next
-	// click outside it
 	const pickTab = (id: RibbonTabId) => {
 		dispatch(setTab(id))
 		if (collapsed) dispatch(peekRibbon())
@@ -76,7 +83,7 @@ export function Ribbon() {
 				>
 					{t("ribbon.tab.file")}
 				</button>
-				{RIBBON_TABS.map(({ id, labelKey, keyTip }) => {
+				{RIBBON_TABS.map(({ id, keyTip, labelKey }) => {
 					const cls = classnames("ribbon__tab", {
 						"ribbon__tab--active": tab === id,
 					})
@@ -95,7 +102,9 @@ export function Ribbon() {
 						</button>
 					)
 				})}
-				{/* contextual: on the strip only while a text box is open. */}
+				{/*
+				 * on the strip only while a text box is open
+				 */}
 				{textTab && (
 					<button
 						type="button"
@@ -140,7 +149,6 @@ export function Ribbon() {
 							<ShapesGroup />
 							<SizeGroup />
 							<ColorsGroup />
-							<ExtrasGroup />
 						</>
 					)}
 					{tab === "view" && <ViewTabGroups />}

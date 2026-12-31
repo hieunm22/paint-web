@@ -1,4 +1,4 @@
-import { FILL_CURSOR } from "common/constant"
+import { faFillDrip } from "@fortawesome/free-solid-svg-icons"
 import { hexToRgba } from "engine/color"
 import { floodFillOffThread } from "engine/fillWorker"
 import { contains } from "engine/geometry"
@@ -6,6 +6,7 @@ import { floodFill } from "engine/raster"
 import { drawCursor } from "engine/tools/cursorArt"
 import { translate } from "locales/translate"
 import type {
+	CursorArt,
 	Modifiers,
 	RGBA,
 	Tool,
@@ -13,13 +14,22 @@ import type {
 } from "types/engine.types"
 import type { Point, Rect } from "types/store.types"
 
+const FILL_CURSOR: CursorArt = {
+	icon: faFillDrip,
+	size: 22,
+	hotX: 0.72,
+	hotY: 0.62,
+}
+
 /**
  * above this the fill goes to a worker. four megapixels is about 200 ms of
  * scanline work, which is far past a frame and would freeze the interface.
  */
 const OFF_THREAD_PIXELS = 4_000_000
 
-/** flood fill with zero tolerance: Paint matches colors exactly. */
+/**
+ * Paint matches colors exactly
+ */
 export class FillTool implements Tool {
 	readonly id = "fill"
 
@@ -30,7 +40,7 @@ export class FillTool implements Tool {
 	begin(pt: Point, mods: Modifiers, ctx: ToolContext): void {
 		if (!contains(ctx.doc, pt)) return
 
-		const { width, height } = ctx.doc
+		const { height, width } = ctx.doc
 		const image = ctx.surface.readRegion({ x: 0, y: 0, w: width, h: height })
 		if (!image) return
 
@@ -43,7 +53,9 @@ export class FillTool implements Tool {
 		ctx.defer(this.label, this.offThread(image, pt, color, ctx))
 	}
 
-	/** falls back to the main thread rather than leaving the click unanswered. */
+	/**
+	 * falls back to the main thread rather than leaving the click unanswered
+	 */
 	private async offThread(
 		image: ImageData,
 		seed: Point,
@@ -69,7 +81,9 @@ export class FillTool implements Tool {
 	}
 }
 
-/** snapshot first, then put back only the box that changed. */
+/**
+ * snapshot first, then put back only the box that changed
+ */
 function write(ctx: ToolContext, image: ImageData, dirty: Rect | null): void {
 	if (!dirty) return
 

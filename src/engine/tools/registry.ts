@@ -11,8 +11,8 @@ import type { Tool } from "types/engine.types"
 import type { ToolId } from "types/store.types"
 
 /**
- * live instances, not constants: building them in `common/constant.ts`, which
- * the tools import, would close a cycle onto a class still being defined.
+ * building them in `common/constant.ts`, which the tools import, would close a cycle
+ * onto a class still being defined
  */
 export const TOOLS: Partial<Record<ToolId, Tool>> = {
 	pencil: new PencilTool(),

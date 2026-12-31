@@ -23,19 +23,25 @@ describe("rgbaToHex", () => {
 	})
 
 	it("round trips a palette color", () => {
-		expect(rgbaToHex(hexToRgba("#B5E61D"))).toBe("#b5e61d")
+		const channels = hexToRgba("#B5E61D")
+
+		expect(rgbaToHex(channels)).toBe("#b5e61d")
 	})
 })
 
 describe("rgbaToWinHsl", () => {
 	it("counts on the scales the Windows dialog prints", () => {
-		expect(rgbaToWinHsl(hexToRgba("#ff0000"))).toEqual({ h: 0, s: 240, l: 120 })
-		expect(rgbaToWinHsl(hexToRgba("#00ff00"))).toEqual({
+		const red = hexToRgba("#ff0000")
+		const green = hexToRgba("#00ff00")
+		const blue = hexToRgba("#0000ff")
+
+		expect(rgbaToWinHsl(red)).toEqual({ h: 0, s: 240, l: 120 })
+		expect(rgbaToWinHsl(green)).toEqual({
 			h: 80,
 			s: 240,
 			l: 120,
 		})
-		expect(rgbaToWinHsl(hexToRgba("#0000ff"))).toEqual({
+		expect(rgbaToWinHsl(blue)).toEqual({
 			h: 160,
 			s: 240,
 			l: 120,
@@ -43,24 +49,29 @@ describe("rgbaToWinHsl", () => {
 	})
 
 	it("reports no hue and no saturation for a gray", () => {
-		expect(rgbaToWinHsl(hexToRgba("#808080"))).toEqual({ h: 0, s: 0, l: 120 })
-		expect(rgbaToWinHsl(hexToRgba("#ffffff"))).toEqual({ h: 0, s: 0, l: 240 })
+		const gray = hexToRgba("#808080")
+		const white = hexToRgba("#ffffff")
+
+		expect(rgbaToWinHsl(gray)).toEqual({ h: 0, s: 0, l: 120 })
+		expect(rgbaToWinHsl(white)).toEqual({ h: 0, s: 0, l: 240 })
 	})
 })
 
 describe("winHslToRgba", () => {
 	it("comes back to the primaries and the grays exactly", () => {
 		for (const hex of ["#ff0000", "#00ff00", "#0000ff", "#000000", "#808080"]) {
-			expect(rgbaToHex(winHslToRgba(rgbaToWinHsl(hexToRgba(hex))))).toBe(hex)
+			const source = hexToRgba(hex)
+			const hsl = rgbaToWinHsl(source)
+			const channels = winHslToRgba(hsl)
+			expect(rgbaToHex(channels)).toBe(hex)
 		}
 	})
 
-	// 240 steps of hue cannot name all 16.7 million colors, which is why the
-	// dialog keeps the channels and not the conversion
 	it("comes back within a step or two for anything else", () => {
 		for (const hex of ["#ed1c24", "#00a2e8", "#b5e61d"]) {
-			const back = winHslToRgba(rgbaToWinHsl(hexToRgba(hex)))
 			const from = hexToRgba(hex)
+			const hsl = rgbaToWinHsl(from)
+			const back = winHslToRgba(hsl)
 			expect(Math.abs(back.r - from.r)).toBeLessThanOrEqual(3)
 			expect(Math.abs(back.g - from.g)).toBeLessThanOrEqual(3)
 			expect(Math.abs(back.b - from.b)).toBeLessThanOrEqual(3)

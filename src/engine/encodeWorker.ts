@@ -1,6 +1,8 @@
 import type { EncodeRequest, EncodeResponse } from "types/engine.types"
 
-/** one worker serves every save: starting a module worker costs about 10 ms. */
+/**
+ * starting a module worker costs about 10 ms
+ */
 let worker: Worker | null = null
 
 function ensureWorker(): Worker {
@@ -22,7 +24,7 @@ export function encodeOffThread(
 	bmp: boolean,
 	quality?: number,
 ): Promise<Blob> {
-	const { width, height } = image
+	const { height, width } = image
 	const instance = ensureWorker()
 
 	return new Promise((resolve, reject) => {

@@ -35,7 +35,9 @@ export function subscribeCursor(listener: EmptyVoid): EmptyVoid {
 	}
 }
 
-/** the reference stays stable between publishes, as useSyncExternalStore needs. */
+/**
+ * the reference stays stable between publishes, as useSyncExternalStore needs
+ */
 export function getCursor(): Point | null {
 	return published
 }

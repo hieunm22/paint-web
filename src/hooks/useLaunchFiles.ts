@@ -3,8 +3,7 @@ import { useFileCommands } from "hooks/useFileCommands"
 import type { LaunchWindow } from "types/common.types"
 
 /**
- * "Open with Paint" on an installed app: the file arrives as a handle through
- * the launch queue rather than through a picker, and opens like any other.
+ * the file arrives as a handle through the launch queue rather than through a picker
  */
 export function useLaunchFiles() {
 	const files = useFileCommands()

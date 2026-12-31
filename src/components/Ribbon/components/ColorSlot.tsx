@@ -1,12 +1,23 @@
 import classnames from "classnames"
-import type { ColorSlotProps } from "../types"
+import type { EmptyVoid } from "types/common.types"
 
-/** Color 1 and Color 2 slot; the one being edited gets a thick blue border. */
+interface ColorSlotProps {
+	label: string
+	hex: string
+	editing: boolean
+	keyTip: string
+	onClick: EmptyVoid
+}
+
+/**
+ * Color 1 and Color 2 slot; the one being edited gets a thick blue border
+ */
 export function ColorSlot({
-	label,
-	hex,
 	editing,
+	hex,
 	keyTip,
+	label,
+
 	onClick,
 }: ColorSlotProps) {
 	const cls = classnames("colors__slot", {

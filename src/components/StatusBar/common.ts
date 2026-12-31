@@ -1,6 +1,10 @@
+import { getOverlayState } from "engine/overlay"
 import { translate } from "locales/translate"
+import type { Rect } from "types/store.types"
 
-/** the measured size of the encoded picture, for the fourth status cell. */
+/**
+ * the measured size of the encoded picture, for the fourth status cell
+ */
 export function formatFileSize(bytes: number): string {
 	const kb = Math.round(bytes / 1024)
 
@@ -13,7 +17,14 @@ export function formatZoomPercent(zoom: number): string {
 	return translate("statusbar.zoom.percent", { 0: Math.round(zoom * 100) })
 }
 
-/** slider position for a zoom factor; falls back to the first step when off-scale. */
+/**
+ * slider position for a zoom factor; falls back to the first step when off-scale
+ */
 export function zoomStepIndex(zoom: number, steps: readonly number[]): number {
 	return Math.max(0, steps.indexOf(zoom))
+}
+
+export function selectionBox(): Rect | null {
+	const { draft, selection } = getOverlayState()
+	return selection ?? draft?.bounds ?? null
 }

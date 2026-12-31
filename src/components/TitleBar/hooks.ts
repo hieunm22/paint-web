@@ -1,7 +1,6 @@
 import { useEffect, useMemo } from "react"
 import { useTranslation } from "react-i18next"
 import { QAT_ORDER } from "common/constant"
-import { QAT_ITEMS } from "./constant"
 import { writeSettings } from "common/settings"
 import { tooltipWithShortcut } from "locales/common"
 import { paint } from "engine/PaintEngine"
@@ -9,12 +8,94 @@ import { useFileCommands } from "hooks/useFileCommands"
 import { useAppDispatch, useAppSelector } from "store/hooks"
 import { openDialog } from "store/slices/uiSlice"
 import type { EmptyVoid } from "types/common.types"
+import type { IconName } from "types/components.types"
 import type { QatItemId } from "types/store.types"
-import type { QatItem } from "./types"
 
-/** the customization outlives the session, which is what localStorage is for. */
+interface QatItemDef {
+	id: QatItemId
+	icon: IconName
+	labelKey: string
+	/**
+	 * absent for a command Paint gives no key of its own
+	 */
+	shortcutKey?: string
+}
+
+interface QatItem extends QatItemDef {
+	title: string
+	disabled: boolean
+	onClick?: EmptyVoid
+}
+
+/**
+ * Quick Access Toolbar items
+ */
+const QAT_ITEMS: Record<QatItemId, QatItemDef> = {
+	new: {
+		id: "new",
+		icon: "new",
+		labelKey: "titlebar.qat.new",
+		shortcutKey: "shortcut.file.new",
+	},
+	open: {
+		id: "open",
+		icon: "open",
+		labelKey: "titlebar.qat.open",
+		shortcutKey: "shortcut.file.open",
+	},
+	save: {
+		id: "save",
+		icon: "save",
+		labelKey: "titlebar.qat.save",
+		shortcutKey: "shortcut.file.save",
+	},
+	undo: {
+		id: "undo",
+		icon: "undo",
+		labelKey: "titlebar.qat.undo",
+		shortcutKey: "shortcut.edit.undo",
+	},
+	redo: {
+		id: "redo",
+		icon: "redo",
+		labelKey: "titlebar.qat.redo",
+		shortcutKey: "shortcut.edit.redo",
+	},
+	print: {
+		id: "print",
+		icon: "print",
+		labelKey: "titlebar.qat.print",
+		shortcutKey: "shortcut.file.print",
+	},
+	// the only one Paint gives no shortcut, and the tooltip is the bare label
+	"print-preview": {
+		id: "print-preview",
+		icon: "printPreview",
+		labelKey: "titlebar.qat.print-preview",
+	},
+}
+
+/**
+ * the customization outlives the session, which is what localStorage is for
+ */
 export function useQatPersistence(items: QatItemId[]): void {
 	useEffect(() => writeSettings({ qat: items }), [items])
+}
+
+/**
+ * history entries are held by the engine, while revision tells React to read them
+ */
+export function useUndoLabels(): string[] {
+	useAppSelector(s => s.history.revision)
+	return paint.undoLabels
+}
+
+/**
+ * history entries are held by the engine, while revision tells React to read them
+ */
+export function useRedoLabels(): string[] {
+	useAppSelector(s => s.history.revision)
+	return paint.redoLabels
 }
 
 /**

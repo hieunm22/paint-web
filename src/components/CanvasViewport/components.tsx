@@ -1,22 +1,12 @@
 import classnames from "classnames"
-import { useMemo, useState } from "react"
+import { useMemo, useState, type RefObject } from "react"
 import { useTranslation } from "react-i18next"
 import {
 	NO_AUTOFILL,
 	POINT_TO_PIXEL,
-	TEXT_GRAB_BAND,
 	TEXT_LINE_HEIGHT,
 	TEXT_PADDING,
 } from "common/constant"
-import {
-	HANDLES,
-	RULER_SIZE,
-	THUMBNAIL_CHROME,
-	THUMBNAIL_CHROME_Y,
-	THUMBNAIL_CORNERS,
-	THUMBNAIL_GAP,
-	THUMBNAIL_WIDTH,
-} from "./constant"
 import { readSettings } from "common/settings"
 import {
 	buildRulerTicks,
@@ -35,15 +25,87 @@ import {
 	useThumbnail,
 	useThumbnailResize,
 } from "./hooks"
+import type { Size } from "types/engine.types"
+import type { Rect } from "types/store.types"
 import type {
-	ResizeHandlesProps,
-	RulerProps,
-	TextBoxProps,
-	ThumbnailProps,
+	HandlePosition,
+	RulerOrientation,
+	ThumbnailCorner,
 } from "./types"
 
-/** ruler drawn as SVG, which keeps the ticks crisp at every zoom level. */
-export function Ruler({ orientation, length, zoom }: RulerProps) {
+/**
+ * the picture is anchored top left, and a top or left handle would have to carry
+ * it along
+ */
+const HANDLES: HandlePosition[] = ["e", "s", "se"]
+
+const RULER_SIZE = 20
+
+/**
+ * the band around a text box that drags it, in screen pixels
+ */
+const TEXT_GRAB_BAND = 5
+
+/**
+ * the width the floating thumbnail opens at, in css pixels
+ */
+const THUMBNAIL_WIDTH = 336
+
+/**
+ * its 5px margins and two 1px borders
+ */
+const THUMBNAIL_CHROME = 14
+
+/**
+ * the same frame down the panel, which carries the title strip as well
+ */
+const THUMBNAIL_CHROME_Y = 32
+
+/**
+ * clear space kept between the panel and the edges of the drawing area
+ */
+const THUMBNAIL_GAP = 12
+
+/**
+ * the corners a grip sits on, clockwise from the top left
+ */
+const THUMBNAIL_CORNERS: ThumbnailCorner[] = ["nw", "ne", "se", "sw"]
+
+interface ResizeHandlesProps {
+	doc: Size
+	zoom: number
+}
+
+interface RulerProps {
+	orientation: RulerOrientation
+	/**
+	 * length in image pixels
+	 */
+	length: number
+	zoom: number
+}
+
+interface ThumbnailProps {
+	/**
+	 * the open picture, whose proportions the thumbnail keeps
+	 */
+	doc: Size
+	zoom: number
+	/**
+	 * the scrolling viewport the frame moves
+	 */
+	scrollRef: RefObject<HTMLDivElement>
+}
+
+interface TextBoxProps {
+	/**
+	 * the open box in image pixels, which the zoom turns into screen ones
+	 */
+	box: Rect
+	zoom: number
+}
+
+export function Ruler({ length, orientation, zoom }: RulerProps) {
 	const horizontal = orientation === "h"
 	const ticks = buildRulerTicks(length, zoom)
 	const px = length * zoom
@@ -85,7 +147,7 @@ export function Ruler({ orientation, length, zoom }: RulerProps) {
 					),
 				)}
 				{ticks
-					.filter(t => t.label !== undefined)
+					.filter(t => t.label !== null)
 					.map(tick =>
 						horizontal ? (
 							<text
@@ -116,10 +178,6 @@ export function Ruler({ orientation, length, zoom }: RulerProps) {
 	)
 }
 
-/**
- * the three edges the paper can be dragged by: it gains white space or is
- * cropped, and the picture inside is never scaled.
- */
 export function ResizeHandles({ doc, zoom }: ResizeHandlesProps) {
 	const { previewRef, handleProps } = useDocumentResize(doc, zoom)
 
@@ -135,10 +193,6 @@ export function ResizeHandles({ doc, zoom }: ResizeHandlesProps) {
 	)
 }
 
-/**
- * a real textarea laid over the picture: the caret, the selection and every
- * input method come with it. the engine bakes what it holds on commit.
- */
 export function TextBox({ box, zoom }: TextBoxProps) {
 	const { t } = useTranslation()
 	const options = useAppSelector(s => s.tool.text)
@@ -147,6 +201,8 @@ export function TextBox({ box, zoom }: TextBoxProps) {
 	const { ref, value, onChange } = useTextBox(zoom)
 	const dragProps = useTextBoxDrag(box, zoom)
 	const em = options.fontSize * POINT_TO_PIXEL * zoom
+	const linePx = options.fontSize * POINT_TO_PIXEL * TEXT_LINE_HEIGHT
+	const lineHeight = Math.round(linePx) * zoom
 
 	return (
 		<div
@@ -161,7 +217,7 @@ export function TextBox({ box, zoom }: TextBoxProps) {
 					padding: TEXT_PADDING * zoom,
 					fontFamily: `"${options.fontFamily}", sans-serif`,
 					fontSize: em,
-					lineHeight: `${Math.round(options.fontSize * POINT_TO_PIXEL * TEXT_LINE_HEIGHT) * zoom}px`,
+					lineHeight: `${lineHeight}px`,
 					fontWeight: options.bold ? "bold" : "normal",
 					fontStyle: options.italic ? "italic" : "normal",
 					textDecoration: textDecoration(options),
@@ -178,11 +234,7 @@ export function TextBox({ box, zoom }: TextBoxProps) {
 	)
 }
 
-/**
- * the whole picture in miniature, the viewed part framed in red. dragging the
- * frame scrolls the canvas, which is what Paint's thumbnail does.
- */
-export function Thumbnail({ doc, zoom, scrollRef }: ThumbnailProps) {
+export function Thumbnail({ doc, scrollRef, zoom }: ThumbnailProps) {
 	const { t } = useTranslation()
 	const [width, setWidth] = useState(
 		() => readSettings().thumbnailWidth ?? THUMBNAIL_WIDTH,
@@ -215,7 +267,7 @@ export function Thumbnail({ doc, zoom, scrollRef }: ThumbnailProps) {
 		se: useThumbnailResize({ corner: "se", ...reach }),
 		sw: useThumbnailResize({ corner: "sw", ...reach }),
 	}
-	const { dialogRef, offset, handleProps } = useDialogDrag()
+	const { dialogRef, handleProps, offset } = useDialogDrag()
 
 	return (
 		<div

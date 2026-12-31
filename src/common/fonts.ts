@@ -1,17 +1,25 @@
 import type { LocalFontWindow } from "types/common.types"
 
-/** wide and narrow letters together, where a substitution shows up clearly. */
+/**
+ * wide and narrow letters together, where a substitution shows up clearly
+ */
 const SAMPLE = "mmmwwwiiilllABCgq0123"
 
-/** a large size spreads the difference out past rounding. */
+/**
+ * a large size spreads the difference out past rounding
+ */
 const PROBE_SIZE = 72
 
-/** two unlike stacks: a family matching one may still differ from the other. */
+/**
+ * a family matching one stack may still differ from the other
+ */
 const FALLBACKS = ["monospace", "serif"]
 
 let measurer: CanvasRenderingContext2D | null | undefined
 
-/** one scratch context; a node test has no document and gets null. */
+/**
+ * one scratch context; a node test has no document and gets null
+ */
 function context(): CanvasRenderingContext2D | null {
 	if (measurer === undefined) {
 		measurer =
@@ -29,8 +37,7 @@ function widthOf(ctx: CanvasRenderingContext2D, stack: string): number {
 }
 
 /**
- * which of the listed families the machine really carries: a missing one is
- * substituted in silence, and only a sample's width gives that away.
+ * a missing font is substituted in silence, and only a sample's width gives that away
  */
 export function availableFonts(families: string[]): string[] {
 	const ctx = context()
@@ -46,12 +53,16 @@ export function availableFonts(families: string[]): string[] {
 	return found.length ? found : families
 }
 
-/** true where the browser is able to name the installed fonts at all. */
+/**
+ * true where the browser is able to name the installed fonts at all
+ */
 export function canListLocalFonts(): boolean {
 	return typeof window !== "undefined" && "queryLocalFonts" in window
 }
 
-/** has the machine already been asked once, in this session or an earlier one? */
+/**
+ * has the machine already been asked once, in this session or an earlier one?
+ */
 export async function localFontsAllowed(): Promise<boolean> {
 	if (!canListLocalFonts() || !navigator.permissions) return false
 

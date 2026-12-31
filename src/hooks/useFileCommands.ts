@@ -21,7 +21,7 @@ import {
 } from "common/format"
 import { printImage } from "common/print"
 import { rememberRecent } from "common/recents"
-import { readSettings } from "common/settings"
+import { readSettings, writeSettings } from "common/settings"
 import { documentName } from "store/common"
 import { fitsCanvas } from "engine/canvasLimit"
 import {
@@ -45,19 +45,69 @@ import {
 	confirmDiscard,
 	showToast,
 } from "store/slices/uiSlice"
-import type { PickedFile, RecentEntry } from "types/common.types"
-import type { FileCommands, SaveOptions } from "types/hooks.types"
+import type {
+	EmptyVoid,
+	PickedFile,
+	RecentEntry,
+} from "types/common.types"
 import type { ImageFormat } from "types/store.types"
+
+interface SaveOptions {
+	/**
+	 * overrides the document name, as the Save As dialog lets the user do
+	 */
+	fileName?: string
+	/**
+	 * jpeg and webp only, 0 to 1
+	 */
+	quality?: number
+}
+
+/**
+ * every File command in one object, shared by the backstage, QAT and dialogs
+ */
+interface FileCommands {
+	newDocument: EmptyVoid
+	openDocument(): Promise<void>
+	openPicked(picked: PickedFile): Promise<void>
+	openRecent(entry: RecentEntry): Promise<void>
+	/**
+	 * false when the save did not happen, which cancels whatever waited on it
+	 */
+	save(): Promise<boolean>
+	saveAs(format: ImageFormat, options?: SaveOptions): Promise<boolean>
+	copyImage(): Promise<void>
+	/**
+	 * hands the picture to the browser's print dialog on its own sheet
+	 */
+	print(): Promise<void>
+	/**
+	 * a frame straight off the camera, taken like a file that was opened
+	 */
+	openCapture(blob: Blob): Promise<void>
+	/**
+	 * the selected pixels, or the whole picture when nothing is picked
+	 */
+	copySelection(): Promise<void>
+	cutSelection(): Promise<void>
+	pasteImage(): Promise<void>
+	pasteBlob(blob: Blob): Promise<void>
+	/**
+	 * a picture off disk, stamped like a clipboard paste
+	 */
+	pasteFrom(): Promise<void>
+	exit: EmptyVoid
+	/**
+	 * runs whatever the discard dialog was holding back
+	 */
+	resume: EmptyVoid
+	cancelPending: EmptyVoid
+}
 
 const THUMBNAIL = 64
 
-/** how long a tab that refuses to close gets before the notice goes up. */
 const CLOSE_GRACE = 300
 
-/**
- * the File menu, the Quick Access Toolbar, the discard dialog and the drop and
- * paste listeners all drive the same commands from here.
- */
 export function useFileCommands(): FileCommands {
 	const dispatch = useAppDispatch()
 	const store = useAppStore()
@@ -65,7 +115,6 @@ export function useFileCommands(): FileCommands {
 	return useMemo(() => {
 		const toast = (key: string) => void dispatch(showToast(key))
 
-		/** recents only holds rows it can reopen, which needs a handle. */
 		const remember = (
 			name: string,
 			format: ImageFormat,
@@ -83,7 +132,6 @@ export function useFileCommands(): FileCommands {
 			})
 		}
 
-		/** one read of the whole bitmap, reused by the encoder and the thumbnail. */
 		const snapshot = () => {
 			const image = paint.readDocument()
 			if (!image) throw new Error("no document")
@@ -92,10 +140,11 @@ export function useFileCommands(): FileCommands {
 		}
 
 		const applyNew = () => {
-			const size = readSettings().pageSize
+			const settings = readSettings()
+			const size = settings.pageSize
 			paint.newDocument(size)
 			setActiveHandle(null)
-			dispatch(resetDocument(size))
+			dispatch(resetDocument({ ...size, format: settings.saveFormat }))
 			dispatch(closeBackstage())
 		}
 
@@ -104,14 +153,12 @@ export function useFileCommands(): FileCommands {
 				if (await isAnimatedGif(file)) toast("toast.file.gif-flattened")
 
 				const bitmap = await decodeImage(file)
-				const { width, height } = bitmap
+				const { height, width } = bitmap
 				if (width > MAX_DIMENSION || height > MAX_DIMENSION) {
 					bitmap.close()
 					toast("toast.file.too-large")
 					return
 				}
-				// under the app's own limit and still past what this browser
-				// can back: an 8k picture is 33 megapixels and iOS stops at 17
 				if (!fitsCanvas({ width, height })) {
 					bitmap.close()
 					toast("toast.file.over-canvas-limit")
@@ -140,7 +187,6 @@ export function useFileCommands(): FileCommands {
 			}
 		}
 
-		/** everything that replaces the document passes the unsaved-work gate. */
 		const openPicked = async (picked: PickedFile) => {
 			if (!store.getState().doc.isDirty) {
 				await applyOpen(picked)
@@ -151,7 +197,10 @@ export function useFileCommands(): FileCommands {
 			dispatch(confirmDiscard("load"))
 		}
 
-		const saveAs = async (format: ImageFormat, options: SaveOptions = {}) => {
+		const saveToTarget = async (
+			format: ImageFormat,
+			options: SaveOptions = {},
+		) => {
 			const { fileName } = store.getState().doc
 			const stem =
 				stemOf(options.fileName || fileName) ||
@@ -159,8 +208,6 @@ export function useFileCommands(): FileCommands {
 			const name = withExtension(stem, format)
 
 			try {
-				// the picker needs the click that opened it; encoding first can
-				// outlast that activation on a large picture
 				const handle = await pickSaveTarget(name, format)
 				// a browser with a picker and no handle means the user dismissed it
 				if (!handle && CAN_SAVE_IN_PLACE) return false
@@ -187,10 +234,16 @@ export function useFileCommands(): FileCommands {
 			}
 		}
 
+		const saveAs = async (format: ImageFormat, options: SaveOptions = {}) => {
+			const saved = await saveToTarget(format, options)
+			if (saved) writeSettings({ saveFormat: format })
+			return saved
+		}
+
 		const save = async () => {
-			const { format, fileName } = store.getState().doc
+			const { fileName, format } = store.getState().doc
 			const handle = activeHandle()
-			if (!handle) return saveAs(format)
+			if (!handle) return saveToTarget(format)
 
 			try {
 				if (!(await ensurePermission(handle, "readwrite"))) {
@@ -198,7 +251,8 @@ export function useFileCommands(): FileCommands {
 					return false
 				}
 
-				await writeFile(handle, await encodeImage(snapshot(), format))
+				const blob = await encodeImage(snapshot(), format)
+				await writeFile(handle, blob)
 				dispatch(documentSaved({ fileName, format }))
 				return true
 			} catch {
@@ -207,12 +261,10 @@ export function useFileCommands(): FileCommands {
 			}
 		}
 
-		/** one png on the clipboard, which is the only format Paint writes. */
 		const writeClipboard = async (image: ImageData) => {
 			try {
 				const item = new ClipboardItem({
-					// Safari wants the promise, not the blob: awaiting first
-					// spends the gesture the write needs
+					// Safari wants the promise, not the blob
 					[MIME_TYPES.png]: encodeImage(image, "png"),
 				})
 				await navigator.clipboard.write([item])
@@ -271,7 +323,7 @@ export function useFileCommands(): FileCommands {
 			copyImage: () => writeClipboard(snapshot()),
 
 			print: async () => {
-				const { width, height, fileName } = store.getState().doc
+				const { fileName, height, width } = store.getState().doc
 				const setup = store.getState().print
 				const title = documentName(fileName)
 				let src = ""

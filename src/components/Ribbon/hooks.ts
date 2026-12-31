@@ -5,12 +5,11 @@ import {
 	useMemo,
 	useRef,
 	useState,
+
 	type KeyboardEvent,
 	type RefObject,
 } from "react"
 import {
-	ARROW_STEPS,
-	FONT_FAMILIES,
 	SHAPE_GALLERY_COLS,
 	SHAPE_GALLERY_VISIBLE_ROWS,
 } from "./constant"
@@ -22,19 +21,77 @@ import {
 import { maxGalleryRow } from "./common"
 import { useAppDispatch, useAppSelector } from "store/hooks"
 import { setTextOptions } from "store/slices/toolSlice"
+import type { EmptyVoid } from "types/common.types"
 import type { TextOptions } from "types/store.types"
-import type {
-	FontFamilyList,
-	FontStyleId,
-	GalleryBox,
-	RovingFocus,
-	TextRibbonState,
-} from "./types"
+import type { FontStyleId } from "./types"
 
 /**
- * the ribbon is one toolbar: the arrows walk it and a single button sits in
- * the tab order, so Tab steps past the whole strip instead of through sixty.
+ * what the toolbar container needs to keep one button in the tab order
  */
+interface RovingFocus {
+	ref: RefObject<HTMLDivElement>
+	onKeyDown(e: KeyboardEvent<HTMLDivElement>): void
+	onFocus: EmptyVoid
+}
+
+/**
+ * what the font box lists, and the ask that turns it into the real one
+ */
+interface FontFamilyList {
+	families: string[]
+	/**
+	 * opening the box is the gesture the permission prompt needs behind it
+	 */
+	load(): void
+}
+
+/**
+ * what the Font and Background groups read and write, in one place
+ */
+interface TextRibbonState {
+	options: TextOptions
+	setFamily(family: string): void
+	setSize(size: number): void
+	toggleStyle(id: FontStyleId): void
+	setBackground(background: TextOptions["background"]): void
+}
+
+/**
+ * where the expanded gallery stands, taken from the strip it grows out of
+ */
+interface GalleryBox {
+	top: number
+	left: number
+	width: number
+}
+
+/**
+ * which way each arrow walks the toolbar; every other key is left alone
+ */
+const ARROW_STEPS: Record<string, number | undefined> = {
+	ArrowRight: 1,
+	ArrowLeft: -1,
+}
+
+/**
+ * the fallback list, for a browser that will not name the installed fonts.
+ * every name here ships with some platform and falls back cleanly elsewhere.
+ */
+const FONT_FAMILIES = [
+	"Arial",
+	"Calibri",
+	"Cambria",
+	"Comic Sans MS",
+	"Courier New",
+	"Georgia",
+	"Helvetica",
+	"Impact",
+	"Tahoma",
+	"Times New Roman",
+	"Trebuchet MS",
+	"Verdana",
+]
+
 export function useRovingFocus(): RovingFocus {
 	const ref = useRef<HTMLDivElement>(null)
 	const current = useRef(0)
@@ -46,8 +103,7 @@ export function useRovingFocus(): RovingFocus {
 		return [...(found ?? [])]
 	}, [])
 
-	// the strip is rebuilt on every tool change, and the one reachable button
-	// has to be marked again each time
+	// the strip is rebuilt on every tool change and has to be marked again
 	useEffect(() => {
 		const items = buttons()
 		const at = Math.min(current.current, items.length - 1)
@@ -81,7 +137,9 @@ export function useRovingFocus(): RovingFocus {
 	}
 }
 
-/** scrolls the shape gallery one row at a time. */
+/**
+ * scrolls the shape gallery one row at a time
+ */
 export function useShapeGalleryScroll(totalShapes: number) {
 	const [row, setRow] = useState(0)
 	const maxRow = maxGalleryRow(
@@ -135,7 +193,9 @@ export function useGalleryBox(
 	return box
 }
 
-/** what the machine answered, kept for the life of the page. */
+/**
+ * what the machine answered, kept for the life of the page
+ */
 let installed: string[] = []
 let asked = false
 

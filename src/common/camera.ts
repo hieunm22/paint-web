@@ -1,14 +1,23 @@
-import { CAMERA_IDEAL, MIME_TYPES } from "common/constant"
+import { MIME_TYPES } from "common/constant"
+import type { Size } from "types/engine.types"
 
-/** what a browser calls a refusal, as opposed to having no camera at all. */
+const CAMERA_IDEAL: Size = { width: 3840, height: 2160 }
+
+/**
+ * what a browser calls a refusal, as opposed to having no camera at all
+ */
 const REFUSALS = ["NotAllowedError", "SecurityError"]
 
-/** true while the page may ask for a camera; http never gets one. */
+/**
+ * true while the page may ask for a camera; http never gets one
+ */
 export function canUseCamera(): boolean {
 	return Boolean(window.isSecureContext && navigator.mediaDevices?.getUserMedia)
 }
 
-/** the camera, asked for the largest frame it has and given whatever it holds. */
+/**
+ * the camera, asked for the largest frame it has and given whatever it holds
+ */
 export function openCamera(): Promise<MediaStream> {
 	return navigator.mediaDevices.getUserMedia({
 		video: {
@@ -18,17 +27,23 @@ export function openCamera(): Promise<MediaStream> {
 	})
 }
 
-/** the light beside the lens stays on until every track is stopped. */
+/**
+ * the light beside the lens stays on until every track is stopped
+ */
 export function stopCamera(stream: MediaStream | null): void {
 	for (const track of stream?.getTracks() ?? []) track.stop()
 }
 
-/** true when the camera refused rather than being missing. */
+/**
+ * true when the camera refused rather than being missing
+ */
 export function wasRefused(error: unknown): boolean {
 	return error instanceof DOMException && REFUSALS.includes(error.name)
 }
 
-/** one frame at the camera's own size, which is what the document becomes. */
+/**
+ * one frame at the camera's own size, which is what the document becomes
+ */
 export function captureFrame(video: HTMLVideoElement): Promise<Blob> {
 	const canvas = document.createElement("canvas")
 	canvas.width = video.videoWidth

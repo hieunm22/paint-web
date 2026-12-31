@@ -15,7 +15,9 @@ import {
 
 const RECT = { left: 100, top: 50 }
 
-/** the canvas holds the whole picture, which is the ordinary case. */
+/**
+ * the canvas holds the whole picture, which is the ordinary case
+ */
 const WHOLE = { x: 0, y: 0, w: 4000, h: 4000 }
 
 describe("screenToImage", () => {
@@ -29,7 +31,7 @@ describe("screenToImage", () => {
 
 	it("floors rather than rounds, so a pixel is not claimed early", () => {
 		expect(screenToImage(143, 83, RECT, 2, WHOLE)).toEqual({ x: 21, y: 16 })
-		// 31/8 is 3.875: floor keeps it on pixel 3, rounding would claim 4
+		// floor keeps it on pixel 3, rounding would claim 4
 		expect(screenToImage(141, 81, RECT, 8, WHOLE)).toEqual({ x: 5, y: 3 })
 	})
 
@@ -73,7 +75,9 @@ describe("fittedBox", () => {
 })
 
 describe("thumbnailBox", () => {
-	/** a drawing area larger than the thumbnail is ever asked to grow. */
+	/**
+	 * a drawing area larger than the thumbnail is ever asked to grow
+	 */
 	const PANE = { width: 9999, height: 9999 }
 
 	it("takes the dragged width and gives the picture's own proportions", () => {
@@ -224,14 +228,14 @@ describe("buildRulerTicks", () => {
 
 	it("labels every tenth of the coarser step when zoomed out", () => {
 		const far = buildRulerTicks(1000, 0.125)
-		expect(far.filter(t => t.label !== undefined).map(t => t.label)).toEqual([
+		expect(far.filter(t => t.label !== null).map(t => t.label)).toEqual([
 			500, 1000,
 		])
 		expect(far[1].pos).toBe(50 * 0.125 + 6)
 	})
 
 	it("labels the major ticks only, and never the zero", () => {
-		expect(ticks.filter(t => t.label !== undefined).map(t => t.label)).toEqual([
+		expect(ticks.filter(t => t.label !== null).map(t => t.label)).toEqual([
 			100, 200,
 		])
 	})

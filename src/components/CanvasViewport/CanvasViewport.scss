@@ -68,8 +68,6 @@
 		position: absolute;
 		top: 0;
 		left: 0;
-		// a canvas is a replaced element: inset alone leaves it at its bitmap
-		// size, which is devicePixelRatio times too wide. state the css size.
 		width: 100%;
 		height: 100%;
 		pointer-events: none;
@@ -89,8 +87,6 @@
 		background: #fff;
 	}
 
-	// both picture layers are windows the engine places: on a large document
-	// or a deep zoom they hold the visible part rather than the whole paper.
 	&__surface {
 		position: absolute;
 		left: 0;
@@ -191,7 +187,6 @@
 		animation: canvas-march 600ms linear infinite;
 	}
 
-	// the same ants along a traced lasso: white underneath, black dashes over.
 	&__lasso {
 		position: absolute;
 		top: 0;
@@ -233,7 +228,6 @@
 		pointer-events: none;
 	}
 
-	// the text box: a band that drags it, dashed like Paint's, around the field.
 	&__text-frame {
 		position: absolute;
 		box-sizing: border-box;
@@ -242,7 +236,6 @@
 		touch-action: none;
 	}
 
-	// transparent over the picture: only the glyphs and the caret show.
 	&__text {
 		display: block;
 		width: 100%;

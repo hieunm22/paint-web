@@ -1,14 +1,28 @@
-import { PENCIL_CURSOR } from "common/constant"
+import { faPencil } from "@fortawesome/free-solid-svg-icons"
 import { constrainToAxis } from "engine/geometry"
 import { stampSegment } from "engine/tools/common"
 import { drawCursor } from "engine/tools/cursorArt"
 import { translate } from "locales/translate"
-import type { Modifiers, Tool, ToolContext } from "types/engine.types"
+import type {
+	CursorArt,
+	Modifiers,
+	Tool,
+	ToolContext,
+} from "types/engine.types"
 import type { Point } from "types/store.types"
+
+const PENCIL_CURSOR: CursorArt = {
+	icon: faPencil,
+	size: 20,
+	hotX: 0.04,
+	hotY: 0.95,
+}
 
 const ORIGIN: Point = { x: 0, y: 0 }
 
-/** one pixel wide at size 1, no antialiasing at any size. */
+/**
+ * one pixel wide at size 1, no antialiasing at any size
+ */
 export class PencilTool implements Tool {
 	readonly id = "pencil"
 
@@ -39,7 +53,9 @@ export class PencilTool implements Tool {
 	}
 }
 
-/** left button paints color 1, right button color 2. */
+/**
+ * left button paints color 1, right button color 2
+ */
 function colorFor(mods: Modifiers, ctx: ToolContext): string {
 	return mods.secondary ? ctx.color2 : ctx.color1
 }

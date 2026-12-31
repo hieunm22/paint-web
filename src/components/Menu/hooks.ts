@@ -4,6 +4,7 @@ import {
 	useContext,
 	useLayoutEffect,
 	useState,
+
 	type MouseEvent,
 	type RefObject,
 } from "react"
@@ -74,8 +75,6 @@ export function useMenuDismiss() {
 	return useCallback(
 		(e: MouseEvent<HTMLDivElement>) => {
 			const target = e.target as HTMLElement
-			// a click on the menu's own padding is not a choice; a disabled item
-			// fires nothing at all
 			if (target.closest("button")) dispatch(closeMenu())
 		},
 		[dispatch],

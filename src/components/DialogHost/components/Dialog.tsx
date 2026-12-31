@@ -1,19 +1,26 @@
+import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { Icon } from "components/Icon"
 import { useAppDispatch } from "store/hooks"
 import { useDialogDrag, useDialogFocus } from "../hooks"
 import { closeDialog } from "store/slices/uiSlice"
-import type { DialogProps } from "../types"
+
+interface DialogProps {
+	title: string
+	width?: number
+	children: ReactNode
+	footer?: ReactNode
+}
 
 export function Dialog({
-	title,
-	width,
 	children,
 	footer,
+	title,
+	width,
 }: DialogProps) {
 	const { t } = useTranslation()
 	const dispatch = useAppDispatch()
-	const { dialogRef, offset, handleProps } = useDialogDrag()
+	const { dialogRef, handleProps, offset } = useDialogDrag()
 	useDialogFocus(dialogRef)
 
 	return (

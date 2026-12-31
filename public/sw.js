@@ -1,12 +1,12 @@
-// hand written rather than generated: the app is one html file plus hashed
-// assets, and a build plugin would only restate that.
+// the app is one html file plus hashed assets, a build plugin would only restate that
 
-// scripts/build-sw.mjs rewrites the block below with the file names of one
-// build. what stands here serves a worker dev never registers.
+// scripts/build-sw.mjs rewrites the block below with the file names of one build
 /* precache:start */
 const CACHE = "paint-web-dev"
 
-/** every file a cold start needs, the hashed bundle included. */
+/**
+ * every file a cold start needs, the hashed bundle included
+ */
 const SHELL = ["/", "/index.html"]
 /* precache:end */
 
@@ -28,10 +28,14 @@ self.addEventListener("activate", (event) => {
 	)
 })
 
-/** a built asset answers with Vary: Origin, which a crossorigin tag misses. */
+/**
+ * a built asset varies on Origin, which a crossorigin tag misses
+ */
 const MATCH = { ignoreVary: true }
 
-/** hashed file names can never go stale: the cache answers them first. */
+/**
+ * the cache answers hashed file names first
+ */
 function isHashed(url) {
 	return url.pathname.startsWith("/assets/")
 }
@@ -49,8 +53,8 @@ async function cacheFirst(request) {
 }
 
 /**
- * the shell is asked for over the network every time: a user stuck on last
- * week's index.html would never see a deploy. the cache is the offline answer.
+ * a user stuck on last week's index.html would never see a deploy
+ * the cache is the offline answer
  */
 async function networkFirst(request) {
 	try {

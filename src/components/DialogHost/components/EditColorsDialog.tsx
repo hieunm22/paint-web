@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next"
 import { NO_AUTOFILL } from "common/constant"
-import { BASIC_COLORS, HUE_MAX, LEVEL_MAX } from "../constant"
+import { HUE_MAX, LEVEL_MAX } from "../constant"
 import { Dialog } from "./Dialog"
 import { parseLevel } from "../common"
 import { rgbaToHex, winHslToRgba } from "engine/color"
@@ -8,23 +8,85 @@ import { useAppDispatch, useAppSelector } from "store/hooks"
 import { useEditColorsForm, useFieldPick } from "../hooks"
 import { addCustomColor, applyColor } from "store/slices/colorsSlice"
 import { closeDialog } from "store/slices/uiSlice"
-import type { NumFieldProps } from "../types"
 
 /**
- * recreates the classic Windows "Edit Colors" dialog, counting hue to 239 and
- * saturation and luminance to 240 so the numbers match the ones Paint shows.
+ * the 48 fixed Basic colors from the classic Windows dialog
  */
+const BASIC_COLORS = [
+	"#ff8080",
+	"#ffff80",
+	"#80ff80",
+	"#00ff80",
+	"#80ffff",
+	"#0080ff",
+	"#ff80c0",
+	"#ff0000",
+	"#ffff00",
+	"#80ff00",
+	"#00ff40",
+	"#00ffff",
+	"#0080c0",
+	"#8080c0",
+	"#804040",
+	"#ff8040",
+	"#00ff00",
+	"#008080",
+	"#004080",
+	"#8080ff",
+	"#800040",
+	"#ff0080",
+	"#ff8000",
+	"#008000",
+	"#008040",
+	"#0000ff",
+	"#0000a0",
+	"#800080",
+	"#8000ff",
+	"#804000",
+	"#004000",
+	"#004040",
+	"#000080",
+	"#000040",
+	"#400040",
+	"#400080",
+	"#805000",
+	"#402000",
+	"#002000",
+	"#002040",
+	"#000000",
+	"#202020",
+	"#ffffff",
+	"#c0c0c0",
+	"#808080",
+	"#404040",
+	"#ff00ff",
+	"#80ff80",
+	"#00a0a0",
+]
+
+interface NumFieldProps {
+	label: string
+	value: number
+	max: number
+	onChange(value: number): void
+}
+
 export function EditColorsDialog() {
 	const { t } = useTranslation()
 	const dispatch = useAppDispatch()
 	const editing = useAppSelector(s => s.colors.editing)
 	const current = useAppSelector(s => s.colors[editing])
 	const form = useEditColorsForm(current)
-	const { hsl, rgb, hex } = form
+	const { hex, hsl, rgb } = form
 
 	const fieldProps = useFieldPick(form.pickTone)
 	const barProps = useFieldPick((_across, down) => form.pickLevel(down))
 	const pure = rgbaToHex(winHslToRgba({ h: hsl.h, s: hsl.s, l: LEVEL_MAX / 2 }))
+
+	function handleConfirm() {
+		dispatch(applyColor(hex))
+		dispatch(closeDialog())
+	}
 
 	return (
 		<Dialog
@@ -42,10 +104,7 @@ export function EditColorsDialog() {
 					<button
 						type="button"
 						className="dialog__btn dialog__btn--primary"
-						onClick={() => {
-							dispatch(applyColor(hex))
-							dispatch(closeDialog())
-						}}
+						onClick={handleConfirm}
 					>
 						{t("dialog.common.ok")}
 					</button>
@@ -160,8 +219,9 @@ export function EditColorsDialog() {
 
 function NumField({
 	label,
-	value,
 	max,
+	value,
+
 	onChange,
 }: NumFieldProps) {
 	return (

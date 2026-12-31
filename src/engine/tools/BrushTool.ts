@@ -1,6 +1,4 @@
 import {
-	BRUSH_DRY_LENGTH,
-	BRUSH_FULL_SPEED,
 	BRUSH_SPECS,
 	SPRAY_INTERVAL_MS,
 } from "common/constant"
@@ -15,6 +13,23 @@ import type {
 	Tool,
 	ToolContext,
 } from "types/engine.types"
+import type { BrushKind } from "types/store.types"
+
+const BRUSH_LABEL_KEYS: Record<BrushKind, string> = {
+	brush: "ribbon.brushes.brush",
+	calligraphy1: "ribbon.brushes.calligraphy1",
+	calligraphy2: "ribbon.brushes.calligraphy2",
+	airbrush: "ribbon.brushes.airbrush",
+	oil: "ribbon.brushes.oil",
+	crayon: "ribbon.brushes.crayon",
+	marker: "ribbon.brushes.marker",
+	"natural-pencil": "ribbon.brushes.natural-pencil",
+	watercolor: "ribbon.brushes.watercolor",
+}
+
+const BRUSH_FULL_SPEED = 14
+
+const BRUSH_DRY_LENGTH = 600
 
 const ORIGIN: StrokePoint = { x: 0, y: 0, pressure: null, tilt: null }
 
@@ -24,22 +39,23 @@ const ORIGIN: StrokePoint = { x: 0, y: 0, pressure: null, tilt: null }
  */
 export class BrushTool implements Tool {
 	readonly id = "brush"
+	private kind: BrushKind = "brush"
 
 	get label(): string {
-		return translate("history.label.brush")
+		return translate("history.label.brush-detail", {
+			0: translate(BRUSH_LABEL_KEYS[this.kind]),
+		})
 	}
 	private last: StrokePoint = ORIGIN
-	/** stroke length so far, which is what dries an oil brush out. */
 	private travelled = 0
 	private spraying: ReturnType<typeof setInterval> | null = null
 
 	begin(pt: StrokePoint, mods: Modifiers, ctx: ToolContext): void {
+		this.kind = ctx.brush
 		this.last = pt
 		this.travelled = 0
 		this.paint(pt, pt, mods, ctx)
 
-		// the airbrush is the one brush that keeps painting while the pointer
-		// stands still, exactly as a real can of spray does
 		if (!BRUSH_SPECS[ctx.brush].spray) return
 		this.spraying = setInterval(() => {
 			this.paint(this.last, this.last, mods, ctx)
@@ -92,8 +108,8 @@ export class BrushTool implements Tool {
 	}
 
 	/**
-	 * the two brushes whose weight is not constant: a natural pencil goes pale
-	 * as the hand speeds up, an oil brush as the stroke runs on.
+	 * a natural pencil goes pale as the hand speeds up, an oil brush as the
+	 * stroke runs on
 	 */
 	private fade(spec: BrushSpec, gap: number): number {
 		let fade = 1

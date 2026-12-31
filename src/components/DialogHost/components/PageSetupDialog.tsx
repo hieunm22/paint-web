@@ -1,6 +1,6 @@
+import type { ChangeEvent } from "react"
 import { useTranslation } from "react-i18next"
 import { MAX_MARGIN, MAX_PRINT_SCALE, NO_AUTOFILL } from "common/constant"
-import { MARGIN_FIELDS, ORIENTATION_OPTIONS, PAPER_OPTIONS } from "../constant"
 import { Dialog } from "./Dialog"
 import { useAppDispatch, useAppSelector } from "store/hooks"
 import {
@@ -12,13 +12,91 @@ import {
 	setScale,
 } from "store/slices/printSlice"
 import { closeDialog } from "store/slices/uiSlice"
-import type { PaperSize } from "types/store.types"
+import type { PageOrientation, PaperSize, PrintMargins } from "types/store.types"
 
-/** Page setup: what the print stylesheet is written from. */
+/**
+ * one paper Page setup offers
+ */
+interface PaperOption {
+	id: PaperSize
+	labelKey: string
+}
+
+interface OrientationOption {
+	id: PageOrientation
+	labelKey: string
+}
+
+/**
+ * one of the four margin fields
+ */
+interface MarginField {
+	edge: keyof PrintMargins
+	labelKey: string
+}
+
+/**
+ * the papers Page setup offers, in the order it lists them
+ */
+const PAPER_OPTIONS: PaperOption[] = [
+	{ id: "a4", labelKey: "dialog.page-setup.a4" },
+	{ id: "letter", labelKey: "dialog.page-setup.letter" },
+]
+
+const ORIENTATION_OPTIONS: OrientationOption[] = [
+	{ id: "portrait", labelKey: "dialog.page-setup.portrait" },
+	{ id: "landscape", labelKey: "dialog.page-setup.landscape" },
+]
+
+/**
+ * the four margin fields, left and right first as the dialog reads
+ */
+const MARGIN_FIELDS: MarginField[] = [
+	{ edge: "left", labelKey: "dialog.page-setup.left" },
+	{ edge: "right", labelKey: "dialog.page-setup.right" },
+	{ edge: "top", labelKey: "dialog.page-setup.top" },
+	{ edge: "bottom", labelKey: "dialog.page-setup.bottom" },
+]
+
 export function PageSetupDialog() {
 	const { t } = useTranslation()
 	const dispatch = useAppDispatch()
 	const setup = useAppSelector(s => s.print)
+
+	const handleClose = () => {
+		dispatch(closeDialog())
+	}
+
+	const handlePaperChange = (e: ChangeEvent<HTMLSelectElement>) => {
+		const paper = e.target.value as PaperSize
+		dispatch(setPaper(paper))
+	}
+
+	const handleOrientationChange = (e: ChangeEvent<HTMLInputElement>) => {
+		const orientation = e.target.value as PageOrientation
+		dispatch(setOrientation(orientation))
+	}
+
+	const handleMarginChange = (e: ChangeEvent<HTMLInputElement>) => {
+		const edge = e.target.name as keyof PrintMargins
+		const value = Number(e.target.value)
+		dispatch(setMargin({ edge, value }))
+	}
+
+	const handleCenteringChange = (e: ChangeEvent<HTMLInputElement>) => {
+		const axis = e.target.name as "centerH" | "centerV"
+		dispatch(setCentering({ axis, on: e.target.checked }))
+	}
+
+	const handleFitChange = (e: ChangeEvent<HTMLInputElement>) => {
+		const fit = e.target.value === "fit"
+		dispatch(setFit(fit))
+	}
+
+	const handleScaleChange = (e: ChangeEvent<HTMLInputElement>) => {
+		const scale = Number(e.target.value)
+		dispatch(setScale(scale))
+	}
 
 	return (
 		<Dialog
@@ -28,7 +106,7 @@ export function PageSetupDialog() {
 				<button
 					type="button"
 					className="dialog__btn dialog__btn--primary"
-					onClick={() => dispatch(closeDialog())}
+					onClick={handleClose}
 				>
 					{t("dialog.common.ok")}
 				</button>
@@ -44,7 +122,7 @@ export function PageSetupDialog() {
 						<select
 							className="dialog__select"
 							value={setup.paper}
-							onChange={e => dispatch(setPaper(e.target.value as PaperSize))}
+							onChange={handlePaperChange}
 						>
 							{PAPER_OPTIONS.map(paper => (
 								<option key={paper.id} value={paper.id}>
@@ -65,8 +143,9 @@ export function PageSetupDialog() {
 								<input
 									type="radio"
 									name="orientation"
+									value={option.id}
 									checked={setup.orientation === option.id}
-									onChange={() => dispatch(setOrientation(option.id))}
+									onChange={handleOrientationChange}
 								/>{" "}
 								{t(option.labelKey)}
 							</label>
@@ -88,17 +167,11 @@ export function PageSetupDialog() {
 									className="dialog__num dialog__num--narrow"
 									{...NO_AUTOFILL}
 									type="number"
+									name={field.edge}
 									min={0}
 									max={MAX_MARGIN}
 									value={setup.margins[field.edge]}
-									onChange={e =>
-										dispatch(
-											setMargin({
-												edge: field.edge,
-												value: Number(e.target.value),
-											}),
-										)
-									}
+									onChange={handleMarginChange}
 								/>
 							</label>
 						))}
@@ -113,24 +186,18 @@ export function PageSetupDialog() {
 						<label>
 							<input
 								type="checkbox"
+								name="centerH"
 								checked={setup.centerH}
-								onChange={e =>
-									dispatch(
-										setCentering({ axis: "centerH", on: e.target.checked }),
-									)
-								}
+								onChange={handleCenteringChange}
 							/>{" "}
 							{t("dialog.page-setup.horizontal")}
 						</label>
 						<label>
 							<input
 								type="checkbox"
+								name="centerV"
 								checked={setup.centerV}
-								onChange={e =>
-									dispatch(
-										setCentering({ axis: "centerV", on: e.target.checked }),
-									)
-								}
+								onChange={handleCenteringChange}
 							/>{" "}
 							{t("dialog.page-setup.vertical")}
 						</label>
@@ -146,8 +213,9 @@ export function PageSetupDialog() {
 							<input
 								type="radio"
 								name="scaling"
+								value="fit"
 								checked={setup.fit}
-								onChange={() => dispatch(setFit(true))}
+								onChange={handleFitChange}
 							/>{" "}
 							{t("dialog.page-setup.fit")}
 						</label>
@@ -157,8 +225,9 @@ export function PageSetupDialog() {
 							<input
 								type="radio"
 								name="scaling"
+								value="adjust"
 								checked={!setup.fit}
-								onChange={() => dispatch(setFit(false))}
+								onChange={handleFitChange}
 							/>{" "}
 							{t("dialog.page-setup.adjust")}
 						</label>
@@ -170,7 +239,7 @@ export function PageSetupDialog() {
 							max={MAX_PRINT_SCALE}
 							disabled={setup.fit}
 							value={setup.scale}
-							onChange={e => dispatch(setScale(Number(e.target.value)))}
+							onChange={handleScaleChange}
 						/>
 						<span className="dialog__label dialog__label--short">
 							{t("dialog.page-setup.percent")}

@@ -10,7 +10,9 @@ interface Glyph {
 
 const glyphs = new Map<IconDefinition, Glyph>()
 
-/** built once per icon. node has no Path2D and never draws a cursor. */
+/**
+ * built once per icon. node has no Path2D and never draws a cursor
+ */
 function glyphFor(icon: IconDefinition): Glyph | null {
 	if (typeof Path2D === "undefined") return null
 
@@ -58,7 +60,9 @@ export function drawCursor(
 	paint.restore()
 }
 
-/** the eraser shows the square it will clear, at the real size and zoom. */
+/**
+ * the eraser shows the square it will clear, at the real size and zoom
+ */
 export function drawSquareCursor(
 	paint: CanvasRenderingContext2D,
 	at: Point,

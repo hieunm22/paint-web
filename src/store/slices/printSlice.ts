@@ -5,12 +5,27 @@ import {
 	MAX_PRINT_SCALE,
 } from "common/constant"
 import type {
-	CenteringEdit,
-	MarginEdit,
 	PageOrientation,
 	PaperSize,
+	PrintMargins,
 	PrintSetup,
 } from "types/store.types"
+
+/**
+ * one margin field of Page setup, in whole millimeters
+ */
+interface MarginEdit {
+	edge: keyof PrintMargins
+	value: number
+}
+
+/**
+ * one of the two centering switches of Page setup
+ */
+interface CenteringEdit {
+	axis: "centerH" | "centerV"
+	on: boolean
+}
 
 const initialState: PrintSetup = {
 	...DEFAULT_PRINT_SETUP,

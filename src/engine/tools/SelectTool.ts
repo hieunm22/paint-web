@@ -23,10 +23,14 @@ const ORIGIN: Point = { x: 0, y: 0 }
 
 const NO_BOX: Rect = { x: 0, y: 0, w: 0, h: 0 }
 
-/** a marquee this small is a click, which drops the selection instead. */
+/**
+ * a marquee this small is a click, which drops the selection instead
+ */
 const MIN_SIZE = 2
 
-/** dash pattern of the lasso drawn while a free-form selection is traced. */
+/**
+ * dash pattern of the lasso drawn while a free-form selection is traced
+ */
 const LASSO_DASH = [4, 4]
 
 type Mode = "marquee" | "move" | "resize" | null
@@ -37,20 +41,23 @@ type Mode = "marquee" | "move" | "resize" | null
  */
 export class SelectTool implements Tool {
 	readonly id: ToolId
+	private historyLabel = "history.label.selection"
 
 	constructor(id: Extract<ToolId, "select-rect" | "select-free">) {
 		this.id = id
 	}
 
 	get label(): string {
-		return translate("history.label.selection")
+		return translate(this.historyLabel)
 	}
 
 	private mode: Mode = null
 	private anchor: Point = ORIGIN
 	private grabbed: Point = ORIGIN
 	private trace: Point[] = []
-	/** the box a handle drag started from, and which handle it grabbed. */
+	/**
+	 * the box a handle drag started from, and which handle it grabbed
+	 */
 	private origin: Rect = NO_BOX
 	private grip = 0
 
@@ -62,10 +69,11 @@ export class SelectTool implements Tool {
 		const at = clampPoint(pt, ctx.doc)
 		const selection = ctx.selection
 
-		// a handle beats the interior: the corner ones sit inside the box too
+		// the corner handles sit inside the box too
 		const grip = selection.isActive ? this.gripAt(at, ctx) : -1
 		if (grip >= 0) {
 			this.mode = "resize"
+			this.historyLabel = "history.label.resize-selection"
 			this.grip = grip
 			selection.lift(ctx, true)
 			this.origin = selection.bounds ?? NO_BOX
@@ -76,6 +84,10 @@ export class SelectTool implements Tool {
 		if (selection.isActive && selection.contains(at)) {
 			const box = selection.bounds
 			this.mode = "move"
+			this.historyLabel =
+				mods.alt || mods.ctrl
+					? "history.label.copy-selection"
+					: "history.label.move-selection"
 			this.anchor = at
 			this.grabbed = { x: box?.x ?? at.x, y: box?.y ?? at.y }
 			// Alt or Ctrl leaves the original pixels behind, duplicating them
@@ -87,6 +99,7 @@ export class SelectTool implements Tool {
 		selection.clear()
 		ctx.surface.clearPreview()
 		this.mode = "marquee"
+		this.historyLabel = "history.label.selection"
 		this.anchor = at
 		this.trace = [at]
 		reportSelectionBox(null)
@@ -117,7 +130,7 @@ export class SelectTool implements Tool {
 		if (this.kind === "free") {
 			for (const point of pts) this.trace.push(clampPoint(point, ctx.doc))
 			this.drawLasso(ctx)
-			// a copy: the overlay compares what it holds against what arrives
+			// the overlay compares what it holds against what arrives
 			reportSelectionBox(boundsOfPoints(this.trace), [...this.trace], false)
 			return
 		}
@@ -162,7 +175,9 @@ export class SelectTool implements Tool {
 		return ctx.selection.contains(pt) || this.gripAt(pt, ctx) >= 0
 	}
 
-	/** the same arrows the shape handles use, over the selection box. */
+	/**
+	 * the same arrows the shape handles use, over the selection box
+	 */
 	cursorAt(pt: Point, ctx: ToolContext): string | null {
 		if (!ctx.selection.isActive) return null
 		// mid-drag the pointer runs ahead of the handle it is pulling
@@ -174,7 +189,9 @@ export class SelectTool implements Tool {
 		return ctx.selection.contains(pt) ? MOVE_CURSOR : null
 	}
 
-	/** which of the eight handles the pointer grabbed, or -1. */
+	/**
+	 * which of the eight handles the pointer grabbed, or -1
+	 */
 	private gripAt(pt: Point, ctx: ToolContext): number {
 		const box = ctx.selection.bounds
 		if (!box) return -1
@@ -182,12 +199,16 @@ export class SelectTool implements Tool {
 		return nearestGrip(boxHandles(box), pt, ctx.zoom)
 	}
 
-	/** a live color 2 or transparency change re-shades the floating pixels. */
+	/**
+	 * a live color 2 or transparency change re-shades the floating pixels
+	 */
 	repaint(ctx: ToolContext): void {
 		ctx.selection.refresh(ctx)
 	}
 
-	/** dropping the pixels ends the selection, the way clicking away does. */
+	/**
+	 * dropping the pixels ends the selection, the way clicking away does
+	 */
 	commit(ctx: ToolContext): void {
 		ctx.selection.commit(ctx)
 		ctx.selection.clear()
@@ -201,7 +222,6 @@ export class SelectTool implements Tool {
 		reportSelectionBox(null)
 	}
 
-	/** the lasso itself, drawn on preview so the traced path stays visible. */
 	private drawLasso(ctx: ToolContext): void {
 		const { preview } = ctx
 		ctx.surface.clearPreview()

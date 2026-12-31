@@ -17,7 +17,9 @@ const meta = {
 
 export default meta
 
-/** a picture with no file behind it yet, which is where the app opens. */
+/**
+ * a picture with no file behind it yet, which is where the app opens
+ */
 export const Untitled: StoryObj<typeof meta> = {}
 
 export const Saved: StoryObj<typeof meta> = {
@@ -26,7 +28,9 @@ export const Saved: StoryObj<typeof meta> = {
 	},
 }
 
-/** unsaved work puts the asterisk in front of the name. */
+/**
+ * unsaved work puts the asterisk in front of the name
+ */
 export const Dirty: StoryObj<typeof meta> = {
 	parameters: {
 		state: {
@@ -35,7 +39,9 @@ export const Dirty: StoryObj<typeof meta> = {
 	},
 }
 
-/** the toolbar with undo and redo live, as it looks after a stroke or two. */
+/**
+ * the toolbar with undo and redo live, as it looks after a stroke or two
+ */
 export const WithHistory: StoryObj<typeof meta> = {
 	parameters: {
 		state: {

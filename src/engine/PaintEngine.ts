@@ -37,10 +37,14 @@ import type { Point, Rect } from "types/store.types"
 
 const EMPTY: Size = { width: 0, height: 0 }
 
-/** a paste lands in the top left corner of the paper, whatever is in view. */
+/**
+ * a paste lands in the top left corner of the paper, whatever is in view
+ */
 const PASTE_CORNER: Point = { x: 0, y: 0 }
 
-/** the settings a held shape or selection is redrawn from. */
+/**
+ * the settings a held shape or selection is redrawn from
+ */
 interface Watched {
 	tool: string
 	shape: string
@@ -74,7 +78,7 @@ function sameRect(a: Rect | null, b: Rect | null): boolean {
 
 /**
  * the one object the pointer talks to. it reads the store for tool, color and
- * size, then drives surface and history; a move never goes back through react.
+ * size, then drives surface and history; a move never goes back through react
  */
 class PaintEngine {
 	readonly surface = new Surface()
@@ -85,9 +89,13 @@ class PaintEngine {
 		(size, monochrome) => this.adoptDocument(size, monochrome),
 	)
 	private active: Tool | null = null
-	/** a tool holding an object on preview between gestures. */
+	/**
+	 * a tool holding an object on preview between gestures
+	 */
 	private held: Tool | null = null
-	/** names the step a held object will push, where the tool's name is wrong. */
+	/**
+	 * names the step a held object will push, where the tool's name is wrong
+	 */
 	private heldLabel: string | null = null
 	private docSize: Size = EMPTY
 	private secondary = false
@@ -113,7 +121,6 @@ class PaintEngine {
 		this.surface.detach()
 	}
 
-	/** the tile grid follows the document, so a real size change drops history. */
 	resizeDocument(size: Size): void {
 		this.surface.resizeDocument(size)
 		const same =
@@ -127,7 +134,7 @@ class PaintEngine {
 
 	/**
 	 * replaces the document with a decoded file. the tile grid and every step
-	 * on the stack belong to the picture that just went away.
+	 * on the stack belong to the picture that just went away
 	 */
 	loadImage(bitmap: ImageBitmap): void {
 		const size = { width: bitmap.width, height: bitmap.height }
@@ -140,7 +147,9 @@ class PaintEngine {
 		this.history.clear()
 	}
 
-	/** blank paper at the given size, which is what New leaves behind. */
+	/**
+	 * blank paper at the given size, which is what New leaves behind
+	 */
 	newDocument(size: Size): void {
 		this.cancel()
 		this.discardHeld()
@@ -150,7 +159,9 @@ class PaintEngine {
 		this.history.clear()
 	}
 
-	/** a pasted picture arrives as a floating selection, ready to be moved. */
+	/**
+	 * a pasted picture arrives as a floating selection, ready to be moved
+	 */
 	pasteBitmap(bitmap: ImageBitmap): void {
 		const tool = TOOLS["select-rect"]
 		if (!tool) return
@@ -169,7 +180,9 @@ class PaintEngine {
 		this.syncSelection()
 	}
 
-	/** Crop: the picture becomes whatever the selection box holds. */
+	/**
+	 * the picture becomes whatever the selection box holds
+	 */
 	crop(): void {
 		const ctx = this.context()
 		if (!ctx || !this.selection.isActive) return
@@ -182,7 +195,9 @@ class PaintEngine {
 		this.replaceDocument(cropped, translate("history.label.crop"))
 	}
 
-	/** quarter turns clockwise, on the selection when one is up. */
+	/**
+	 * quarter turns clockwise, on the selection when one is up
+	 */
 	rotate(turns: number): void {
 		this.recompose(
 			source => rotateImage(source, turns),
@@ -197,11 +212,6 @@ class PaintEngine {
 		)
 	}
 
-	/**
-	 * a handle drag on the paper's edge: it grows or crops the document and
-	 * never scales the picture, which stays in the corner it was drawn in.
-	 * false when the browser cannot hold the paper asked for.
-	 */
 	resizeCanvas(size: Size): boolean {
 		const current = this.surface.documentSize
 		if (size.width === current.width && size.height === current.height) {
@@ -220,7 +230,9 @@ class PaintEngine {
 		return true
 	}
 
-	/** Properties set to black and white: the whole picture, selection baked. */
+	/**
+	 * the whole picture, selection baked
+	 */
 	toBlackAndWhite(): void {
 		this.commitHeld()
 		const source = this.surface.snapshot()
@@ -233,7 +245,9 @@ class PaintEngine {
 		store.dispatch(setMonochrome(true))
 	}
 
-	/** Resize and Skew, on the selection when one is up. */
+	/**
+	 * Resize and Skew, on the selection when one is up
+	 */
 	transform(spec: TransformSpec): void {
 		// stretching the whole picture is what can outgrow the browser's canvas
 		if (
@@ -249,41 +263,46 @@ class PaintEngine {
 		)
 	}
 
-	/** what the textarea over the canvas is holding, ready to be baked. */
+	/**
+	 * what the textarea over the canvas is holding, ready to be baked
+	 */
 	setTextValue(value: string): void {
 		this.textTool?.setValue(value)
 	}
 
-	/** the textarea outgrew its box and the box follows it down. */
+	/**
+	 * the textarea outgrew its box and the box follows it down
+	 */
 	growTextBox(height: number): void {
 		this.textTool?.growTo(height)
 	}
 
-	/** drags the open text box to a new corner, kept on the paper. */
+	/**
+	 * drags the open text box to a new corner, kept on the paper
+	 */
 	moveTextBox(x: number, y: number): void {
 		const tool = this.textTool
 		const box = tool?.bounds
 		if (!tool || !box) return
 
-		const { width, height } = this.surface.documentSize
-		tool.moveTo(
-			Math.max(0, Math.min(Math.round(x), width - box.w)),
-			Math.max(0, Math.min(Math.round(y), height - box.h)),
-		)
+		const { height, width } = this.surface.documentSize
+		const left = Math.min(Math.round(x), width - box.w)
+		const top = Math.min(Math.round(y), height - box.h)
+		tool.moveTo(Math.max(0, left), Math.max(0, top))
 	}
 
-	/** the committed bitmap in full, which is what a save encodes. */
+	/**
+	 * the committed bitmap in full, which is what a save encodes
+	 */
 	readDocument(): ImageData | null {
 		this.commitHeld()
-		const { width, height } = this.surface.documentSize
+		const { height, width } = this.surface.documentSize
 		if (!width || !height) return null
 
 		return this.surface.readRegion({ x: 0, y: 0, w: width, h: height })
 	}
 
 	begin(pt: StrokePoint, mods: Modifiers): void {
-		// a deferred fill still owns the undo snapshot; a second gesture would
-		// clear it out from under the worker
 		if (this.busy) return
 		this.cancel()
 
@@ -320,6 +339,11 @@ class PaintEngine {
 		this.active = null
 		tool.end?.(pt, this.withButton(mods), ctx)
 
+		if (this.selection.isFloating) {
+			this.commitSelection(tool.label)
+			return
+		}
+
 		// a shape or a selection stays on preview until something bakes it
 		if (tool.isPending?.(ctx)) {
 			this.held = tool
@@ -343,7 +367,7 @@ class PaintEngine {
 
 	/**
 	 * the pointer moved over the canvas without drawing. `screen` is in overlay
-	 * css pixels; passing null clears whatever guidance was on show.
+	 * css pixels; passing null clears whatever guidance was on show
 	 */
 	hover(image: Point | null, screen: Point | null): void {
 		const tool = TOOLS[store.getState().tool.active]
@@ -372,17 +396,23 @@ class PaintEngine {
 		this.overlayPainted = false
 	}
 
-	/** true while work handed over by a tool is still running. */
+	/**
+	 * true while work handed over by a tool is still running
+	 */
 	get isBusy(): boolean {
 		return this.busy
 	}
 
-	/** true while a shape or a selection is waiting to be baked. */
+	/**
+	 * true while a shape or a selection is waiting to be baked
+	 */
 	get hasHeld(): boolean {
 		return this.held !== null
 	}
 
-	/** drops a gesture in progress, for a tool change or a lost pointer. */
+	/**
+	 * drops a gesture in progress, for a tool change or a lost pointer
+	 */
 	cancel(): void {
 		const tool = this.active
 		if (!tool) return
@@ -403,7 +433,9 @@ class PaintEngine {
 		this.history.cancelStroke()
 	}
 
-	/** bakes the held shape or selection, which Enter and a click away do. */
+	/**
+	 * bakes the held shape or selection, which Enter and a click away do
+	 */
 	commitHeld(): void {
 		const tool = this.held
 		if (!tool) return
@@ -420,7 +452,9 @@ class PaintEngine {
 		this.syncSelection()
 	}
 
-	/** Escape: the held object goes away and the pixels it lifted come back. */
+	/**
+	 * the held object goes away and the pixels it lifted come back
+	 */
 	discardHeld(): void {
 		const tool = this.held
 		if (!tool) return
@@ -437,7 +471,7 @@ class PaintEngine {
 
 	/**
 	 * Escape and a second click on Select makes the marquee goes away.
-	 * returns false when nothing was selected.
+	 * returns false when nothing was selected
 	 */
 	deselect(): boolean {
 		if (!this.selection.isActive) return false
@@ -456,7 +490,7 @@ class PaintEngine {
 
 	selectAll(): void {
 		const tool = TOOLS["select-rect"]
-		const { width, height } = this.surface.documentSize
+		const { height, width } = this.surface.documentSize
 		if (!tool || !width || !height) return
 
 		store.dispatch(setTool("select-rect"))
@@ -466,14 +500,14 @@ class PaintEngine {
 		this.syncSelection()
 	}
 
-	/** swaps what is picked for what is not, which needs a free-form mask. */
+	/**
+	 * swaps what is picked for what is not, which needs a free-form mask
+	 */
 	invertSelection(): void {
 		const ctx = this.context()
 		if (!ctx || !this.selection.isActive) return
 		if (this.selection.isFloating) this.commitHeld()
 
-		// the held tool keeps holding: handing over to another one would drop
-		// the very region being inverted
 		const tool = this.held ?? TOOLS["select-rect"]
 		if (!this.selection.isActive || !tool) {
 			this.selectAll()
@@ -486,13 +520,17 @@ class PaintEngine {
 		this.syncSelection()
 	}
 
-	/** the selected pixels, for a copy. floating ones are read off the buffer. */
+	/**
+	 * the selected pixels, for a copy. floating ones are read off the buffer
+	 */
 	readSelection(): ImageData | null {
 		const ctx = this.context()
 		return ctx && this.selection.isActive ? this.selection.read(ctx) : null
 	}
 
-	/** Delete and the second half of Cut: the region goes back to color 2. */
+	/**
+	 * the region goes back to color 2
+	 */
 	deleteSelection(): void {
 		const ctx = this.context()
 		if (!ctx || !this.selection.isActive) return
@@ -509,30 +547,49 @@ class PaintEngine {
 		this.syncSelection()
 	}
 
-	/** arrow keys: the pixels come up on the first nudge, as in Paint. */
+	/**
+	 * the pixels come up on the first nudge, as in Paint
+	 */
 	nudgeSelection(dx: number, dy: number): void {
 		const tool = this.held ?? TOOLS["select-rect"]
 		const ctx = this.context()
 		if (!tool || !ctx || !this.selection.isActive) return
 
 		this.hold(tool)
+		if (!this.heldLabel)
+			this.heldLabel = translate("history.label.move-selection")
 		if (!this.selection.isFloating) this.selection.lift(ctx, true)
 		this.selection.moveBy(ctx, dx, dy)
 		reportSelectionBox(this.selection.bounds, this.selection.lasso)
-		this.syncSelection()
+		this.commitSelection()
 	}
 
-	undo(): void {
+	get undoLabels(): string[] {
+		return this.history.undoLabels
+	}
+
+	get redoLabels(): string[] {
+		return this.history.redoLabels
+	}
+
+	undo(steps = 1): void {
 		// the held object is the newest thing on screen; Ctrl+Z drops that first
 		if (this.held) {
 			this.discardHeld()
 			return
 		}
-		if (this.history.undo()) this.markUnsaved()
+
+		for (let i = 0; i < steps; i++) {
+			if (!this.history.undo()) return
+			this.markUnsaved()
+		}
 	}
 
-	redo(): void {
-		if (this.history.redo()) this.markUnsaved()
+	redo(steps = 1): void {
+		for (let step = 0; step < steps; step++) {
+			if (!this.history.redo()) return
+			this.markUnsaved()
+		}
 	}
 
 	private get textTool(): TextTool | null {
@@ -541,8 +598,8 @@ class PaintEngine {
 	}
 
 	/**
-	 * rotate, flip and resize all work the same way: over the floating pixels
-	 * when a selection is up, over the whole picture when none is.
+	 * over the floating pixels when a selection is up,
+	 * over the whole picture when none is
 	 */
 	private recompose(make: ImageRecipe, label: string): void {
 		const ctx = this.context()
@@ -553,9 +610,10 @@ class PaintEngine {
 			if (!tool) return
 
 			this.hold(tool)
+			this.heldLabel = label
 			this.selection.reshape(ctx, make)
 			reportSelectionBox(this.selection.bounds, this.selection.lasso)
-			this.syncSelection()
+			this.commitSelection()
 			return
 		}
 
@@ -564,12 +622,14 @@ class PaintEngine {
 		if (source) this.replaceDocument(make(source), label)
 	}
 
-	/** a rectangle over every pixel, which is what Select all and a paste leave. */
+	/**
+	 * a rectangle over every pixel, which is what Select all and a paste leave
+	 */
 	private selectionCoversPaper(): boolean {
 		const box = this.selection.bounds
 		if (!box || this.selection.kind !== "rect") return false
 
-		const { width, height } = this.surface.documentSize
+		const { height, width } = this.surface.documentSize
 		return (
 			box.x <= 0 &&
 			box.y <= 0 &&
@@ -579,11 +639,11 @@ class PaintEngine {
 	}
 
 	/**
-	 * swaps the whole picture for another one of any size. the old bitmap goes
-	 * on the stack whole: a tile id means nothing once the grid is recut.
+	 * swaps the whole picture for another one of any size.
+	 * a tile id means nothing once the grid is recut
 	 */
 	private replaceDocument(source: HTMLCanvasElement, label: string): void {
-		const { width, height } = this.surface.documentSize
+		const { height, width } = this.surface.documentSize
 		const before = this.surface.readRegion({ x: 0, y: 0, w: width, h: height })
 		const wasMonochrome = store.getState().doc.monochrome
 
@@ -600,7 +660,7 @@ class PaintEngine {
 
 	/**
 	 * an undone full step resized the surface and may have changed the color
-	 * mode; the store catches up, and the mode it held goes back on the stack.
+	 * mode; the store catches up, and the mode it held goes back on the stack
 	 */
 	private adoptDocument(size: Size, monochrome: boolean): boolean {
 		const was = store.getState().doc.monochrome
@@ -612,7 +672,7 @@ class PaintEngine {
 
 	/**
 	 * starts holding `tool`, opening an undo step unless one is already open
-	 * for it. everything a held object writes belongs to that one step.
+	 * for it. everything a held object writes belongs to that one step
 	 */
 	private hold(tool: Tool): void {
 		if (this.held !== tool) {
@@ -624,8 +684,25 @@ class PaintEngine {
 	}
 
 	/**
+	 * bakes floating selection pixels while leaving their boundary active
+	 */
+	private commitSelection(
+		label = this.heldLabel ?? this.held?.label,
+	): void {
+		const ctx = this.context()
+		if (!ctx || !this.selection.isFloating) return
+
+		this.held = null
+		this.heldLabel = null
+		this.selection.commit(ctx)
+		this.surface.commitPreview()
+		if (label && this.history.commitStroke(label)) this.markUnsaved()
+		this.syncSelection()
+	}
+
+	/**
 	 * a tool change bakes what is held; a color, size or style change redraws
-	 * it, which is what makes a dropped shape still editable.
+	 * it, which is what makes a dropped shape still editable
 	 */
 	private onStoreChanged(): void {
 		const next = watched()
@@ -653,9 +730,11 @@ class PaintEngine {
 		this.surface.flush()
 	}
 
-	/** the store learns about the selection at rest; the ants do not wait. */
+	/**
+	 * the store learns about the selection at rest; the ants do not wait
+	 */
 	private syncSelection(): void {
-		const { kind, bounds } = this.selection
+		const { bounds, kind } = this.selection
 		const current = store.getState().selection
 
 		if (kind === "none" || !bounds) {
@@ -672,16 +751,16 @@ class PaintEngine {
 	}
 
 	/**
-	 * which button started the gesture: a move event reports no button at all,
-	 * and a drag that began on the right one keeps painting color 2.
+	 * a move event reports no button at all,
+	 * and a drag that began on the right one keeps painting color 2
 	 */
 	private withButton(mods: Modifiers): Modifiers {
 		return { ...mods, secondary: this.secondary }
 	}
 
 	/**
-	 * a tool handed back work that finishes after the gesture. the step is
-	 * pushed when it settles: the tool marks its own pixels dirty first.
+	 * a tool handed back work that finishes after the gesture.
+	 * the tool marks its own pixels dirty first
 	 */
 	private deferStep(label: string, work: Promise<void>): void {
 		this.busy = true
@@ -693,7 +772,9 @@ class PaintEngine {
 			})
 	}
 
-	/** a picture the browser cannot hold is refused before anything is lost. */
+	/**
+	 * a picture the browser cannot hold is refused before anything is lost
+	 */
 	private canBack(size: Size): boolean {
 		if (fitsCanvas(size)) return true
 
@@ -747,7 +828,9 @@ class PaintEngine {
 	}
 }
 
-/** the paper a paste needs: never smaller than it was, never past the limit. */
+/**
+ * never smaller than it was, never past the limit
+ */
 function grownDocument(bitmap: ImageBitmap, doc: Size): Size {
 	return {
 		width: Math.min(MAX_DIMENSION, Math.max(doc.width, bitmap.width)),

@@ -2,7 +2,9 @@ import { fileURLToPath } from "node:url"
 import react from "@vitejs/plugin-react"
 import { defineConfig } from "vitest/config"
 
-/** folders under src/ that are importable as bare specifiers, e.g. "components/Icon". */
+/**
+ * folders under src/ that are importable as bare specifiers, e.g. "components/Icon"
+ */
 const ROOT_DIRS = [
 	"components",
 	"hooks",
@@ -32,11 +34,7 @@ export default defineConfig({
 		port: 3004
 	},
 	resolve: { alias: rootAliases },
-	// commonjs reached only from a worker, which the dependency scan never enters
-	optimizeDeps: { include: ["libheif-js"] },
-	// node is the default: the engine tests exercise pixel maths, and a jsdom
-	// that cannot back a canvas would only look like it covers more. a component
-	// test asks for jsdom in its own docblock.
+	// jsdom cannot back a canvas, and a component test asks for it in its own docblock
 	test: {
 		environment: "node",
 		include: ["src/**/*.test.ts", "src/**/*.test.tsx"],

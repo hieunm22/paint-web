@@ -1,8 +1,12 @@
-/** gifenc ships no types; this covers the single-frame subset the encoder uses. */
+/**
+ * gifenc ships no types; this covers the single-frame subset the encoder uses
+ */
 declare module "gifenc" {
 	export type GifColorFormat = "rgb565" | "rgb444" | "rgba4444"
 
-	/** one entry per color, either [r, g, b] or [r, g, b, a]. */
+	/**
+	 * one entry per color, either [r, g, b] or [r, g, b, a]
+	 */
 	export type GifPalette = number[][]
 
 	export interface QuantizeOptions {

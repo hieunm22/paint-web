@@ -1,14 +1,26 @@
 import { useTranslation } from "react-i18next"
 import { ZOOM_STEPS } from "common/constant"
-import { CELL_ICONS } from "./constant"
 import { StatusCell, ZoomControl } from "./components"
 import { formatFileSize, formatZoomPercent, zoomStepIndex } from "./common"
 import { useAppDispatch, useAppSelector } from "store/hooks"
 import { useCursorPosition, useEncodedSize, useSelectionBox } from "./hooks"
 import { setZoom, zoomIn, zoomOut } from "store/slices/viewSlice"
+import type { IconName } from "types/components.types"
 import "./StatusBar.scss"
 
-/** four info cells plus the zoom slider on the right. */
+/**
+ * the glyph in front of each info cell
+ */
+const CELL_ICONS: Record<string, IconName> = {
+	cursor: "crosshairs",
+	selection: "select",
+	document: "thumbnail",
+	fileSize: "folder",
+}
+
+/**
+ * four info cells plus the zoom slider on the right
+ */
 export function StatusBar() {
 	const { t } = useTranslation()
 	const dispatch = useAppDispatch()

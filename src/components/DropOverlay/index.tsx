@@ -4,8 +4,8 @@ import { useAppSelector } from "store/hooks"
 import "./DropOverlay.scss"
 
 /**
- * what a dragged picture looks like before it lands. it never takes the
- * pointer: the drop has to reach the window listener underneath.
+ * what a dragged picture looks like before it lands
+ * the drop has to reach the window listener underneath
  */
 export function DropOverlay() {
 	const { t } = useTranslation()

@@ -4,8 +4,7 @@ import { isImageFile } from "common/format"
 import { useFileCommands } from "hooks/useFileCommands"
 
 /**
- * the paste keystroke, which is the only route Firefox leaves open: reading the
- * clipboard from a button is blocked there.
+ * reading the clipboard from a button is blocked in Firefox
  */
 export function useClipboard(): void {
 	const commands = useFileCommands()

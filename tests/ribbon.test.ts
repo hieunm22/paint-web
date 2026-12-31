@@ -1,11 +1,15 @@
 import { expect, test, type Page } from "@playwright/test"
 
-/** the language the app reads back on the next load. */
+/**
+ * the language the app reads back on the next load
+ */
 const STORAGE_KEY = "language"
 
 const LANGUAGES = ["en", "vi"] as const
 
-/** the tabs the strip carries without a text box open. */
+/**
+ * the tabs the strip carries without a text box open
+ */
 const TABS = ["home", "view"] as const
 
 async function openApp(page: Page, language: string): Promise<void> {

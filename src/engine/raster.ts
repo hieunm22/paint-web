@@ -25,8 +25,8 @@ function write(data: Uint8ClampedArray, i: number, c: RGBA): void {
 }
 
 /**
- * hard-edged line: Paint draws whole pixels, and ctx.lineTo would antialias
- * the ends into gray. `visit` receives every pixel center on the way.
+ * Paint draws whole pixels, and ctx.lineTo would antialias
+ * the ends into gray. `visit` receives every pixel center on the way
  */
 export function bresenham(
 	a: Point,
@@ -58,15 +58,15 @@ export function bresenham(
 }
 
 /**
- * scanline flood fill with zero tolerance, as Paint has. iterative on purpose:
- * recursion overflows the stack on a large uniform area.
+ * scanline flood fill with zero tolerance, as Paint has.
+ * recursion overflows the stack on a large uniform area
  */
 export function floodFill(
 	img: ImageData,
 	seed: Point,
 	fill: RGBA,
 ): Rect | null {
-	const { width: w, height: h, data } = img
+	const { data, height: h, width: w } = img
 	const at = (x: number, y: number) => (y * w + x) << 2
 	const target = readPixel(img, seed.x, seed.y)
 	if (sameColor(target, fill)) return null
@@ -116,20 +116,18 @@ export function floodFill(
 }
 
 /**
- * stamps a square, repainting only the pixels that already hold `from`: the
- * right-button eraser. `origin` places the region in image coordinates.
+ * the right-button eraser. `center` is relative to `img`
  */
 export function stampReplace(
 	img: ImageData,
-	origin: Point,
 	center: Point,
 	size: number,
 	from: RGBA,
 	to: RGBA,
 ): void {
 	const off = Math.floor(size / 2)
-	const left = center.x - off - origin.x
-	const top = center.y - off - origin.y
+	const left = center.x - off
+	const top = center.y - off
 
 	for (let y = top; y < top + size; y++) {
 		if (y < 0 || y >= img.height) continue

@@ -16,7 +16,9 @@ export function tooltipWithShortcut(
 	})
 }
 
-/** the keys behind a command, printed for the platform running the app. */
+/**
+ * the keys behind a command, printed for the platform running the app
+ */
 export function shortcutText(shortcutKey: string): string {
 	return formatShortcut(translate(shortcutKey))
 }

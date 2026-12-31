@@ -20,7 +20,9 @@ import { useViewPersistence } from "hooks/useViewPersistence"
 import { useAppSelector } from "store/hooks"
 import "./App.scss"
 
-/** app shell: title bar 32px, tab strip 24px, ribbon 94px, then canvas and status bar. */
+/**
+ * title bar 32px, tab strip 24px, ribbon 94px, then canvas and status bar
+ */
 export default function App() {
 	useDismissMenus()
 	useDocumentTitle()

@@ -1,8 +1,6 @@
 @use "../../styles/mixins" as m;
 
 .menu {
-	// fixed and portalled to body: an absolute menu would be clipped by the
-	// ribbon's overflow, and overflow-y: visible cannot rescue overflow-x: hidden.
 	position: fixed;
 	min-width: 178px;
 	background: var(--menu-bg);

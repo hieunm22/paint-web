@@ -1,28 +1,55 @@
 import type { Surface } from "engine/Surface"
-import { EmptyVoid } from "types/common.types"
-import type {
-	HistoryEntry,
-	HistoryFull,
-	HistoryTiles,
-	Size,
-} from "types/engine.types"
+import type { EmptyVoid } from "types/common.types"
+import type { Size } from "types/engine.types"
 import type { Rect } from "types/store.types"
 
-/** a stroke usually dirties four of these, so a step costs about 1 MB. */
+/**
+ * one undo step over part of the bitmap, as it was before the stroke
+ */
+interface HistoryTiles {
+	label: string
+	kind: "tiles"
+	/**
+	 * the document size the tile grid was cut against
+	 */
+	docSize: Size
+	tiles: Map<number, ImageData>
+}
+
+/**
+ * one undo step over the whole bitmap, which a size change has to record
+ */
+interface HistoryFull {
+	label: string
+	kind: "full"
+	/**
+	 * the picture as it was, carrying the size to go back to
+	 */
+	image: ImageData
+	/**
+	 * the color mode as it was, going back with the pixels
+	 */
+	monochrome: boolean
+}
+
+type HistoryEntry = HistoryTiles | HistoryFull
+
 const TILE = 256
 const LIMIT = 50
 
 const EMPTY: Size = { width: 0, height: 0 }
 
 /**
- * undo on tiles rather than whole-canvas snapshots: 50 steps of 1920x1080
- * would cost 415 MB. only a change of size falls back to a full one.
+ * 50 steps of 1920x1080 would cost 415 MB. only a change of size falls back to
+ * a full one
  */
 export class History {
 	private undoStack: HistoryEntry[] = []
 	private redoStack: HistoryEntry[] = []
 	private backup = new Map<number, ImageData>()
-	/** the document size the pending backup was cut against. */
+	/**
+	 * the document size the pending backup was cut against
+	 */
 	private cutAt: Size = EMPTY
 
 	constructor(
@@ -42,7 +69,23 @@ export class History {
 		return this.redoStack.length > 0
 	}
 
-	/** true once the current gesture has snapshotted something. */
+	/**
+	 * undo choices, newest first. the bitmap data remains private to History
+	 */
+	get undoLabels(): string[] {
+		return [...this.undoStack].reverse().map(m => m.label)
+	}
+
+	/**
+	 * redo choices, next first. the bitmap data remains private to History
+	 */
+	get redoLabels(): string[] {
+		return [...this.redoStack].reverse().map(m => m.label)
+	}
+
+	/**
+	 * true once the current gesture has snapshotted something
+	 */
 	get hasPending(): boolean {
 		return this.backup.size > 0
 	}
@@ -52,7 +95,9 @@ export class History {
 		this.cutAt = this.surface.documentSize
 	}
 
-	/** a tool calls this before writing to an area; the first call wins. */
+	/**
+	 * a tool calls this before writing to an area; the first call wins
+	 */
 	touch(rect: Rect): void {
 		if (!this.backup.size) this.cutAt = this.surface.documentSize
 
@@ -64,7 +109,9 @@ export class History {
 		}
 	}
 
-	/** pushes the gesture as one step. returns false when nothing changed. */
+	/**
+	 * pushes the gesture as one step. returns false when nothing changed
+	 */
 	commitStroke(label: string): boolean {
 		if (!this.backup.size) return false
 
@@ -79,8 +126,7 @@ export class History {
 	}
 
 	/**
-	 * a whole-bitmap step, taken before an operation that changes the document
-	 * size: the tile grid of every other step belongs to one size of paper.
+	 * the tile grid of every other step belongs to one size of paper
 	 */
 	pushFull(label: string, image: ImageData, monochrome: boolean): void {
 		this.push({ label, kind: "full", image, monochrome })
@@ -117,7 +163,9 @@ export class History {
 		return true
 	}
 
-	/** a new picture altogether: nothing on the stacks describes it any more. */
+	/**
+	 * nothing on the stacks describes it any more
+	 */
 	clear(): void {
 		this.undoStack = []
 		this.redoStack = []
@@ -133,7 +181,9 @@ export class History {
 		this.onChange()
 	}
 
-	/** restores an entry and returns the pixels it replaced, ready to go back. */
+	/**
+	 * restores an entry and returns the pixels it replaced, ready to go back
+	 */
 	private swap(entry: HistoryEntry): HistoryEntry {
 		return entry.kind === "full" ? this.swapFull(entry) : this.swapTiles(entry)
 	}
@@ -151,7 +201,7 @@ export class History {
 	}
 
 	private swapFull(entry: HistoryFull): HistoryFull {
-		const { width, height } = this.surface.documentSize
+		const { height, width } = this.surface.documentSize
 		const current = this.surface.readRegion({ x: 0, y: 0, w: width, h: height })
 		if (!current) return entry
 
@@ -179,7 +229,9 @@ export class History {
 		return ids
 	}
 
-	/** edge tiles are cut short rather than padded past the document. */
+	/**
+	 * edge tiles are cut short rather than padded past the document
+	 */
 	private tileRect(id: number, doc: Size): Rect | null {
 		const cols = this.colsOf(doc)
 		const x = (id % cols) * TILE

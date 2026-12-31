@@ -1,8 +1,9 @@
 import { useTranslation } from "react-i18next"
-import { INTRO_PAGE_URL } from "common/constant"
 import { Dialog } from "./Dialog"
 import { useAppDispatch } from "store/hooks"
 import { closeDialog } from "store/slices/uiSlice"
+
+const INTRO_PAGE_URL = "/about.html"
 
 export function AboutDialog() {
 	const { t } = useTranslation()

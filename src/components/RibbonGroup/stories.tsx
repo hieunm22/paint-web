@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { useTranslation } from "react-i18next"
-import { LargeButton, SmallButton } from "components/RibbonButton"
-import { ButtonStack, RibbonGroup } from "components/RibbonGroup"
+import { LargeButton, SmallButton } from "components/RibbonButton/components"
+import { RibbonGroup } from "components/RibbonGroup"
+import { ButtonStack } from "components/RibbonGroup/components"
 
 const meta = {
 	title: "Components/RibbonGroup",
@@ -13,7 +14,9 @@ const meta = {
 
 export default meta
 
-/** the Clipboard group as the Home tab builds it: one large button, then a stack. */
+/**
+ * one large button, then a stack
+ */
 export const Default: StoryObj<typeof meta> = {
 	render: () => <ClipboardGroup />,
 }

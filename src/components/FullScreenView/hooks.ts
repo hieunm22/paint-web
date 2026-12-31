@@ -18,8 +18,7 @@ export function useFullScreen() {
 	useEffect(() => {
 		void document.documentElement.requestFullscreen?.().catch(() => undefined)
 
-		// leaving full screen by Esc or by the browser's own control has to put
-		// the picture back in its window as well
+		// Esc or the browser's own control must put the picture back in its window too
 		const onChange = () => {
 			if (!document.fullscreenElement) exit()
 		}

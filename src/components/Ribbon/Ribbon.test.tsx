@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react"
+import { screen, cleanup, render } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { Provider } from "react-redux"
 import {
@@ -15,18 +15,20 @@ import { store } from "store"
 import { setTool } from "store/slices/toolSlice"
 import { closeMenu, setTab } from "store/slices/uiSlice"
 
-/** the tool a fresh app starts on, read before any test has moved it. */
+/**
+ * the tool a fresh app starts on, read before any test has moved it
+ */
 const FIRST_TOOL = store.getState().tool.active
 
-/** the strip plus the dismissal the app shell wires around it. */
+/**
+ * the strip plus the dismissal the app shell wires around it
+ */
 function Harness() {
 	useDismissMenus()
 	return <Ribbon />
 }
 
 function mount() {
-	// the store is one instance for the whole run; each test puts it back where
-	// a fresh app would have left it
 	store.dispatch(setTab("home"))
 	store.dispatch(setTool(FIRST_TOOL))
 	store.dispatch(closeMenu())

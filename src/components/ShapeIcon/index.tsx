@@ -1,5 +1,10 @@
 import { ShapePath } from "./components"
-import type { ShapeIconProps } from "./types"
+import type { ShapeKind } from "types/store.types"
+
+interface ShapeIconProps {
+	kind: ShapeKind
+	size?: number
+}
 
 export function ShapeIcon({ kind, size = 24 }: ShapeIconProps) {
 	return (

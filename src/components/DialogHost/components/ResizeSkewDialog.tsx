@@ -6,7 +6,9 @@ import { useAppDispatch, useAppSelector } from "store/hooks"
 import { useResizeSkewForm } from "../hooks"
 import { closeDialog } from "store/slices/uiSlice"
 
-/** Resize and Skew (Ctrl+W), over the selection when one is up. */
+/**
+ * Resize and Skew (Ctrl+W), over the selection when one is up
+ */
 export function ResizeSkewDialog() {
 	const { t } = useTranslation()
 	const dispatch = useAppDispatch()

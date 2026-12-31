@@ -1,5 +1,4 @@
 import { useTranslation } from "react-i18next"
-import { TOOL_CURSORS } from "./constant"
 import {
 	ResizeHandles,
 	Ruler,
@@ -23,16 +22,34 @@ import {
 	useWheelZoom,
 	useZoomFocus,
 } from "./hooks"
+import type { ToolId } from "types/store.types"
 import "./CanvasViewport.scss"
+
+/**
+ * macOS scales a css cursor by the accessibility pointer size, and these keep
+ * the size drawn
+ */
+const TOOL_CURSORS: Record<ToolId, string> = {
+	pencil: "none",
+	fill: "none",
+	text: "text",
+	eraser: "none",
+	picker: "none",
+	magnifier: "none",
+	brush: "crosshair",
+	shape: "crosshair",
+	"select-rect": "crosshair",
+	"select-free": "crosshair",
+}
 
 export function CanvasViewport() {
 	const { t } = useTranslation()
-	const { width, height } = useAppSelector(s => s.doc)
+	const { height, width } = useAppSelector(s => s.doc)
 	const {
-		zoom,
-		showRuler,
 		showGrid,
+		showRuler,
 		showThumbnail,
+		zoom,
 	} = useAppSelector(
 		s => s.view,
 	)
@@ -41,9 +58,9 @@ export function CanvasViewport() {
 	const overlay = useOverlayState()
 	const {
 		baseRef,
-		previewRef,
 		overlayRef,
 		paneRef,
+		previewRef,
 	} = useSurface(width, height)
 	const pointerProps = usePointerTools(zoom, paneRef, previewRef)
 	const viewportRef = useZoomFocus(focus)

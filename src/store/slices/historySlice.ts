@@ -1,10 +1,17 @@
 import { createSlice } from "@reduxjs/toolkit"
 import { historyChanged } from "store/actions"
-import type { HistoryState } from "types/store.types"
+
+interface HistoryState {
+	canUndo: boolean
+	canRedo: boolean
+	/**
+	 * bumped on every committed step, which is what the size estimate watches
+	 */
+	revision: number
+}
 
 /**
- * two booleans mirroring the engine's stacks. the tiles themselves never enter
- * redux: an ImageData in state would be compared by reference on every render.
+ * an ImageData in state would be compared by reference on every render
  */
 const initialState: HistoryState = {
 	canUndo: false,

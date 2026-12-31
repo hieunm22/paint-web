@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { DEFAULT_DOCUMENT, SETTINGS_DEFAULT } from "common/constant"
+import { DEFAULT_DOCUMENT, FORMATS, SETTINGS_DEFAULT } from "common/constant"
 import { parsePageSize, parseSettings } from "./settings"
 
 describe("parsePageSize", () => {
@@ -43,6 +43,7 @@ describe("parseSettings", () => {
 			language: "vi",
 			qat: ["undo", "save"],
 			pageSize: { width: 800, height: 600 },
+			saveFormat: "webp",
 			thumbnailWidth: 420,
 			view: { showRuler: true, showGrid: true, showStatusBar: false },
 		}
@@ -53,6 +54,19 @@ describe("parseSettings", () => {
 			qat: ["save", "undo"],
 		})
 	})
+
+	it.each(FORMATS)("restores the saved %s format", format => {
+		const parsed = parseSettings({ saveFormat: format })
+		expect(parsed.saveFormat).toBe(format)
+	})
+
+	it.each([undefined, null, "", "jpg", "heic", 7, {}, []])(
+		"defaults to png for an invalid saved format: %j",
+		saveFormat => {
+			const parsed = parseSettings({ saveFormat })
+			expect(parsed.saveFormat).toBe("png")
+		},
+	)
 
 	it("loses only the field it cannot read", () => {
 		const parsed = parseSettings({

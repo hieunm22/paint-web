@@ -26,7 +26,9 @@ export const OpenFailed: StoryObj<typeof meta> = {
 	},
 }
 
-/** the longest notice in the table, the one a narrow window has to hold. */
+/**
+ * the longest notice in the table, the one a narrow window has to hold
+ */
 export const Wrapping: StoryObj<typeof meta> = {
 	parameters: {
 		state: {

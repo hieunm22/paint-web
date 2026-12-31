@@ -1,7 +1,14 @@
 import type { FillRequest, FillResponse, RGBA } from "types/engine.types"
 import type { Point, Rect } from "types/store.types"
 
-/** the worker outlives one fill: spinning a module worker up costs ~10 ms. */
+interface FillResult {
+	image: ImageData
+	dirty: Rect | null
+}
+
+/**
+ * spinning a module worker up costs ~10 ms
+ */
 let worker: Worker | null = null
 
 function ensureWorker(): Worker {
@@ -14,22 +21,22 @@ function ensureWorker(): Worker {
 }
 
 /**
- * runs the fill off the main thread. one request at a time is all the engine
- * allows: it blocks new gestures while a fill is in flight.
+ * runs the fill off the main thread. it blocks new gestures while a fill is in flight
  */
 export function floodFillOffThread(
 	image: ImageData,
 	seed: Point,
 	color: RGBA,
-): Promise<{ image: ImageData; dirty: Rect | null }> {
-	const { width, height } = image
+): Promise<FillResult> {
+	const { height, width } = image
 	const instance = ensureWorker()
 
 	return new Promise((resolve, reject) => {
 		const onMessage = ({ data }: MessageEvent<FillResponse>) => {
 			cleanup()
+			const pixels = new Uint8ClampedArray(data.buffer)
 			resolve({
-				image: new ImageData(new Uint8ClampedArray(data.buffer), width, height),
+				image: new ImageData(pixels, width, height),
 				dirty: data.dirty,
 			})
 		}

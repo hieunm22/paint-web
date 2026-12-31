@@ -3,9 +3,8 @@ import { describe, expect, it } from "vitest"
 import { PAPER_COLOR } from "common/constant"
 import { EraserTool } from "engine/tools/EraserTool"
 import { PencilTool } from "engine/tools/PencilTool"
-import type { AppDispatch } from "store"
 import type { Modifiers, StrokePoint, ToolContext } from "types/engine.types"
-import type { Rect } from "types/store.types"
+import type { AppDispatch, Rect } from "types/store.types"
 
 /**
  * these tools lay whole pixels down and antialias nothing, which is what lets
@@ -15,7 +14,9 @@ const DOC = { width: 64, height: 48 }
 const RED = "#ed1c24"
 const BLUE = "#00a2e8"
 
-/** the stroke of the baseline test, as pixels covered and as a whole sheet. */
+/**
+ * the stroke of the baseline test, as pixels covered and as a whole sheet
+ */
 const INKED = 224
 const BASELINE = "f0fd3045c9c7985b"
 
@@ -26,12 +27,16 @@ const LEFT: Modifiers = {
 	ctrl: false,
 }
 
-/** one sample of a stroke; a mouse measures no force and leans nowhere. */
+/**
+ * one sample of a stroke; a mouse measures no force and leans nowhere
+ */
 function sample(x: number, y: number): StrokePoint {
 	return { x, y, pressure: null, tilt: null }
 }
 
-/** a real canvas behind the context, paper laid down as the surface does. */
+/**
+ * a real canvas behind the context, paper laid down as the surface does
+ */
 function sheet() {
 	const canvas = createCanvas(DOC.width, DOC.height)
 	const ctx = canvas.getContext("2d")
@@ -41,8 +46,7 @@ function sheet() {
 }
 
 /**
- * a tool only ever touches its context, and here both picture layers are the
- * one canvas: what a tool draws is what the committed bitmap would hold.
+ * what a tool draws is what the committed bitmap would hold
  */
 function harness(size: number) {
 	const { canvas, ctx } = sheet()
@@ -50,10 +54,10 @@ function harness(size: number) {
 
 	const surface = {
 		readRegion: ({
+			h,
+			w,
 			x,
 			y,
-			w,
-			h,
 		}: Rect) => ctx.getImageData(x, y, w, h),
 		writeRegion: (image: ImageData, x: number, y: number) =>
 			ctx.putImageData(image as never, x, y),
@@ -83,8 +87,7 @@ function harness(size: number) {
 }
 
 /**
- * the committed pixels behind one short name. two FNV-1a streams, taken by
- * hand rather than through node's crypto: the tests build for the browser.
+ * the committed pixels behind one short name. the tests build for the browser
  */
 function hashOf(ctx: ReturnType<typeof sheet>["ctx"]): string {
 	const { data } = ctx.getImageData(0, 0, DOC.width, DOC.height)
@@ -99,7 +102,9 @@ function hashOf(ctx: ReturnType<typeof sheet>["ctx"]): string {
 	return [low, high].map(part => (part >>> 0).toString(16)).join("")
 }
 
-/** how much of the paper the stroke covered, which gives the hash a meaning. */
+/**
+ * how much of the paper the stroke covered, which gives the hash a meaning
+ */
 function inkedPixels(ctx: ReturnType<typeof sheet>["ctx"]): number {
 	const { data } = ctx.getImageData(0, 0, DOC.width, DOC.height)
 	let count = 0

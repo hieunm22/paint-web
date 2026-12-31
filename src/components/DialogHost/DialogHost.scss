@@ -71,9 +71,14 @@
 		border-radius: 2px;
 		font-size: 12px;
 
-		&:hover {
+		&:hover:not(:disabled) {
 			background: linear-gradient(#f4faff, #dcecfb);
 			border-color: var(--rb-selected-bd);
+		}
+
+		&:disabled {
+			border-color: #adadad;
+			cursor: default;
 		}
 
 		&--primary {

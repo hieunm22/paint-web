@@ -1,8 +1,25 @@
+import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { Icon } from "components/Icon"
-import type { StatusCellProps, ZoomControlProps } from "./types"
+import type { EmptyVoid } from "types/common.types"
+import type { IconName } from "types/components.types"
 
-export function StatusCell({ icon, children }: StatusCellProps) {
+interface StatusCellProps {
+	icon: IconName
+	children: ReactNode
+}
+
+interface ZoomControlProps {
+	zoom: number
+	stepIndex: number
+	maxIndex: number
+	label: string
+	onStep: (index: number) => void
+	onZoomIn: EmptyVoid
+	onZoomOut: EmptyVoid
+}
+
+export function StatusCell({ children, icon }: StatusCellProps) {
 	return (
 		<span className="status-bar__cell">
 			<span className="status-bar__cell-icon">
@@ -14,9 +31,10 @@ export function StatusCell({ icon, children }: StatusCellProps) {
 }
 
 export function ZoomControl({
-	stepIndex,
-	maxIndex,
 	label,
+	maxIndex,
+	stepIndex,
+
 	onStep,
 	onZoomIn,
 	onZoomOut,

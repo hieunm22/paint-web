@@ -1,18 +1,33 @@
 import classnames from "classnames"
 import { ICONS, SVG_ICON_WIDTHS } from "./constant"
 import { SvgGlyph } from "./components"
-import type { IconProps, SvgIconName } from "./types"
+import type { IconName } from "types/components.types"
+import type { SvgIconName } from "./types"
+
+interface IconProps {
+	name: IconName
+	/**
+	 * 16 for small buttons, 24 for the tools grid, 32 for large
+	 */
+	size?: number
+	color?: string
+	className?: string
+	/**
+	 * glyph rotation in degrees, used by the calligraphy brushes
+	 */
+	rotate?: number
+}
 
 /**
- * a font glyph, or an svg sized in em for glyphs the font lacks. size drives
- * font-size only: a fixed width would let wide glyphs spill out.
+ * a font glyph, or an svg sized in em for glyphs the font lacks. a fixed width
+ * would let wide glyphs spill out
  */
 export function Icon({
-	name,
-	size = 16,
-	color,
 	className,
+	color,
+	name,
 	rotate,
+	size = 16,
 }: IconProps) {
 	const style = {
 		fontSize: size,

@@ -1,8 +1,7 @@
-// design tokens stay CSS custom properties on purpose, not SCSS $variables:
-// they must be readable and editable in devtools at runtime for pixel work.
+// tokens must be readable and editable in devtools at runtime for pixel work
 
 :root {
-	/* Ribbon */
+	// Ribbon
 	--rb-bg: #f0f0f0;
 	--rb-tab-active: #ffffff;
 	--rb-tab-hover: #d4e7fb;
@@ -17,35 +16,35 @@
 	--rb-selected-bg: #cde6f7;
 	--rb-selected-bd: #7da2ce;
 
-	/* Title bar */
+	// Title bar
 	--tb-bg: #ffffff;
 	--tb-text: #000000;
 	--tb-close-hover: #e81123;
 
-	/* Canvas area */
+	// Canvas area
 	--cv-backdrop: #c5cbd8;
 	--cv-border: #a0a0a0;
 	--cv-handle-bd: #000000;
 	--cv-handle-bg: #ffffff;
 	--cv-ruler-marker: #d00000;
 
-	/* Backstage (File tab) */
+	// Backstage (File tab)
 	--bs-bg: #2b77b8;
 	--bs-item-hover: #3d8bcd;
 	--bs-text: #ffffff;
 
-	/* Menu / popup */
+	// Menu / popup
 	--menu-bg: #f5f6f7;
 	--menu-bd: #a0a0a0;
 	--menu-hover-bg: #cde6f7;
 	--menu-hover-bd: #7da2ce;
 
-	/* Alt key tips */
+	// Alt key tips
 	--kt-bg: linear-gradient(#ffffff, #ebebeb);
 	--kt-bd: #767676;
 	--kt-text: #262626;
 
-	/* Stacking. one scale for everything that floats over the app shell. */
+	// Stacking. one scale for everything that floats over the app shell
 	--z-ribbon-peek: 50;
 	--z-backstage: 60;
 	--z-menu: 70;
@@ -55,7 +54,7 @@
 	--z-full-screen: 120;
 	--z-drop: 130;
 
-	/* Metrics */
+	// Metrics
 	--rb-height: 96px;
 	--tab-height: 24px;
 	--title-height: 32px;

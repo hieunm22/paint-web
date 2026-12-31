@@ -1,6 +1,8 @@
 import { canvasOf } from "engine/transform"
 
-/** the middle of the gray scale, where a pixel tips from black to white. */
+/**
+ * the middle of the gray scale, where a pixel tips from black to white
+ */
 const THRESHOLD = 128
 
 /**
@@ -41,7 +43,9 @@ export function ditherToMono(
 	}
 }
 
-/** the whole picture in black and white, as Paint's Properties dialog makes it. */
+/**
+ * the whole picture in black and white, as Paint's Properties dialog makes it
+ */
 export function monochromeImage(source: HTMLCanvasElement): HTMLCanvasElement {
 	const canvas = canvasOf(source.width, source.height)
 	const ctx = canvas.getContext("2d")

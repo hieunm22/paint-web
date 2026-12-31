@@ -8,8 +8,9 @@ import {
 	MenuSectionLabel,
 	MenuSeparator,
 } from "components/Menu/components"
-import { SmallButton, SplitButton } from "components/RibbonButton"
-import { ButtonStack, RibbonGroup } from "components/RibbonGroup"
+import { SmallButton, SplitButton } from "components/RibbonButton/components"
+import { RibbonGroup } from "components/RibbonGroup"
+import { ButtonStack } from "components/RibbonGroup/components"
 import { shortcutText, tooltipWithShortcut } from "locales/common"
 import { paint } from "engine/PaintEngine"
 import { useAppDispatch, useAppSelector } from "store/hooks"
@@ -17,10 +18,14 @@ import { toggleTransparent } from "store/slices/selectionSlice"
 import { setTool } from "store/slices/toolSlice"
 import { openDialog, toggleMenu } from "store/slices/uiSlice"
 
-/** the marquee runs out to the edges of the button, as it does in paint. */
+/**
+ * the marquee runs out to the edges of the button, as it does in paint
+ */
 const SELECT_ICON_SIZE = 44
 
-/** Select split button, Crop, Resize and Rotate. */
+/**
+ * Select split button, Crop, Resize and Rotate
+ */
 export function ImageGroup() {
 	const { t } = useTranslation()
 	const dispatch = useAppDispatch()

@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next"
-import { LargeButton, SmallButton } from "components/RibbonButton"
-import { ButtonStack, RibbonGroup } from "components/RibbonGroup"
+import { LargeButton, SmallButton } from "components/RibbonButton/components"
+import { RibbonGroup } from "components/RibbonGroup"
+import { ButtonStack } from "components/RibbonGroup/components"
 import { tooltipWithShortcut } from "locales/common"
 import { useAppDispatch, useAppSelector } from "store/hooks"
 import {
@@ -10,7 +11,9 @@ import {
 	zoomOut,
 } from "store/slices/viewSlice"
 
-/** View tab: Zoom, Show or hide, Display. */
+/**
+ * Zoom, Show or hide, Display
+ */
 export function ViewTabGroups() {
 	const { t } = useTranslation()
 	const dispatch = useAppDispatch()

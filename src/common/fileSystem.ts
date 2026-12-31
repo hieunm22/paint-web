@@ -7,27 +7,31 @@ import type {
 } from "types/common.types"
 import type { ImageFormat } from "types/store.types"
 
-/** Chrome and Edge have the pickers; Firefox and Safari take the fallbacks. */
+/**
+ * Chrome and Edge have the pickers; Firefox and Safari take the fallbacks
+ */
 const CAN_PICK_FILES = "showOpenFilePicker" in window
 
 function picker(): FilePickerWindow {
 	return window as unknown as FilePickerWindow
 }
 
-/** dismissing a picker rejects; that is a choice, not a failure. */
+/**
+ * dismissing a picker rejects; that is a choice, not a failure
+ */
 function cancelled(error: unknown): boolean {
 	return error instanceof DOMException && error.name === "AbortError"
 }
 
 /**
- * hidden input for browsers without a picker. the cancel event matters: the
- * promise would otherwise sit unsettled whenever the user backs out.
+ * hidden input for browsers without a picker
+ * without the cancel event the promise never settles when the user backs out
  */
 function promptWithInput(): Promise<File | null> {
 	return new Promise(resolve => {
 		const input = document.createElement("input")
 		input.type = "file"
-		// extensions as well as types: heic has no type on windows
+		// heic has no type on windows
 		input.accept = Object.entries(acceptAnyImage()).flat(2).join(",")
 		input.hidden = true
 
@@ -43,7 +47,9 @@ function promptWithInput(): Promise<File | null> {
 	})
 }
 
-/** null when the user dismissed the picker. */
+/**
+ * null when the user dismissed the picker
+ */
 export async function pickImageFile(): Promise<PickedFile | null> {
 	if (!CAN_PICK_FILES) {
 		const file = await promptWithInput()
@@ -62,7 +68,9 @@ export async function pickImageFile(): Promise<PickedFile | null> {
 	}
 }
 
-/** null on a browser with no picker, and also when the user backs out. */
+/**
+ * null on a browser with no picker, and also when the user backs out
+ */
 export async function pickSaveTarget(
 	suggestedName: string,
 	format: ImageFormat,
@@ -89,7 +97,9 @@ export async function writeFile(
 	await writable.close()
 }
 
-/** the fallback save: the file lands in the browser's download folder. */
+/**
+ * the file lands in the browser's download folder
+ */
 export function downloadBlob(blob: Blob, name: string): void {
 	const url = URL.createObjectURL(blob)
 	const link = document.createElement("a")

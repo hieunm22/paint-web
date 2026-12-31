@@ -193,8 +193,6 @@
 		min-width: 0;
 	}
 
-	// opacity rather than visibility: a hidden button leaves the tab order and
-	// the keyboard could never reach it
 	&__recent-forget {
 		opacity: var(--recent-forget);
 		flex: 0 0 auto;
@@ -210,7 +208,6 @@
 		}
 	}
 
-	// border-box: the 1px frame comes out of the 56, leaving a 54 px picture
 	&__thumb {
 		width: 56px;
 		height: 56px;

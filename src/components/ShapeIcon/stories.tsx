@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { useTranslation } from "react-i18next"
-import { SHAPE_LABEL_KEYS, SHAPE_ORDER } from "./constant"
+import { SHAPE_LABEL_KEYS, SHAPE_ORDER } from "common/constant"
 import { ShapeIcon } from "components/ShapeIcon"
 
 const meta = {
@@ -17,7 +17,9 @@ export default meta
 
 export const Default: StoryObj<typeof meta> = {}
 
-/** the outline takes the color it inherits, which is what grays it out. */
+/**
+ * the outline takes the color it inherits, which is what grays it out
+ */
 export const Disabled: StoryObj<typeof meta> = {
 	render: args => (
 		<span style={{ color: "#a0a0a0" }}>
@@ -26,7 +28,9 @@ export const Disabled: StoryObj<typeof meta> = {
 	),
 }
 
-/** the gallery in ribbon order, hand-drawn because these outlines must be exact. */
+/**
+ * the gallery in ribbon order, hand-drawn because these outlines must be exact
+ */
 export const Gallery: StoryObj<typeof meta> = {
 	parameters: { layout: "padded", controls: { disable: true } },
 	render: () => <ShapeGallery />,

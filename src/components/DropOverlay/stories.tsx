@@ -11,8 +11,7 @@ const meta = {
 export default meta
 
 /**
- * only the drag raises it, and it never takes the pointer: the drop has to
- * reach the window listener under the scrim.
+ * the drop has to reach the window listener under the scrim
  */
 export const Dragging: StoryObj<typeof meta> = {
 	parameters: {

@@ -34,6 +34,6 @@
 			"types/*": ["./src/types/*"]
 		}
 	},
-	"include": ["src"],
+	"include": ["src", ".storybook/*"],
 	"references": [{ "path": "./tsconfig.node.json" }]
 }

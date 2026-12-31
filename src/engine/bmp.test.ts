@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest"
 import { encodeBmp24 } from "engine/bmp"
 
-/** node has no ImageData; the encoder only reads data, width and height. */
+/**
+ * node has no ImageData; the encoder only reads data, width and height
+ */
 function sheet(width: number, height: number, rgb: number[][]): ImageData {
 	const data = new Uint8ClampedArray(width * height * 4)
 	rgb.forEach(([r, g, b], i) => data.set([r, g, b, 255], i * 4))

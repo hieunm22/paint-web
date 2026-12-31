@@ -1,9 +1,10 @@
 import {
+	vi,
+
 	beforeEach,
 	describe,
 	expect,
 	it,
-	vi,
 } from "vitest"
 import { SPRAY_INTERVAL_MS } from "common/constant"
 import { BrushTool } from "engine/tools/BrushTool"
@@ -13,9 +14,40 @@ import { MagnifierTool } from "engine/tools/MagnifierTool"
 import { PencilTool } from "engine/tools/PencilTool"
 import { PickerTool } from "engine/tools/PickerTool"
 import { ShapeTool } from "engine/tools/ShapeTool"
-import type { AppDispatch } from "store"
 import type { Modifiers, StrokePoint, ToolContext } from "types/engine.types"
-import type { Rect } from "types/store.types"
+import type { AppDispatch, Rect } from "types/store.types"
+
+interface Stamp {
+	x: number
+	y: number
+	w: number
+	h: number
+	style: string
+}
+
+/**
+ * one whole path laid down, which is how a shape reaches the canvas
+ */
+interface Painted {
+	kind: "fill" | "stroke"
+	style: string
+}
+
+interface Dispatched {
+	type: string
+	payload: unknown
+}
+
+interface Harness {
+	ctx: ToolContext
+	stamps: Stamp[]
+	strokes: Stamp[]
+	painted: Painted[]
+	dirty: Rect[]
+	dispatched: Dispatched[]
+	puts: Rect[]
+	pixels: Uint8ClampedArray
+}
 
 const BLACK = "#000000"
 const WHITE = "#ffffff"
@@ -23,7 +55,9 @@ const RED = "#ed1c24"
 const BLUE = "#00a2e8"
 const DOC = 4
 
-/** node carries no Path2D, and a shape only ever builds one to hand it over. */
+/**
+ * node carries no Path2D, and a shape only ever builds one to hand it over
+ */
 class PathStub {
 	moveTo() {}
 	lineTo() {}
@@ -35,31 +69,6 @@ class PathStub {
 
 globalThis.Path2D ??= PathStub as unknown as typeof Path2D
 
-interface Stamp {
-	x: number
-	y: number
-	w: number
-	h: number
-	style: string
-}
-
-/** one whole path laid down, which is how a shape reaches the canvas. */
-interface Painted {
-	kind: "fill" | "stroke"
-	style: string
-}
-
-interface Harness {
-	ctx: ToolContext
-	stamps: Stamp[]
-	strokes: Stamp[]
-	painted: Painted[]
-	dirty: Rect[]
-	dispatched: { type: string; payload: unknown }[]
-	puts: Rect[]
-	pixels: Uint8ClampedArray
-}
-
 const LEFT: Modifiers = {
 	secondary: false,
 	shift: false,
@@ -69,7 +78,9 @@ const LEFT: Modifiers = {
 const RIGHT: Modifiers = { ...LEFT, secondary: true }
 const SHIFT: Modifiers = { ...LEFT, shift: true }
 
-/** one sample of a stroke; a mouse measures no force and leans nowhere. */
+/**
+ * one sample of a stroke; a mouse measures no force and leans nowhere
+ */
 function sample(
 	x: number,
 	y: number,
@@ -79,8 +90,7 @@ function sample(
 }
 
 /**
- * a tool only ever touches its context; the whole of one stands up from
- * arrays: what it stamped, what it snapshotted, what it dispatched.
+ * what it stamped, what it snapshotted, what it dispatched
  */
 function harness(
 	size = 1,
@@ -91,7 +101,7 @@ function harness(
 	const strokes: Stamp[] = []
 	const painted: Painted[] = []
 	const dirty: Rect[] = []
-	const dispatched: { type: string; payload: unknown }[] = []
+	const dispatched: Dispatched[] = []
 	const puts: Rect[] = []
 	const pixels = new Uint8ClampedArray(DOC * DOC * 4)
 	for (let i = 0; i < DOC * DOC; i++) pixels.set([255, 255, 255, 255], i * 4)
@@ -130,21 +140,24 @@ function harness(
 			_image: ImageData,
 			_x: number,
 			_y: number,
-			x: number,
-			y: number,
-			w: number,
-			h: number,
+			...area: number[]
 		) {
+			const [
+				x,
+				y,
+				w,
+				h,
+			] = area
 			puts.push({ x, y, w, h })
 		},
 	}
 
 	const surface = {
 		readRegion({
+			h,
+			w,
 			x,
 			y,
-			w,
-			h,
 		}: Rect) {
 			const data = new Uint8ClampedArray(w * h * 4)
 			for (let row = 0; row < h; row++) {
@@ -186,7 +199,7 @@ function harness(
 		outline: "solid",
 		fill: "none",
 		doc: { width: DOC, height: DOC },
-		dispatch: ((action: { type: string; payload: unknown }) =>
+		dispatch: ((action: Dispatched) =>
 			dispatched.push(action)) as unknown as AppDispatch,
 		markDirty: (rect: Rect) => dirty.push(rect),
 		defer: () => undefined,
@@ -390,7 +403,9 @@ describe("MagnifierTool", () => {
 })
 
 describe("ShapeTool colors", () => {
-	/** drags a rectangle out and reports what the last repaint laid down. */
+	/**
+	 * drags a rectangle out and reports what the last repaint laid down
+	 */
 	function draw(overrides: Partial<ToolContext>, mods = LEFT): Painted[] {
 		const h = harness(1, 1, { color1: RED, color2: BLUE, ...overrides })
 		const shape = new ShapeTool()

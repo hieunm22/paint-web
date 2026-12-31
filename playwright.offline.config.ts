@@ -1,14 +1,14 @@
-import { defineConfig, devices } from "@playwright/test"
+import { devices, defineConfig } from "@playwright/test"
 
 const PORT = 3005
 
 /**
- * its own config: the worker is registered only in a built app, and the dev
- * server the other specs run against never produces one.
+ * the worker is registered only in a built app, and the dev server the other
+ * specs run against never produces one
  */
 export default defineConfig({
 	testDir: "./tests",
-	testMatch: "**/offline.spec.ts",
+	testMatch: "**/offline.test.ts",
 	fullyParallel: false,
 	forbidOnly: Boolean(process.env.CI),
 	reporter: process.env.CI ? "github" : "list",

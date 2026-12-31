@@ -1,20 +1,17 @@
 #!/usr/bin/env node
-// fails when a user-visible string is written in code instead of language.csv.
-// run: yarn check:i18n
 
 import { readdirSync, readFileSync, statSync } from "node:fs"
 import { dirname, join, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import ts from "typescript"
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..")
+const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url))
+const ROOT = resolve(SCRIPT_DIR, "..")
 const SRC = join(ROOT, "src")
 
-/** the public page, which repeats the About dialog and cannot import it. */
 const INTRO_PAGE = join(ROOT, "public", "about.html")
 const DISCLAIMER_KEY = "dialog.about.disclaimer"
 
-/** props whose value reaches the user, wherever they appear. */
 const TEXT_PROPS = new Set([
 	"label",
 	"title",
@@ -28,16 +25,10 @@ const TEXT_PROPS = new Set([
 // the two gaps skip U+00D7 and U+00F7, which are maths signs, not letters
 const VIETNAMESE = /[À-ÖØ-öø-ỹ]/
 
-/** an <area>.<group>.<element> key, the only shape the csv emits. */
 const KEY_SHAPE = /^[a-z][a-z0-9-]*\.[a-z0-9-]+\.[a-z0-9-]+$/
 
-/** a run of letters, which is what separates prose from a lone mark. */
 const PROSE = /[A-Za-z]{2}/
 
-/**
- * anything outside printable ascii, bar the degree sign. a symbol the interface
- * needs is an icon in the registry, not a character nobody can type.
- */
 const NON_ASCII = /[^\t\n\r\x20-\x7e\u00b0]/u
 
 /**
@@ -58,11 +49,9 @@ function isExempt(file, prop) {
 	return EXEMPT_RULES.some((rule) => rule.file === file && rule.prop === prop)
 }
 
-const TRANSLATIONS = JSON.parse(
-	readFileSync(join(SRC, "locales", "en.json"), "utf8"),
-)
+const EN_JSON = join(SRC, "locales", "en.json")
+const TRANSLATIONS = JSON.parse(readFileSync(EN_JSON, "utf8"))
 
-/** the text behind a key, or undefined when the csv never defined it. */
 function read(table, key) {
 	let node = table
 	for (const part of key.split(".")) {
@@ -81,7 +70,6 @@ function sources(dir, found = []) {
 		const path = join(dir, entry)
 		if (statSync(path).isDirectory()) {
 			sources(path, found)
-			// a story is a storybook screen, not the interface: its titles stay here
 		} else if (/\.tsx?$/.test(entry) && !/(\.test\.ts|^stories\.tsx)$/.test(entry)) {
 			found.push(path)
 		}
@@ -94,7 +82,6 @@ function propName(node) {
 	return null
 }
 
-/** a string literal or a template with no substitutions. */
 function literalText(node) {
 	if (!node) return null
 	if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
@@ -162,10 +149,6 @@ function check(path) {
 	return problems
 }
 
-/**
- * the intro page is plain html served beside the app: it cannot reach i18next,
- * and a disclaimer that drifts from the one in About is the risk being managed.
- */
 function checkIntroPage() {
 	const page = collapse(readFileSync(INTRO_PAGE, "utf8"))
 	const missing = []
@@ -182,7 +165,6 @@ function checkIntroPage() {
 	return missing
 }
 
-/** html wraps where the json does not; only the words are being compared. */
 function collapse(text) {
 	return text.replace(/\s+/g, " ")
 }

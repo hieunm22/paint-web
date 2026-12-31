@@ -1,8 +1,12 @@
-import { BOX_HANDLE_SPOTS, GRIP_REACH } from "common/constant"
+import { BOX_HANDLE_SPOTS } from "common/constant"
 import type { Size } from "types/engine.types"
 import type { Point, Rect } from "types/store.types"
 
-/** bounding box of a segment stamped with a square brush of `size`. */
+const GRIP_REACH = 7
+
+/**
+ * bounding box of a segment stamped with a square brush of `size`
+ */
 export function segmentBounds(a: Point, b: Point, size: number): Rect {
 	const off = Math.floor(size / 2)
 	const x = Math.min(a.x, b.x) - off
@@ -16,7 +20,9 @@ export function segmentBounds(a: Point, b: Point, size: number): Rect {
 	}
 }
 
-/** the part of `rect` that lies on the document, or null when none of it does. */
+/**
+ * the part of `rect` that lies on the document, or null when none of it does
+ */
 export function clampRect(rect: Rect, doc: Size): Rect | null {
 	const x = Math.max(0, Math.floor(rect.x))
 	const y = Math.max(0, Math.floor(rect.y))
@@ -51,7 +57,9 @@ export function constrainToAxis(from: Point, to: Point): Point {
 	}
 }
 
-/** the box two drag points span, with the corners in any order. */
+/**
+ * the box two drag points span, with the corners in any order
+ */
 export function rectFromPoints(a: Point, b: Point): Rect {
 	return {
 		x: Math.min(a.x, b.x),
@@ -61,7 +69,9 @@ export function rectFromPoints(a: Point, b: Point): Rect {
 	}
 }
 
-/** Shift on a box shape: the longer side wins and the drag keeps its way. */
+/**
+ * the longer side wins and the drag keeps its way
+ */
 export function squareFromPoints(a: Point, b: Point): Point {
 	const side = Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y))
 	return {
@@ -86,7 +96,9 @@ export function insideRect(rect: Rect, pt: Point): boolean {
 	)
 }
 
-/** the box holding both, which is what one undo step of a move has to cover. */
+/**
+ * the box holding both, which is what one undo step of a move has to cover
+ */
 export function rectUnion(a: Rect, b: Rect): Rect {
 	const x = Math.min(a.x, b.x)
 	const y = Math.min(a.y, b.y)
@@ -98,7 +110,9 @@ export function rectUnion(a: Rect, b: Rect): Rect {
 	}
 }
 
-/** grows a box by `by` on every side, for a stroke drawn on its outline. */
+/**
+ * grows a box by `by` on every side, for a stroke drawn on its outline
+ */
 export function inflateRect(rect: Rect, by: number): Rect {
 	return {
 		x: rect.x - by,
@@ -108,7 +122,9 @@ export function inflateRect(rect: Rect, by: number): Rect {
 	}
 }
 
-/** box around a run of points, which is what a polygon or a curve needs. */
+/**
+ * box around a run of points, which is what a polygon or a curve needs
+ */
 export function boundsOfPoints(points: Point[]): Rect | null {
 	if (!points.length) return null
 
@@ -126,7 +142,9 @@ export function boundsOfPoints(points: Point[]): Rect | null {
 	return { x: minX, y: minY, w: maxX - minX, h: maxY - minY }
 }
 
-/** the eight grab points of a box: four corners, then the edge midpoints. */
+/**
+ * four corners, then the edge midpoints
+ */
 export function boxHandles(rect: Rect): Point[] {
 	return BOX_HANDLE_SPOTS.map(spot => ({
 		x: rect.x + spot.x * rect.w,
@@ -134,7 +152,9 @@ export function boxHandles(rect: Rect): Point[] {
 	}))
 }
 
-/** which handle the pointer grabbed, or -1. the reach follows the zoom. */
+/**
+ * which handle the pointer grabbed, or -1. the reach follows the zoom
+ */
 export function nearestGrip(handles: Point[], pt: Point, zoom: number): number {
 	const reach = Math.max(2, GRIP_REACH / zoom)
 
@@ -144,7 +164,9 @@ export function nearestGrip(handles: Point[], pt: Point, zoom: number): number {
 	)
 }
 
-/** drags one of the eight handles, leaving the opposite side of the box put. */
+/**
+ * drags one of the eight handles, leaving the opposite side of the box put
+ */
 export function resizeBox(rect: Rect, grip: number, at: Point): Rect {
 	const spot = BOX_HANDLE_SPOTS[grip]
 	let left = rect.x
@@ -160,7 +182,9 @@ export function resizeBox(rect: Rect, grip: number, at: Point): Rect {
 	return rectFromPoints({ x: left, y: top }, { x: right, y: bottom })
 }
 
-/** moves points from one box into another, which is how a handle resizes. */
+/**
+ * moves points from one box into another, which is how a handle resizes
+ */
 export function remapPoints(points: Point[], from: Rect, to: Rect): Point[] {
 	const sx = from.w ? to.w / from.w : 1
 	const sy = from.h ? to.h / from.h : 1

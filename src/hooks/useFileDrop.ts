@@ -5,7 +5,9 @@ import { useAppDispatch } from "store/hooks"
 import { endFileDrag, showToast, startFileDrag } from "store/slices/uiSlice"
 import type { DroppedItem } from "types/common.types"
 
-/** Chrome alone resolves a dropped item to a handle, which makes Save overwrite. */
+/**
+ * Chrome alone resolves a dropped item to a handle, which makes Save overwrite
+ */
 async function handleOf(
 	item: DataTransferItem | undefined,
 ): Promise<FileSystemFileHandle | null> {
@@ -20,16 +22,19 @@ async function handleOf(
 	}
 }
 
-/** text dragged inside the app is not a file and must not raise the overlay. */
+/**
+ * text dragged inside the app is not a file and must not raise the overlay
+ */
 function carriesFile(event: DragEvent): boolean {
 	return Boolean(event.dataTransfer?.types.includes("Files"))
 }
 
-/** dropping a picture anywhere on the window opens it. */
+/**
+ * dropping a picture anywhere on the window opens it
+ */
 export function useFileDrop(): void {
 	const commands = useFileCommands()
 	const dispatch = useAppDispatch()
-	// dragenter fires again for every element crossed, so the entries are counted
 	const depth = useRef(0)
 
 	useEffect(() => {
@@ -63,8 +68,7 @@ export function useFileDrop(): void {
 		const onDrop = (e: DragEvent) => {
 			if (!carriesFile(e)) return
 
-			// the drop is ours whatever the file turns out to be, or the tab
-			// navigates to it and the picture is gone
+			// the drop is ours whatever the file turns out to be
 			e.preventDefault()
 			settle()
 
@@ -76,7 +80,6 @@ export function useFileDrop(): void {
 				return
 			}
 
-			// the rest of the drop goes nowhere, and saying so beats silence
 			if (files.length > 1) dispatch(showToast("toast.file.one-at-a-time"))
 
 			// the item is only readable while the event is being dispatched

@@ -1,22 +1,36 @@
 import { expect, test, type Page } from "@playwright/test"
 import { openApp, openPicture } from "./common"
 
-/** the picture the stroke is drawn on, big enough to matter. */
+interface FrameHost {
+	frames?: number[]
+}
+
+/**
+ * the picture the stroke is drawn on, big enough to matter
+ */
 const CANVAS = { width: 2000, height: 2000 }
 
-/** positions fed through the canvas in one continuous drag. */
+/**
+ * positions fed through the canvas in one continuous drag
+ */
 const POINTS = 500
 
-/** two display frames: past this the hand visibly outruns the ink. */
+/**
+ * past this the hand visibly outruns the ink
+ */
 const BUDGET_MS = 32
 
-/** the first frames carry the layout the stroke did not cause. */
+/**
+ * the first frames carry the layout the stroke did not cause
+ */
 const WARMUP = 5
 
-/** records when the browser actually painted, from the page's own clock. */
+/**
+ * records when the browser actually painted, from the page's own clock
+ */
 async function watchFrames(page: Page): Promise<void> {
 	await page.evaluate(() => {
-		const host = window as unknown as { frames?: number[] }
+		const host = window as unknown as FrameHost
 		host.frames = []
 		const tick = (at: number) => {
 			host.frames?.push(at)
@@ -26,10 +40,12 @@ async function watchFrames(page: Page): Promise<void> {
 	})
 }
 
-/** the gaps between paints, in milliseconds. */
+/**
+ * the gaps between paints, in milliseconds
+ */
 async function frameGaps(page: Page): Promise<number[]> {
 	return page.evaluate(() => {
-		const host = window as unknown as { frames?: number[] }
+		const host = window as unknown as FrameHost
 		const marks = host.frames ?? []
 		return marks.slice(1).map((at, i) => at - marks[i])
 	})
@@ -38,7 +54,7 @@ async function frameGaps(page: Page): Promise<number[]> {
 test("a long stroke on a large picture drops no frame", async ({ page }) => {
 	await openApp(page)
 
-	const base64 = await page.evaluate(async ({ width, height }) => {
+	const base64 = await page.evaluate(async ({ height, width }) => {
 		const canvas = document.createElement("canvas")
 		canvas.width = width
 		canvas.height = height

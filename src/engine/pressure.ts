@@ -1,17 +1,20 @@
-import {
-	MIN_TILT,
-	PRESSURE_ALPHA,
-	PRESSURE_RATE,
-	PRESSURE_SMOOTHING,
-	PRESSURE_WIDTH,
-	UNMEASURED_PRESSURE,
-} from "common/constant"
+import { PRESSURE_SMOOTHING } from "common/constant"
 import type { BrushSpec, StrokePoint } from "types/engine.types"
 import type { Point } from "types/store.types"
 
+const UNMEASURED_PRESSURE = 0.5
+
+const PRESSURE_ALPHA: [number, number] = [0.25, 1]
+const PRESSURE_WIDTH: [number, number] = [0.35, 1.25]
+const PRESSURE_RATE: [number, number] = [0.2, 1.15]
+
+const MIN_TILT = 5
+
 const DEG = 180 / Math.PI
 
-/** a pen's force read off one sample, or null where there is no force to read. */
+/**
+ * a pen's force read off one sample, or null where there is no force to read
+ */
 export function penPressure(kind: string, pressure: number): number | null {
 	if (kind !== "pen") return null
 
@@ -19,7 +22,9 @@ export function penPressure(kind: string, pressure: number): number | null {
 	return pressure === UNMEASURED_PRESSURE || pressure <= 0 ? null : pressure
 }
 
-/** the pen's lean, which only a pen reports and only while it is leaning. */
+/**
+ * the pen's lean, which only a pen reports and only while it is leaning
+ */
 export function penTilt(kind: string, x: number, y: number): Point | null {
 	if (kind !== "pen" || Math.hypot(x, y) < MIN_TILT) return null
 
@@ -40,7 +45,9 @@ export function smoothPressure(
 	return previous + PRESSURE_SMOOTHING * (raw - previous)
 }
 
-/** where a force between nothing and everything sits on a pair of bounds. */
+/**
+ * where a force between nothing and everything sits on a pair of bounds
+ */
 function span([low, high]: [number, number], force: number): number {
 	const within = Math.min(1, force)
 	const touching = Math.max(0, within)
@@ -48,7 +55,9 @@ function span([low, high]: [number, number], force: number): number {
 	return low + (high - low) * touching
 }
 
-/** the angle the nib is held at, measured clockwise because y points down. */
+/**
+ * the angle the nib is held at, measured clockwise because y points down
+ */
 function tiltAngle(tilt: Point): number {
 	return Math.atan2(tilt.y, tilt.x) * DEG
 }
@@ -73,8 +82,6 @@ export function pressureSpec(spec: BrushSpec, pen: StrokePoint): BrushSpec {
 		const dots = Math.round(spec.spray.rate * share)
 		next.spray = { ...spec.spray, rate: Math.max(1, dots) }
 	}
-	// the natural pencil goes by force once there is force to go by; without a
-	// pen it stays a function of speed
 	if (spec.speed) {
 		delete next.speed
 		next.alpha = spec.alpha * span(PRESSURE_ALPHA, force)

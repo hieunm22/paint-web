@@ -1,5 +1,4 @@
 import { useTranslation } from "react-i18next"
-import { SHEET_WIDTH } from "../constant"
 import { Dialog } from "./Dialog"
 import { sheetStyle, stampStyle } from "../common"
 import { useFileCommands } from "hooks/useFileCommands"
@@ -7,13 +6,25 @@ import { useAppDispatch } from "store/hooks"
 import { usePrintPreview } from "../hooks"
 import { closeDialog, openDialog } from "store/slices/uiSlice"
 
-/** Print preview: the sheet Page setup describes, with the picture on it. */
+/**
+ * how wide the preview draws one sheet, in css pixels
+ */
+const SHEET_WIDTH = 288
+
+/**
+ * the sheet Page setup describes, with the picture on it
+ */
 export function PrintPreviewDialog() {
 	const { t } = useTranslation()
 	const dispatch = useAppDispatch()
 	const files = useFileCommands()
-	const { src, layout } = usePrintPreview()
+	const { layout, src } = usePrintPreview()
 	const scale = SHEET_WIDTH / layout.pageWidth
+
+	function handlePrint() {
+		dispatch(closeDialog())
+		void files.print()
+	}
 
 	return (
 		<Dialog
@@ -24,10 +35,7 @@ export function PrintPreviewDialog() {
 					<button
 						type="button"
 						className="dialog__btn dialog__btn--primary"
-						onClick={() => {
-							dispatch(closeDialog())
-							void files.print()
-						}}
+						onClick={handlePrint}
 					>
 						{t("dialog.print-preview.print")}
 					</button>

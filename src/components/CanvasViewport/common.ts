@@ -1,24 +1,74 @@
-import type { CSSProperties } from "react"
+import type { CSSProperties, RefObject } from "react"
 import { MAX_DIMENSION } from "common/constant"
-import {
-	CANVAS_MARGIN,
-	GRID_MIN_SPACING,
-	GRID_PIXEL_ZOOM,
-	GRID_STEPS,
-	RULER_MIN_SPACING,
-	RULER_STEPS,
-	THUMBNAIL_MIN,
-} from "./constant"
-import type { Size } from "types/engine.types"
+import { CANVAS_MARGIN } from "./constant"
+import { isSecondaryButton } from "common/platform"
+import { paint } from "engine/PaintEngine"
+import { penPressure, penTilt, smoothPressure } from "engine/pressure"
+import type { Modifiers, Size, StrokePoint } from "types/engine.types"
 import type { Point, Rect, TextOptions } from "types/store.types"
-import type { HandlePosition, RulerTick } from "./types"
+import type {
+	CanvasPointerEvent,
+	HandlePosition,
+	NativePointer,
+	PointerBatch,
+} from "./types"
 
-/** css size of a document-space layer at the current zoom. */
+/**
+ * the frame around the viewed part of the picture
+ */
+const THUMBNAIL_FRAME = "#d00000"
+
+/**
+ * the smallest either side of the thumbnail may be dragged to, in css pixels
+ */
+const THUMBNAIL_MIN = 80
+
+/**
+ * minor tick spacings in image pixels, finest first; a major tick is ten
+ */
+const RULER_STEPS = [10, 20, 50, 100, 200, 500, 1000]
+
+/**
+ * the fewest screen pixels between minor ticks before the ruler steps up
+ */
+const RULER_MIN_SPACING = 5
+
+/**
+ * from this zoom the grid draws one cell per image pixel, as Paint does
+ */
+const GRID_PIXEL_ZOOM = 4
+
+/**
+ * further out a cell takes the first step that spans this many screen pixels
+ */
+const GRID_STEPS = [1, 2, 4, 5, 8, 10, 20, 40, 80]
+const GRID_MIN_SPACING = 10
+
+interface RulerTick {
+	/**
+	 * position in screen pixels, canvas margin already added
+	 */
+	pos: number
+	/**
+	 * tick length
+	 */
+	size: number
+	/**
+	 * numeric label, present on major ticks only
+	 */
+	label: number | null
+}
+
+/**
+ * css size of a document-space layer at the current zoom
+ */
 export function zoomedSize(width: number, height: number, zoom: number): Size {
 	return { width: width * zoom, height: height * zoom }
 }
 
-/** image pixels per grid cell. */
+/**
+ * image pixels per grid cell
+ */
 export function gridCell(zoom: number): number {
 	if (zoom >= GRID_PIXEL_ZOOM) return 1
 
@@ -26,13 +76,17 @@ export function gridCell(zoom: number): number {
 	return step ?? GRID_STEPS[GRID_STEPS.length - 1]
 }
 
-/** the minor step at this zoom: ticks stay apart when the picture is far out. */
+/**
+ * ticks stay apart when the picture is far out
+ */
 export function rulerStep(zoom: number): number {
 	const fits = RULER_STEPS.find(step => step * zoom >= RULER_MIN_SPACING)
 	return fits ?? RULER_STEPS[RULER_STEPS.length - 1]
 }
 
-/** builds the ruler ticks: a label every tenth, a taller mark every fifth. */
+/**
+ * a label every tenth, a taller mark every fifth.
+ */
 export function buildRulerTicks(length: number, zoom: number): RulerTick[] {
 	const ticks: RulerTick[] = []
 	const minor = rulerStep(zoom)
@@ -44,7 +98,7 @@ export function buildRulerTicks(length: number, zoom: number): RulerTick[] {
 		ticks.push({
 			pos: v * zoom + CANVAS_MARGIN,
 			size: isMajor ? 12 : isMid ? 8 : 4,
-			label: isMajor && v > 0 ? v : undefined,
+			label: isMajor && v > 0 ? v : null,
 		})
 	}
 
@@ -58,7 +112,7 @@ export function buildRulerTicks(length: number, zoom: number): RulerTick[] {
 export function screenToImage(
 	clientX: number,
 	clientY: number,
-	rect: { left: number; top: number },
+	rect: Pick<DOMRect, "left" | "top">,
 	zoom: number,
 	box: Rect,
 ): Point {
@@ -68,7 +122,9 @@ export function screenToImage(
 	}
 }
 
-/** an image-space box placed over the canvas, which scales with the zoom. */
+/**
+ * an image-space box placed over the canvas, which scales with the zoom
+ */
 export function overlayBox(rect: Rect, zoom: number): CSSProperties {
 	return {
 		left: rect.x * zoom,
@@ -78,12 +134,16 @@ export function overlayBox(rect: Rect, zoom: number): CSSProperties {
 	}
 }
 
-/** an image-space outline written in the svg overlay's screen pixels. */
+/**
+ * an image-space outline written in the svg overlay's screen pixels
+ */
 export function lassoPoints(points: Point[], zoom: number): string {
 	return points.map(p => `${p.x * zoom},${p.y * zoom}`).join(" ")
 }
 
-/** a handle sits centered on its point, whatever the zoom. */
+/**
+ * a handle sits centered on its point, whatever the zoom
+ */
 export function overlayGrip(point: Point, zoom: number): CSSProperties {
 	return { left: point.x * zoom, top: point.y * zoom }
 }
@@ -106,7 +166,9 @@ export function textFrameBox(
 	}
 }
 
-/** the two rules css draws for us, which the bake then repeats by hand. */
+/**
+ * the two rules css draws for us, which the bake then repeats by hand
+ */
 export function textDecoration(options: TextOptions): string {
 	const rules = [
 		options.underline && "underline",
@@ -131,7 +193,9 @@ export function visiblePixel(
 	}
 }
 
-/** the part of the picture a scrolled viewport shows, in image pixels. */
+/**
+ * the part of the picture a scrolled viewport shows, in image pixels
+ */
 export function visibleRect(scroll: Point, view: Size, zoom: number): Rect {
 	const at = visiblePixel(scroll.x, scroll.y, zoom)
 
@@ -153,7 +217,9 @@ export function thumbnailBox(doc: Size, width: number, max: Size): Size {
 	}
 }
 
-/** the picture centered in the thumbnail box, its proportions kept. */
+/**
+ * the picture centered in the thumbnail box, its proportions kept
+ */
 export function fittedBox(doc: Size, box: Size): Rect | null {
 	if (!doc.width || !doc.height) return null
 
@@ -169,7 +235,9 @@ export function fittedBox(doc: Size, box: Size): Rect | null {
 	}
 }
 
-/** an image-space box in the coordinates of the fitted thumbnail. */
+/**
+ * an image-space box in the coordinates of the fitted thumbnail
+ */
 export function boxToThumb(rect: Rect, doc: Size, fit: Rect): Rect {
 	const sx = fit.w / doc.width
 	const sy = fit.h / doc.height
@@ -198,13 +266,129 @@ export function resizedDocument(
 }
 
 function clampSide(value: number): number {
-	return Math.max(1, Math.min(MAX_DIMENSION, Math.round(value)))
+	const rounded = Math.round(value)
+	return Math.max(1, Math.min(MAX_DIMENSION, rounded))
 }
 
-/** where a click in the thumbnail lands on the picture. */
+/**
+ * where a click in the thumbnail lands on the picture
+ */
 export function thumbToImage(at: Point, doc: Size, fit: Rect): Point {
 	return {
 		x: ((at.x - fit.x) / fit.w) * doc.width,
 		y: ((at.y - fit.y) / fit.h) * doc.height,
+	}
+}
+
+export function discardFrame(held: PointerBatch): void {
+	if (held.frame !== null) cancelAnimationFrame(held.frame)
+	held.frame = null
+}
+
+/**
+ * the picture scaled into the box, with the viewed part framed in red
+ */
+export function drawThumbnail(
+	target: CanvasRenderingContext2D,
+	scroller: HTMLDivElement,
+	zoom: number,
+	box: Size,
+): void {
+	const doc = paint.surface.documentSize
+	const fit = fittedBox(doc, box)
+	target.clearRect(0, 0, box.width, box.height)
+	if (!fit) return
+
+	paint.surface.drawInto(target, fit)
+
+	const view = boxToThumb(
+		visibleRect(
+			{ x: scroller.scrollLeft, y: scroller.scrollTop },
+			{ width: scroller.clientWidth, height: scroller.clientHeight },
+			zoom,
+		),
+		doc,
+		fit,
+	)
+	target.save()
+	target.strokeStyle = THUMBNAIL_FRAME
+	target.lineWidth = 1
+	const width = Math.min(view.w, fit.w)
+	const height = Math.min(view.h, fit.h)
+	target.strokeRect(
+		Math.round(view.x) + 0.5,
+		Math.round(view.y) + 0.5,
+		Math.round(width),
+		Math.round(height),
+	)
+	target.restore()
+}
+
+/**
+ * pointer position in the overlay's own css pixels
+ */
+export function paneOffset(
+	e: CanvasPointerEvent,
+	paneRef: RefObject<HTMLDivElement>,
+): Point | null {
+	const pane = paneRef.current?.getBoundingClientRect()
+	return pane ? { x: e.clientX - pane.left, y: e.clientY - pane.top } : null
+}
+
+/**
+ * one position with what the pen reported about the touch.
+ * a filter needs the sample before this one
+ */
+function strokePoint(
+	e: NativePointer,
+	rect: DOMRect,
+	zoom: number,
+	held: PointerBatch,
+): StrokePoint {
+	held.pressure = smoothPressure(
+		held.pressure,
+		penPressure(e.pointerType, e.pressure),
+	)
+
+	return {
+		...screenToImage(e.clientX, e.clientY, rect, zoom, paint.surface.viewBox),
+		pressure: held.pressure,
+		tilt: penTilt(e.pointerType, e.tiltX, e.tiltY),
+	}
+}
+
+export function pointOf(
+	e: CanvasPointerEvent,
+	zoom: number,
+	held: PointerBatch,
+): StrokePoint {
+	const rect = e.currentTarget.getBoundingClientRect()
+	return strokePoint(e.nativeEvent, rect, zoom, held)
+}
+
+/**
+ * a pen fires far faster than the display refreshes; the browser holds the
+ * intermediate positions back and hands them over with the event
+ */
+export function coalescedPoints(
+	e: NativePointer,
+	rect: DOMRect,
+	zoom: number,
+	held: PointerBatch,
+): StrokePoint[] {
+	const batch = e.getCoalescedEvents?.() ?? []
+	const events = batch.length ? batch : [e]
+
+	return events.map(ev => strokePoint(ev, rect, zoom, held))
+}
+
+export function modifiersOf(
+	e: NativePointer | CanvasPointerEvent,
+): Modifiers {
+	return {
+		secondary: isSecondaryButton(e.button, e.ctrlKey),
+		shift: e.shiftKey,
+		alt: e.altKey,
+		ctrl: e.ctrlKey,
 	}
 }

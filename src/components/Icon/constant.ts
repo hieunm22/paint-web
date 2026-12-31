@@ -69,8 +69,7 @@ export const ICONS = {
 	// Size
 	size: "fa-solid fa-grip-lines",
 
-	// checkbox state. regular keeps the empty box an outline; the solid
-	// faSquare is a filled block that reads as checked.
+	// regular keeps the empty box an outline, a solid faSquare reads as checked
 	checked: "fa-regular fa-square-check",
 	unchecked: "fa-regular fa-square",
 

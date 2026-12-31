@@ -1,5 +1,4 @@
 import { useEffect } from "react"
-import { NUDGE_KEYS } from "common/constant"
 import { isTypingTarget, reachesCanvas } from "common/dom"
 import {
 	isFullScreenKey,
@@ -13,6 +12,14 @@ import { useAppDispatch, useAppSelector } from "store/hooks"
 import { stepSize } from "store/slices/toolSlice"
 import { openDialog } from "store/slices/uiSlice"
 import { toggleView, zoomIn, zoomOut } from "store/slices/viewSlice"
+import type { Point } from "types/store.types"
+
+const NUDGE_KEYS: Record<string, Point | undefined> = {
+	ArrowLeft: { x: -1, y: 0 },
+	ArrowRight: { x: 1, y: 0 },
+	ArrowUp: { x: 0, y: -1 },
+	ArrowDown: { x: 0, y: 1 },
+}
 
 /**
  * Paint's keys. undo, redo, zoom, the file commands and the four brush sizes
@@ -28,8 +35,6 @@ export function useKeyboardShortcuts() {
 			if (e.defaultPrevented) return
 			if (isTypingTarget(e.target) && !reachesCanvas(e)) return
 
-			// windows browsers keep Ctrl+N, Ctrl+W, Ctrl+R and Ctrl+PageUp, so
-			// Paint answers all four with Alt held as well
 			if (isReservedCtrlKey(e, "n")) {
 				e.preventDefault()
 				files.newDocument()
@@ -130,7 +135,7 @@ export function useKeyboardShortcuts() {
 					paint.deleteSelection()
 					return
 				case "Escape":
-					// full screen goes first: it is the newest thing on the screen
+					// it is the newest thing on the screen
 					if (fullScreen) dispatch(toggleView("fullScreen"))
 					else if (!paint.deselect()) paint.discardHeld()
 					return

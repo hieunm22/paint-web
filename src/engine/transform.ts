@@ -3,7 +3,9 @@ import type { FlipAxis, Size, TransformSpec } from "types/engine.types"
 
 const DEGREES = Math.PI / 180
 
-/** a detached canvas of the given size, which every transform writes into. */
+/**
+ * a detached canvas of the given size, which every transform writes into
+ */
 export function canvasOf(width: number, height: number): HTMLCanvasElement {
 	const canvas = document.createElement("canvas")
 	canvas.width = Math.max(1, Math.round(width))
@@ -12,8 +14,7 @@ export function canvasOf(width: number, height: number): HTMLCanvasElement {
 }
 
 /**
- * the picture on a sheet of another size, never scaled and anchored top left:
- * what the new paper does not reach is cropped, the rest comes out white.
+ * what the new paper does not reach is cropped, the rest comes out white
  */
 export function padImage(
 	source: HTMLCanvasElement,
@@ -30,8 +31,7 @@ export function padImage(
 }
 
 /**
- * quarter turns clockwise. a multiple of 90 degrees moves whole pixels, which
- * is why smoothing goes off: there is nothing to interpolate.
+ * quarter turns clockwise. there is nothing to interpolate
  */
 export function rotateImage(
 	source: HTMLCanvasElement,
@@ -69,19 +69,16 @@ export function flipImage(
 	return canvas
 }
 
-/**
- * the paper a scale and shear ends on. the caller asks before it starts: a
- * picture the browser cannot back is refused rather than half drawn.
- */
 export function transformedSize(source: Size, spec: TransformSpec): Size {
 	const width = Math.max(1, source.width * spec.scaleX)
 	const height = Math.max(1, source.height * spec.scaleY)
 
+	const shearX = Math.tan(spec.skewH * DEGREES)
+	const shearY = Math.tan(spec.skewV * DEGREES)
+
 	return {
-		width: Math.ceil(width + Math.abs(Math.tan(spec.skewH * DEGREES)) * height),
-		height: Math.ceil(
-			height + Math.abs(Math.tan(spec.skewV * DEGREES)) * width,
-		),
+		width: Math.ceil(width + Math.abs(shearX) * height),
+		height: Math.ceil(height + Math.abs(shearY) * width),
 	}
 }
 

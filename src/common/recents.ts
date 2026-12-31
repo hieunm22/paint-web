@@ -4,7 +4,9 @@ import type { RecentEntry } from "types/common.types"
 const DB_VERSION = 1
 const STORE = "recents"
 
-/** how many rows the backstage column has space for. */
+/**
+ * how many rows the backstage column has space for
+ */
 const LIMIT = 9
 
 function openDatabase(): Promise<IDBDatabase> {
@@ -55,7 +57,9 @@ export async function listRecents(): Promise<RecentEntry[]> {
 	}
 }
 
-/** drops one row from the list. the file on disk is not touched. */
+/**
+ * drops one row from the list. the file on disk is not touched
+ */
 export async function forgetRecent(name: string): Promise<void> {
 	try {
 		const db = await openDatabase()
@@ -64,11 +68,15 @@ export async function forgetRecent(name: string): Promise<void> {
 		await finished(tx)
 		db.close()
 	} catch {
-		/* the row stays, and it reappears in the list on the next open */
+		/*
+		 * the row stays, and it reappears in the list on the next open
+		 */
 	}
 }
 
-/** records one file and drops whatever fell off the end of the list. */
+/**
+ * records one file and drops whatever fell off the end of the list
+ */
 export async function rememberRecent(entry: RecentEntry): Promise<void> {
 	try {
 		const db = await openDatabase()
@@ -84,6 +92,8 @@ export async function rememberRecent(entry: RecentEntry): Promise<void> {
 		await finished(tx)
 		db.close()
 	} catch {
-		/* the list simply does not grow */
+		/*
+		 * the list simply does not grow
+		 */
 	}
 }

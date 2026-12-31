@@ -1,19 +1,32 @@
-import { CAN_ENCODE_OFF_THREAD, MIME_TYPES } from "common/constant"
+import {
+	MIME_TYPES,
+	READ_ONLY_TYPES,
+} from "common/constant"
 import { encodeOffThread } from "engine/encodeWorker"
 import { encodeGifOffThread } from "engine/gifWorker"
-import { decodeHeifOffThread } from "engine/heifWorker"
+import { decodeHeif } from "engine/heifWorker"
 import { iconSize, wrapIco } from "engine/ico"
 import type { ImageFormat } from "types/store.types"
 
+const CAN_ENCODE_OFF_THREAD =
+	typeof OffscreenCanvas !== "undefined" &&
+	typeof OffscreenCanvas.prototype.convertToBlob === "function"
+
 const PAPER = 255
 
-/** neither format carries alpha: a clear pixel would otherwise come out black. */
+/**
+ * a clear pixel would otherwise come out black
+ */
 const FLATTENED: ImageFormat[] = ["jpeg", "bmp"]
 
-/** marks an animated gif; every encoder that loops writes this block. */
+/**
+ * marks an animated gif; every encoder that loops writes this block
+ */
 const LOOP_MARKER = "NETSCAPE2.0"
 
-/** the brand an heif file names at bytes 8 to 12, behind its ftyp box. */
+/**
+ * the brand an heif file names at bytes 8 to 12, behind its ftyp box
+ */
 const HEIF_BRANDS = [
 	"heic",
 	"heix",
@@ -35,7 +48,9 @@ function copyOf(image: ImageData): ImageData {
 	)
 }
 
-/** composites onto paper in place, the way a format without alpha needs. */
+/**
+ * composites onto paper in place, the way a format without alpha needs
+ */
 function flatten(image: ImageData): ImageData {
 	const { data } = image
 
@@ -76,8 +91,8 @@ function canvasToBlob(
 }
 
 /**
- * an ico holds one png of at most 256 pixels a side: a larger picture is
- * scaled down to fit. small enough that the main thread can afford it.
+ * a larger picture is scaled down to fit. small enough that the main thread
+ * can afford it
  */
 async function encodeIco(image: ImageData): Promise<Blob> {
 	const target = iconSize(image)
@@ -117,14 +132,20 @@ export function encodeImage(
 	return canvasToBlob(canvasOf(source), type, quality)
 }
 
-/** the whole picture behind an url, which the print sheet points its img at. */
+/**
+ * the whole picture behind an url, which the print sheet points its img at
+ */
 export async function imageObjectUrl(image: ImageData): Promise<string> {
 	const png = await encodeImage(image, "png")
 	return URL.createObjectURL(png)
 }
 
-/** read from the bytes: a phone photo often arrives with no type at all. */
+/**
+ * identifies HEIF bytes when a clipboard payload has no MIME type
+ */
 async function isHeif(file: Blob): Promise<boolean> {
+	if (file.type in READ_ONLY_TYPES) return true
+
 	const head = new Uint8Array(await file.slice(4, 12).arrayBuffer())
 	const text = new TextDecoder("latin1").decode(head)
 	return text.startsWith("ftyp") && HEIF_BRANDS.includes(text.slice(4))
@@ -132,16 +153,15 @@ async function isHeif(file: Blob): Promise<boolean> {
 
 /**
  * decodes off the main thread. an animated gif yields its first frame only,
- * and heif goes to a decoder of its own wherever the browser lacks one.
+ * and HEIF always goes through its own decoder for clipboard consistency.
  */
 export async function decodeImage(source: Blob): Promise<ImageBitmap> {
-	try {
-		return await createImageBitmap(source)
-	} catch (error) {
-		if (!(await isHeif(source))) throw error
-		const imageData = await decodeHeifOffThread(source)
+	if (await isHeif(source)) {
+		const imageData = await decodeHeif(source)
 		return createImageBitmap(imageData)
 	}
+
+	return createImageBitmap(source)
 }
 
 /**
@@ -156,7 +176,9 @@ export async function isAnimatedGif(file: Blob): Promise<boolean> {
 	return text.includes(LOOP_MARKER)
 }
 
-/** small png of the whole picture, letterboxed into a square for the recents list. */
+/**
+ * small png of the whole picture, letterboxed into a square for the recents list
+ */
 export function thumbnailDataUrl(
 	source: ImageData | ImageBitmap,
 	size: number,

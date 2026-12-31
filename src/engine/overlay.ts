@@ -1,5 +1,5 @@
 import { boxHandles } from "engine/geometry"
-import { EmptyVoid } from "types/common.types"
+import type { EmptyVoid } from "types/common.types"
 import type { OverlayShape, OverlayState } from "types/engine.types"
 import type { Point, Rect } from "types/store.types"
 
@@ -56,8 +56,7 @@ function publish(): void {
 }
 
 /**
- * what the canvas draws over the picture: marching ants and the handles of an
- * unfinished shape. a drag updates it without going through redux.
+ * marching ants and the handles of an unfinished shape
  */
 function report(next: OverlayState): void {
 	pending = next
@@ -88,7 +87,9 @@ export function reportDraft(draft: OverlayShape | null): void {
 	report({ ...pending, draft })
 }
 
-/** the open text box, which react covers with a real textarea. */
+/**
+ * the open text box, which react covers with a real textarea
+ */
 export function reportTextBox(rect: Rect | null): void {
 	report({ ...pending, text: rect })
 }
@@ -104,7 +105,9 @@ export function subscribeOverlay(listener: EmptyVoid): EmptyVoid {
 	}
 }
 
-/** the reference stays stable between publishes, as useSyncExternalStore needs. */
+/**
+ * the reference stays stable between publishes, as useSyncExternalStore needs
+ */
 export function getOverlayState(): OverlayState {
 	return published
 }

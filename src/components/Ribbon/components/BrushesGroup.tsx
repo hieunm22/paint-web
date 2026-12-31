@@ -1,16 +1,66 @@
 import classnames from "classnames"
 import { useTranslation } from "react-i18next"
 import { TOOLS as IMPLEMENTED } from "engine/tools/registry"
-import { BRUSHES } from "../constant"
 import { Icon } from "components/Icon"
 import Menu from "components/Menu"
-import { SplitButton } from "components/RibbonButton"
+import { SplitButton } from "components/RibbonButton/components"
 import { RibbonGroup } from "components/RibbonGroup"
 import { useAppDispatch, useAppSelector } from "store/hooks"
 import { setBrush } from "store/slices/toolSlice"
 import { toggleMenu } from "store/slices/uiSlice"
+import type { IconName } from "types/components.types"
+import type { BrushKind } from "types/store.types"
 
-/** the button keeps the selected brush icon; the menu opens the 9-brush gallery. */
+interface BrushDef {
+	id: BrushKind
+	icon: IconName
+	labelKey: string
+	/**
+	 * glyph rotation mimicking the calligraphy stamp angle
+	 */
+	rotate?: number
+}
+
+/**
+ * the nine brushes
+ */
+const BRUSHES: BrushDef[] = [
+	{ id: "brush", icon: "brush", labelKey: "ribbon.brushes.brush" },
+	{
+		id: "calligraphy1",
+		icon: "calligraphy1",
+		labelKey: "ribbon.brushes.calligraphy1",
+		rotate: -45,
+	},
+	{
+		id: "calligraphy2",
+		icon: "calligraphy2",
+		labelKey: "ribbon.brushes.calligraphy2",
+		rotate: 45,
+	},
+	{
+		id: "airbrush",
+		icon: "airbrush",
+		labelKey: "ribbon.brushes.airbrush",
+	},
+	{ id: "oil", icon: "oil", labelKey: "ribbon.brushes.oil" },
+	{ id: "crayon", icon: "crayon", labelKey: "ribbon.brushes.crayon" },
+	{ id: "marker", icon: "marker", labelKey: "ribbon.brushes.marker" },
+	{
+		id: "natural-pencil",
+		icon: "natural-pencil",
+		labelKey: "ribbon.brushes.natural-pencil",
+	},
+	{
+		id: "watercolor",
+		icon: "watercolor",
+		labelKey: "ribbon.brushes.watercolor",
+	},
+]
+
+/**
+ * the button keeps the selected brush icon; the menu opens the 9-brush gallery
+ */
 export function BrushesGroup() {
 	const { t } = useTranslation()
 	const dispatch = useAppDispatch()

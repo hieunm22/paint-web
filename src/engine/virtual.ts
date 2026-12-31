@@ -1,6 +1,11 @@
-import { VIRTUAL_DOC_SIDE, VIRTUAL_PAD, VIRTUAL_ZOOM } from "common/constant"
 import type { Size } from "types/engine.types"
 import type { Rect } from "types/store.types"
+
+const VIRTUAL_DOC_SIDE = 4000
+
+const VIRTUAL_ZOOM = 4
+
+const VIRTUAL_PAD = 64
 
 /**
  * whether the picture is shown through a window onto the visible part rather
@@ -14,8 +19,8 @@ export function needsVirtual(doc: Size, zoom: number): boolean {
 }
 
 /**
- * the part of the picture the dom holds: what the viewport shows, widened by
- * a margin against a scroll mid-frame and clipped to the paper.
+ * what the viewport shows, widened by a margin against a scroll mid-frame and
+ * clipped to the paper
  */
 export function viewWindow(doc: Size, view: Rect | null, zoom: number): Rect {
 	if (!doc.width || !doc.height) return { x: 0, y: 0, w: 0, h: 0 }
@@ -35,7 +40,9 @@ export function viewWindow(doc: Size, view: Rect | null, zoom: number): Rect {
 	}
 }
 
-/** the whole paper, which is the window a document small enough gets. */
+/**
+ * the whole paper, which is the window a document small enough gets
+ */
 export function wholeDocument(doc: Size): Rect {
 	return { x: 0, y: 0, w: doc.width, h: doc.height }
 }

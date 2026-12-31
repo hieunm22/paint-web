@@ -1,20 +1,15 @@
 #!/usr/bin/env node
-// breaks an import, export or destructuring pattern of more than three members
-// onto one line each. prettier decides by column count alone and joins these
-// back together, which is why this runs after it rather than as a plugin.
-// run: yarn format   (or yarn check:format to only report)
 
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import { dirname, join, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import ts from "typescript"
 
-const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..")
+const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url))
+const REPO = resolve(SCRIPT_DIR, "..")
 
-/** the two folders holding hand-written ts: the app, and the storybook config. */
 const ROOTS = ["src", ".storybook"].map(dir => resolve(REPO, dir))
 
-/** up to three members stay on one line; prettier still wraps an over-long one. */
 const INLINE_LIMIT = 3
 
 const checkOnly = process.argv.includes("--check")
@@ -28,7 +23,6 @@ function sources(dir, found = []) {
 	return found
 }
 
-/** the three brace lists the rule covers; an object literal is not one of them. */
 function braceList(node) {
 	if (ts.isNamedImports(node)) return node.elements
 	if (ts.isNamedExports(node)) return node.elements
@@ -36,7 +30,6 @@ function braceList(node) {
 	return null
 }
 
-/** leading whitespace of the line the list opens on. */
 function indentAt(text, position) {
 	const lineStart = text.lastIndexOf("\n", position - 1) + 1
 	const [indent] = text.slice(lineStart, position).match(/^[\t ]*/)
@@ -85,7 +78,6 @@ for (const path of ROOTS.flatMap(root => sources(root))) {
 	}
 	if (checkOnly) continue
 
-	// last edit first: an earlier rewrite would move every later position
 	let out = text
 	for (const edit of edits.reverse()) {
 		out = out.slice(0, edit.start) + edit.replacement + out.slice(edit.end)

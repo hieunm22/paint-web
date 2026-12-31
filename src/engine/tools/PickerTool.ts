@@ -1,16 +1,24 @@
-import { PICKER_CURSOR } from "common/constant"
+import { faEyeDropper } from "@fortawesome/free-solid-svg-icons"
 import { rgbaToHex } from "engine/color"
 import { contains } from "engine/geometry"
 import { drawCursor } from "engine/tools/cursorArt"
 import { translate } from "locales/translate"
 import { pickerPicked } from "store/actions"
-import type { Modifiers, Tool, ToolContext } from "types/engine.types"
+import type {
+	CursorArt,
+	Modifiers,
+	Tool,
+	ToolContext,
+} from "types/engine.types"
 import type { Point } from "types/store.types"
 
-/**
- * reads one committed pixel into a swatch and hands the previous tool back.
- * nothing is drawn: this tool never pushes a history step.
- */
+const PICKER_CURSOR: CursorArt = {
+	icon: faEyeDropper,
+	size: 20,
+	hotX: 0.04,
+	hotY: 0.95,
+}
+
 export class PickerTool implements Tool {
 	readonly id = "picker"
 
@@ -24,11 +32,9 @@ export class PickerTool implements Tool {
 		const pixel = ctx.surface.readPixel(pt.x, pt.y)
 		if (!pixel) return
 
+		const hex = rgbaToHex(pixel)
 		ctx.dispatch(
-			pickerPicked({
-				which: mods.secondary ? "color2" : "color1",
-				hex: rgbaToHex(pixel),
-			}),
+			pickerPicked({ which: mods.secondary ? "color2" : "color1", hex }),
 		)
 	}
 

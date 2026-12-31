@@ -1,12 +1,16 @@
 import { expect, test, type Page } from "@playwright/test"
 import { openApp } from "./common"
 
-/** the letters on screen, in the order the layer lists its controls. */
+/**
+ * the letters on screen, in the order the layer lists its controls
+ */
 function tips(page: Page) {
 	return page.locator(".key-tips__tip")
 }
 
-/** Alt pressed and released alone, which is what shows the tips. */
+/**
+ * Alt pressed and released alone, which is what shows the tips
+ */
 async function tapAlt(page: Page) {
 	await page.keyboard.press("Alt")
 }

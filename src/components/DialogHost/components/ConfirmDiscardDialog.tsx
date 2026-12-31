@@ -4,7 +4,9 @@ import { documentName } from "store/common"
 import { useFileCommands } from "hooks/useFileCommands"
 import { useAppSelector } from "store/hooks"
 
-/** confirms before discarding unsaved changes. */
+/**
+ * confirms before discarding unsaved changes
+ */
 export function ConfirmDiscardDialog() {
 	const { t } = useTranslation()
 	const files = useFileCommands()

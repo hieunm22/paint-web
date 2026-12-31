@@ -1,16 +1,15 @@
 import { describe, expect, it } from "vitest"
-import { SHAPE_DEFS } from "common/constant"
+import { shapeDefs } from "common/common"
 import type { ShapeSubpath } from "types/engine.types"
 import type { Point, ShapeKind } from "types/store.types"
 
+const SHAPE_DEFS = shapeDefs()
 const POINT_DRIVEN: ShapeKind[] = ["line", "curve", "polygon"]
 
-/** the corners a subpath passes through, control points aside. */
 function anchorsOf(subpath: ShapeSubpath) {
 	return [subpath.start, ...subpath.segments.map(segment => segment.to)]
 }
 
-/** a control point may sit outside the box; the curve it pulls may not. */
 function controlsOf(subpath: ShapeSubpath) {
 	return subpath.segments.flatMap(segment =>
 		[segment.c1, segment.c2].filter(one => one !== undefined),
@@ -78,7 +77,6 @@ describe("SHAPE_DEFS", () => {
 	})
 })
 
-/** where the point of each arrow lands, with y running down the box. */
 const ARROW_TIPS: Record<string, Point> = {
 	"arrow-right": { x: 1, y: 0.5 },
 	"arrow-left": { x: 0, y: 0.5 },

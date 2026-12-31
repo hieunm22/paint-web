@@ -1,9 +1,13 @@
 import { expect, test, type Page } from "@playwright/test"
 
-/** the hashed bundle, which is what a hand written precache list cannot name. */
+/**
+ * the hashed bundle, which is what a hand written precache list cannot name
+ */
 const BUNDLE = /^\/assets\/index-.+\.js$/
 
-/** the paths the worker holds, read back from the cache it filled. */
+/**
+ * the paths the worker holds, read back from the cache it filled
+ */
 function cached(page: Page): Promise<string[]> {
 	return page.evaluate(async () => {
 		const names = await caches.keys()
@@ -18,7 +22,9 @@ function cached(page: Page): Promise<string[]> {
 	})
 }
 
-/** the worker installs on the first load and claims the page from there. */
+/**
+ * the worker installs on the first load and claims the page from there
+ */
 async function install(page: Page): Promise<void> {
 	await page.goto("/")
 	await page.evaluate(() => navigator.serviceWorker.ready)
@@ -34,8 +40,8 @@ test("one visit is enough to precache the bundle", async ({ page }) => {
 })
 
 test("a reload with the network off still opens the editor", async ({
-	page,
 	context,
+	page,
 }) => {
 	await install(page)
 	await context.setOffline(true)
@@ -46,8 +52,8 @@ test("a reload with the network off still opens the editor", async ({
 })
 
 test("a new tab opens offline after that one visit", async ({
-	page,
 	context,
+	page,
 }) => {
 	await install(page)
 	await context.setOffline(true)

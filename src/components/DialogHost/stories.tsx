@@ -18,7 +18,9 @@ const meta = {
 
 export default meta
 
-/** one story per dialog the host can put up; the store decides which. */
+/**
+ * one story per dialog the host can put up; the store decides which
+ */
 function dialog(id: DialogId): StoryObj<typeof meta> {
 	return { parameters: { state: { ui: { dialog: id } } satisfies StoryState } }
 }
@@ -37,11 +39,17 @@ export const About: StoryObj<typeof meta> = dialog("about")
 
 export const PageSetup: StoryObj<typeof meta> = dialog("page-setup")
 
-/** the sheet is drawn from the picture the engine holds, blank in a story. */
+/**
+ * the sheet is drawn from the picture the engine holds, blank in a story
+ */
 export const PrintPreview: StoryObj<typeof meta> = dialog("print-preview")
 
-/** the camera is refused without a permission, which is the state shown here. */
+/**
+ * the camera is refused without a permission, which is the state shown here
+ */
 export const FromCamera: StoryObj<typeof meta> = dialog("from-camera")
 
-/** nothing open: the host renders nothing at all. */
+/**
+ * the host renders nothing at all
+ */
 export const Closed: StoryObj<typeof meta> = {}

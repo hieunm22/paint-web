@@ -12,8 +12,6 @@
 		@include m.rb-active;
 	}
 
-	// redefining the ink here is what grays the icon: the glyph inherits it,
-	// which a descendant selector would otherwise be needed to reach
 	&:disabled {
 		--rb-ink: var(--rb-ink-disabled);
 		cursor: default;
@@ -24,7 +22,6 @@
 		@include m.rb-selected;
 	}
 
-	// large button: 32px icon on top, two-line label below, fixed width.
 	&--large {
 		flex-direction: column;
 		align-items: center;
@@ -89,8 +86,6 @@
 	}
 }
 
-// wider than a plain large button: the longest of these labels carries a caret
-// beside it, and at a large button's 56px "Brushes" touches both edges
 .ribbon-split {
 	display: flex;
 	flex-direction: column;
@@ -141,7 +136,7 @@
 	}
 
 	// the 1px divider appears only on hover.
-	&:hover &__top {
+	&:hover &__top:not(:disabled) {
 		border-bottom-color: var(--rb-btn-hover-bd);
 	}
 }

@@ -3,7 +3,14 @@ import type { MouseEvent } from "react"
 import { useAppDispatch } from "store/hooks"
 import { applyColor, applySecondaryColor } from "store/slices/colorsSlice"
 import { openDialog } from "store/slices/uiSlice"
-import type { SwatchProps } from "../types"
+
+/**
+ * one square of the palette, or an empty custom slot when the hex is null
+ */
+interface SwatchProps {
+	hex: string | null
+	label: string
+}
 
 /**
  * one color of the palette. the left button fills whichever slot is being

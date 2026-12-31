@@ -1,5 +1,16 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit"
-import type { Rect, SelectionState } from "types/store.types"
+import type { Rect, SelectionKind } from "types/store.types"
+
+interface SelectionState {
+	kind: SelectionKind
+	bounds: Rect | null
+	transparent: boolean
+}
+
+interface SetSelectionPayload {
+	kind: "rect" | "free"
+	bounds: Rect
+}
 
 const initialState: SelectionState = {
 	kind: "none",
@@ -15,10 +26,7 @@ const selectionSlice = createSlice({
 			state.kind = "none"
 			state.bounds = null
 		},
-		setSelection(
-			state,
-			action: PayloadAction<{ kind: "rect" | "free"; bounds: Rect }>,
-		) {
+		setSelection(state, action: PayloadAction<SetSelectionPayload>) {
 			state.kind = action.payload.kind
 			state.bounds = action.payload.bounds
 		},

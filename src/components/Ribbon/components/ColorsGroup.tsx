@@ -6,16 +6,18 @@ import { useAppDispatch, useAppSelector } from "store/hooks"
 import { setEditingSwatch } from "store/slices/colorsSlice"
 import { openDialog } from "store/slices/uiSlice"
 
-/** Color 1 and 2, the 20 standard swatches, 10 custom slots and Edit colors. */
+/**
+ * Color 1 and 2, the 20 standard swatches, 10 custom slots and Edit colors
+ */
 export function ColorsGroup() {
 	const { t } = useTranslation()
 	const dispatch = useAppDispatch()
 	const {
 		color1,
 		color2,
+		custom,
 		editing,
 		palette,
-		custom,
 	} = useAppSelector(
 		s => s.colors,
 	)

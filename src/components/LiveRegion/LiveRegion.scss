@@ -1,5 +1,3 @@
-// off screen rather than hidden: display:none and visibility:hidden are both
-// skipped by screen readers, which would silence the announcements.
 .live-region {
 	position: absolute;
 	width: 1px;

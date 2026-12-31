@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest"
 import { ditherToMono } from "./monochrome"
 
-/** an opaque picture filled with one gray level. */
+/**
+ * an opaque picture filled with one gray level
+ */
 function flat(width: number, height: number, level: number): Uint8ClampedArray {
 	const pixels = new Uint8ClampedArray(width * height * 4)
 	for (let i = 0; i < pixels.length; i += 4) {

@@ -1,5 +1,3 @@
-// mixins for the ribbon button states.
-// replaces five blocks that used to be duplicated verbatim.
 
 @mixin rb-hover {
 	background: var(--rb-btn-hover-bg);
@@ -24,7 +22,6 @@
 	border-color: var(--menu-hover-bd);
 }
 
-/// light gradient chrome button: QAT, dialog buttons, status bar zoom.
 @mixin chrome-button {
 	border: 1px solid #b6b6b6;
 	background: linear-gradient(#fff, #efefef);

@@ -1,8 +1,11 @@
-import { SHAPE_DEFS } from "common/constant"
-import { NO_FILL_KEY } from "./constant"
+import { shapeDefs } from "common/common"
 import type { ShapeKind, StrokeStyle } from "types/store.types"
 
-/** maximum scroll row for a grid gallery. */
+/**
+ * the Fill menu shows "no fill" where Outline shows "no outline"
+ */
+const NO_FILL_KEY = "ribbon.stroke.none-fill"
+
 export function maxGalleryRow(
 	total: number,
 	cols: number,
@@ -11,12 +14,8 @@ export function maxGalleryRow(
 	return Math.max(0, Math.ceil(total / cols) - visibleRows)
 }
 
-/**
- * Fill is disabled for a shape with no interior, Line and Curve today. Outline
- * stays live: it is the style of the stroke itself.
- */
 export function shapeHasInterior(shape: ShapeKind): boolean {
-	return SHAPE_DEFS[shape].fillable
+	return shapeDefs()[shape].fillable
 }
 
 /**

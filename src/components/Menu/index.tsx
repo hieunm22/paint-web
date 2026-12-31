@@ -1,14 +1,22 @@
-import { useRef } from "react"
+import { useRef, type ReactNode } from "react"
 import { createPortal } from "react-dom"
 import { useMenuDismiss, useMenuPlacement } from "./hooks"
-import type { MenuProps } from "./types"
 import "./Menu.scss"
+
+interface MenuProps {
+	children: ReactNode
+	width?: number
+	/**
+	 * keep a list of switches stays open while they are flipped
+	 */
+	sticky?: boolean
+}
 
 /**
  * rendered into document.body to escape the ribbon's overflow clipping.
  * data-menu-root keeps clicks inside the menu from dismissing it.
  */
-export default function Menu({ children, width, sticky }: MenuProps) {
+export default function Menu({ children, sticky, width }: MenuProps) {
 	const ref = useRef<HTMLDivElement>(null)
 	const position = useMenuPlacement(ref)
 	const dismiss = useMenuDismiss()

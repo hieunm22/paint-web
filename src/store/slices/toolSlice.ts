@@ -7,8 +7,21 @@ import type {
 	StrokeStyle,
 	TextOptions,
 	ToolId,
-	ToolState,
 } from "types/store.types"
+
+interface ToolState {
+	active: ToolId
+	/**
+	 * the tool the picker returns to once it has read a pixel
+	 */
+	prevTool: ToolId
+	brush: BrushKind
+	shape: ShapeKind
+	size: BrushSize
+	outline: StrokeStyle
+	fill: StrokeStyle
+	text: TextOptions
+}
 
 const initialState: ToolState = {
 	active: "select-rect",
@@ -17,7 +30,7 @@ const initialState: ToolState = {
 	shape: "line",
 	size: 3,
 	outline: "solid",
-	fill: "solid",
+	fill: "none",
 	text: {
 		fontFamily: "Calibri",
 		fontSize: 12,
@@ -60,7 +73,9 @@ const toolSlice = createSlice({
 			state.prevTool = state.active
 			state.active = action.payload
 		},
-		/** Ctrl+= and Ctrl+- step through the four sizes. */
+		/**
+		 * Ctrl+= and Ctrl+- step through the four sizes
+		 */
 		stepSize(state, action: PayloadAction<1 | -1>) {
 			const i = SIZES.indexOf(state.size) + action.payload
 			if (i >= 0 && i < SIZES.length) state.size = SIZES[i]

@@ -1,15 +1,22 @@
-import {
-	CSS_DPI,
-	MM_PER_INCH,
-	PAPER_CSS_NAMES,
-	PAPER_SIZES,
-	PRINT_RELEASE_MS,
-} from "common/constant"
+import { MM_PER_INCH } from "common/constant"
 import type { PrintLayout } from "types/common.types"
 import type { Size } from "types/engine.types"
-import type { PrintSetup } from "types/store.types"
+import type { PaperSize, PrintSetup } from "types/store.types"
 
-/** kept out of the flow and off the reading order while the sheet is built. */
+const PAPER_SIZES: Record<PaperSize, Size> = {
+	a4: { width: 210, height: 297 },
+	letter: { width: 216, height: 279 },
+}
+
+const PAPER_CSS_NAMES: Record<PaperSize, string> = {
+	a4: "A4",
+	letter: "Letter",
+}
+
+const CSS_DPI = 96
+
+const PRINT_RELEASE_MS = 1000
+
 const HIDDEN_FRAME =
 	"position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden"
 
@@ -24,25 +31,23 @@ function escapeHtml(value: string): string {
 	return value.replace(/[&<>"]/g, match => ESCAPES[match] ?? match)
 }
 
-/** the picture's size on paper, a pixel counting as one 96th of an inch. */
-function naturalSize({ width, height }: Size): Size {
+function naturalSize({ height, width }: Size): Size {
 	return {
 		width: (width / CSS_DPI) * MM_PER_INCH,
 		height: (height / CSS_DPI) * MM_PER_INCH,
 	}
 }
 
-/** where one sheet puts the picture, which the preview and the printer share. */
 export function printLayout(doc: Size, setup: PrintSetup): PrintLayout {
 	const paper = PAPER_SIZES[setup.paper]
 	const upright = setup.orientation === "portrait"
 	const pageWidth = upright ? paper.width : paper.height
 	const pageHeight = upright ? paper.height : paper.width
 	const {
-		top,
-		right,
 		bottom,
 		left,
+		right,
+		top,
 	} = setup.margins
 	const boxWidth = Math.max(1, pageWidth - left - right)
 	const boxHeight = Math.max(1, pageHeight - top - bottom)
@@ -68,10 +73,6 @@ export function printLayout(doc: Size, setup: PrintSetup): PrintLayout {
 	}
 }
 
-/**
- * the sheet itself. the page box already starts at the margin, which is what
- * lets the offsets be measured from the corner of the printable box.
- */
 function printDocument(
 	src: string,
 	layout: PrintLayout,
@@ -87,7 +88,10 @@ function printDocument(
 <meta charset="utf-8">
 <title>${escapeHtml(title)}</title>
 <style>
-@page { size: ${page}; margin: ${margins.top}mm ${margins.right}mm ${margins.bottom}mm ${margins.left}mm; }
+@page {
+	size: ${page};
+	margin: ${margins.top}mm ${margins.right}mm ${margins.bottom}mm ${margins.left}mm;
+}
 html, body { margin: 0; padding: 0; }
 img {
 	position: absolute;
@@ -116,10 +120,6 @@ function whenLoaded(image: HTMLImageElement): Promise<void> {
 	})
 }
 
-/**
- * prints through a hidden frame of its own: printing the app's own page would
- * put the ribbon on the paper. the browser's print dialog still has the say.
- */
 export function printImage(
 	src: string,
 	doc: Size,

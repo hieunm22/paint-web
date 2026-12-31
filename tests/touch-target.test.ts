@@ -1,21 +1,31 @@
 import { expect, test, type Page } from "@playwright/test"
 
-/** the handle on the right edge, the only one on screen at the default size. */
+/**
+ * the handle on the right edge, the only one on screen at the default size
+ */
 const HANDLE = ".canvas__handle--e"
 
-/** what a hit on the handle reads as, pseudo-element or not. */
+/**
+ * what a hit on the handle reads as, pseudo-element or not
+ */
 const HANDLE_CLASS = "canvas__handle"
 
-/** offsets from the middle of the handle, across the edge of the paper. */
+/**
+ * offsets from the middle of the handle, across the edge of the paper
+ */
 const INSIDE = -12
 const NEAR = 12
 const FAR = 22
 const PAST = 30
 
-/** the lift that shows the target grew along the edge as well. */
+/**
+ * the lift that shows the target grew along the edge as well
+ */
 const ABOVE = -16
 
-/** the class name of whatever lies under a point measured from the handle. */
+/**
+ * the class name of whatever lies under a point measured from the handle
+ */
 async function hitAt(page: Page, dx: number, dy = 0) {
 	const box = await page.locator(HANDLE).boundingBox()
 	if (!box) throw new Error("the handle is not on screen")
@@ -34,7 +44,9 @@ async function openPaper(page: Page) {
 	await page.waitForSelector(".canvas__frame")
 }
 
-/** the media query the whole widening hangs on. */
+/**
+ * the media query the whole widening hangs on
+ */
 async function isCoarse(page: Page) {
 	return page.evaluate(() => matchMedia("(pointer: coarse)").matches)
 }
@@ -69,8 +81,7 @@ test.describe("a finger", () => {
 	test("does not take a touch meant for the picture", async ({ page }) => {
 		await openPaper(page)
 
-		// the target grows away from the paper: a stroke along the right edge
-		// must still reach the canvas
+		// a stroke along the right edge must still reach the canvas
 		expect(await hitAt(page, INSIDE)).not.toContain(HANDLE_CLASS)
 		expect(await hitAt(page, PAST)).not.toContain(HANDLE_CLASS)
 	})

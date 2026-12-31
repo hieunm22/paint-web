@@ -1,17 +1,18 @@
 import {
+	vi,
+
 	beforeEach,
 	describe,
 	expect,
 	it,
-	vi,
 } from "vitest"
 import { History } from "engine/History"
 import type { Surface } from "engine/Surface"
 import type { Rect } from "types/store.types"
 
 /**
- * stand-in for the canvas surface: History only ever asks for the document
- * size and copies boxes of pixels in and out, which a flat array can do.
+ * History only ever asks for the document size and copies boxes of pixels in
+ * and out, which a flat array can do
  */
 function fakeSurface(width: number, height: number) {
 	return {
@@ -19,10 +20,10 @@ function fakeSurface(width: number, height: number) {
 		documentSize: { width, height },
 
 		readRegion({
+			h,
+			w,
 			x,
 			y,
-			w,
-			h,
 		}: Rect): ImageData {
 			const stride = this.documentSize.width * 4
 			const data = new Uint8ClampedArray(w * h * 4)
@@ -63,7 +64,9 @@ function at(x: number, y: number): number {
 	return surface.pixels[(y * surface.documentSize.width + x) * 4]
 }
 
-/** one stroke: snapshot the area, then write to it, the order tools must use. */
+/**
+ * snapshot the area, then write to it, the order tools must use
+ */
 function stroke(
 	x: number,
 	y: number,
@@ -95,6 +98,31 @@ describe("a committed stroke", () => {
 
 		expect(history.redo()).toBe(true)
 		expect(at(1, 1)).toBe(40)
+	})
+
+	it("lists undo choices from newest to oldest", () => {
+		stroke(1, 1, 40, "Pencil")
+		stroke(2, 2, 50, "Brush")
+
+		expect(history.undoLabels).toEqual(["Brush", "Pencil"])
+
+		history.undo()
+		expect(history.undoLabels).toEqual(["Pencil"])
+	})
+
+	it("lists redo choices from next to last", () => {
+		stroke(1, 1, 40, "Pencil")
+		stroke(2, 2, 50, "Brush")
+		history.undo()
+		expect(history.undoLabels).toEqual(["Pencil"])
+		expect(history.redoLabels).toEqual(["Brush"])
+
+		history.undo()
+
+		expect(history.redoLabels).toEqual(["Pencil", "Brush"])
+
+		history.redo()
+		expect(history.redoLabels).toEqual(["Brush"])
 	})
 
 	it("notifies once per change", () => {
@@ -148,7 +176,9 @@ describe("the 50 step limit", () => {
 })
 
 describe("a full step, which a crop or a rotate pushes", () => {
-	/** shrinks the document the way an image operation does. */
+	/**
+	 * shrinks the document the way an image operation does
+	 */
 	function shrink(label: string): void {
 		const before = surface.readRegion({ x: 0, y: 0, w: DOC, h: DOC })
 		surface.restoreDocument({
@@ -170,7 +200,9 @@ describe("a full step, which a crop or a rotate pushes", () => {
 		expect(resized).toHaveBeenCalledWith({ width: DOC, height: DOC }, false)
 	})
 
-	/** the mode the store hands back on undo is what redo asks for again. */
+	/**
+	 * the mode the store hands back on undo is what redo asks for again
+	 */
 	it("carries the color mode back and forth with the pixels", () => {
 		resized.mockReturnValue(true)
 		shrink("Black and white")
@@ -188,7 +220,9 @@ describe("a full step, which a crop or a rotate pushes", () => {
 		expect(surface.documentSize).toEqual({ width: 100, height: 100 })
 	})
 
-	/** a tile id means nothing without the width its grid was cut against. */
+	/**
+	 * a tile id means nothing without the width its grid was cut against
+	 */
 	it("leaves the tile steps under it undoable", () => {
 		stroke(1, 1, 40)
 		shrink("Crop")

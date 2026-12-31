@@ -3,7 +3,9 @@ import { DEFAULT_PRINT_SETUP } from "common/constant"
 import { printLayout } from "common/print"
 import type { PrintSetup } from "types/store.types"
 
-/** 1152 pixels at 96 to the inch, in millimetres. */
+/**
+ * 1152 pixels at 96 to the inch, in millimeters
+ */
 const WIDE_MM = (1152 / 96) * 25.4
 
 const DOC = { width: 1152, height: 648 }

@@ -1,5 +1,7 @@
-/** libheif-js types its raw module only; this covers the decoder wrapper it exports. */
-declare module "libheif-js" {
+/**
+ * the browser bundle needs the decoder wrapper types it does not ship
+ */
+declare module "libheif-js/libheif-wasm/libheif-bundle.mjs" {
 	export interface HeifPixels {
 		data: Uint8ClampedArray
 		width: number
@@ -10,16 +12,24 @@ declare module "libheif-js" {
 		get_width(): number
 		get_height(): number
 		is_primary(): boolean
-		/** fills target with rgba pixels, or hands back null when decoding fails. */
+		/**
+		 * fills target with rgba pixels, or hands back null when decoding fails
+		 */
 		display(target: HeifPixels, done: (result: HeifPixels | null) => void): void
 		free(): void
 	}
 
 	export class HeifDecoder {
-		/** every top-level image in the file, empty when it cannot be parsed. */
+		/**
+		 * every top-level image in the file, empty when it cannot be parsed
+		 */
 		decode(bytes: Uint8Array): HeifImage[]
 	}
 
-	const libheif: { HeifDecoder: typeof HeifDecoder }
-	export default libheif
+	export interface HeifModule {
+		HeifDecoder: typeof HeifDecoder
+	}
+
+	const createHeif: () => Promise<HeifModule>
+	export default createHeif
 }

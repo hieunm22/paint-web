@@ -1,14 +1,45 @@
 import { useTranslation } from "react-i18next"
 import { NO_AUTOFILL } from "common/constant"
-import { COLOR_MODE_OPTIONS, UNIT_OPTIONS, UNIT_STEP } from "../constant"
+import { UNIT_STEP } from "../constant"
 import { Dialog } from "./Dialog"
+import { stampLabel, stampTooltip } from "common/format"
 import { useAppDispatch, useAppSelector } from "store/hooks"
 import { useImagePropertiesForm } from "../hooks"
 import { closeDialog } from "store/slices/uiSlice"
+import type { ColorMode, SizeUnit } from "../types"
 
-/** image properties dialog (Ctrl+E). */
+interface UnitOption {
+	id: SizeUnit
+	labelKey: string
+}
+
+interface ColorModeOption {
+	id: ColorMode
+	labelKey: string
+}
+
+/**
+ * the units Image Properties offers, in the order Paint lists them
+ */
+const UNIT_OPTIONS: UnitOption[] = [
+	{ id: "inches", labelKey: "dialog.image-properties.inches" },
+	{ id: "centimeters", labelKey: "dialog.image-properties.centimeters" },
+	{ id: "pixels", labelKey: "dialog.image-properties.pixels" },
+]
+
+const COLOR_MODE_OPTIONS: ColorModeOption[] = [
+	{
+		id: "black-and-white",
+		labelKey: "dialog.image-properties.black-and-white",
+	},
+	{ id: "color", labelKey: "dialog.image-properties.color" },
+]
+
+/**
+ * image properties dialog (Ctrl+E)
+ */
 export function ImagePropertiesDialog() {
-	const { t, i18n } = useTranslation()
+	const { i18n, t } = useTranslation()
 	const dispatch = useAppDispatch()
 	const width = useAppSelector(s => s.doc.width)
 	const height = useAppSelector(s => s.doc.height)
@@ -19,8 +50,9 @@ export function ImagePropertiesDialog() {
 	const form = useImagePropertiesForm(size, dpi, monochrome)
 	const sizeKB = Math.round((width * height * 3) / 1024)
 	const saved = savedAt
-		? new Date(savedAt).toLocaleString(i18n.language)
+		? stampLabel(savedAt, i18n.language)
 		: t("dialog.image-properties.not-available")
+	const savedTime = savedAt ? stampTooltip(savedAt, i18n.language) : null
 
 	return (
 		<Dialog
@@ -52,7 +84,7 @@ export function ImagePropertiesDialog() {
 					</div>
 					<div className="dialog__kv">
 						<span>{t("dialog.image-properties.last-saved")}</span>
-						<span>{saved}</span>
+						<span title={savedTime ?? undefined}>{saved}</span>
 						<span>{t("dialog.image-properties.size-on-disk")}</span>
 						<span>
 							{t("dialog.image-properties.size-estimate", { 0: sizeKB })}

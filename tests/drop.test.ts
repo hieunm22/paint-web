@@ -1,10 +1,6 @@
 import { expect, test, type Page } from "@playwright/test"
 import { documentSize, openApp } from "./common"
 
-/**
- * a real drag cannot be driven from a test, and the events it fires can. the
- * transfer is built once per page so the same file rides every event.
- */
 async function dragFile(
 	page: Page,
 	kind: "image" | "text" | "two-images",

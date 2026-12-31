@@ -3,10 +3,10 @@ import {
 	useEffect,
 	useRef,
 	useState,
+
 	type PointerEvent as ReactPointerEvent,
 	type RefObject,
 } from "react"
-import { DEFAULT_QUALITY, FOCUSABLE } from "./constant"
 import {
 	canUseCamera,
 	captureFrame,
@@ -20,10 +20,11 @@ import { writeSettings } from "common/settings"
 import { documentName } from "store/common"
 import {
 	clampDragOffset,
-	clampHsl,
 	clampRgba,
 	clampScale,
 	clampSkew,
+	fromChannels,
+	fromHsl,
 	fromPixels,
 	levelAt,
 	linkedValue,
@@ -31,42 +32,151 @@ import {
 	toneAt,
 	toPixels,
 	wholeOf,
+	within,
 } from "./common"
 import { imageObjectUrl } from "engine/codec"
-import {
-	hexToRgba,
-	rgbaToHex,
-	rgbaToWinHsl,
-	winHslToRgba,
-} from "engine/color"
+import { hexToRgba, rgbaToHex } from "engine/color"
 import { paint } from "engine/PaintEngine"
 import { useAppDispatch, useAppSelector } from "store/hooks"
 import { setMonochrome } from "store/slices/docSlice"
 import { closeDialog } from "store/slices/uiSlice"
+import type { EmptyVoid, PrintLayout } from "types/common.types"
 import type { RGBA, Size, WinHsl } from "types/engine.types"
 import type { ImageFormat } from "types/store.types"
 import type {
-	CameraCapture,
-	CameraSession,
 	ColorMode,
-	DragSession,
-	EditColorsForm,
+	DragBase,
 	EditColorsValue,
-	FieldPick,
-	ImagePropertiesForm,
 	Point,
-	PrintPreview,
-	ResizeSkewForm,
 	ResizeUnit,
-	SaveAsForm,
 	SizeUnit,
 } from "./types"
+
+/**
+ * live drag state, kept in a ref to stop pointer moves from re-rendering
+ */
+interface DragSession {
+	pointerId: number
+	start: Point
+	origin: Point
+	base: DragBase
+}
+
+/**
+ * what the Save As dialog collects before it hands over to the picker
+ */
+interface SaveAsForm {
+	name: string
+	format: ImageFormat
+	quality: number
+	setName(name: string): void
+	setFormat(format: ImageFormat): void
+	setQuality(quality: number): void
+}
+
+/**
+ * the sheet the preview draws, with the picture already encoded for it
+ */
+interface PrintPreview {
+	/**
+	 * object url of the whole picture, empty until it has been encoded
+	 */
+	src: string
+	layout: PrintLayout
+	doc: Size
+}
+
+/**
+ * the live camera behind the From camera dialog
+ */
+interface CameraSession {
+	videoRef: RefObject<HTMLVideoElement>
+	/**
+	 * translation key of what went wrong, or null while all is well
+	 */
+	errorKey: string | null
+	/**
+	 * true once a frame is running, which is what arms the Capture button
+	 */
+	ready: boolean
+	capture: EmptyVoid
+}
+
+/**
+ * what the dialog does with the frame it just took
+ */
+type CameraCapture = (blob: Blob) => void
+
+interface EditColorsForm extends EditColorsValue {
+	hex: string
+	setHsl(next: Partial<WinHsl>): void
+	setRgb(next: Partial<RGBA>): void
+	/**
+	 * a click in the hue field, as fractions across it and down it
+	 */
+	pickTone(across: number, down: number): void
+	/**
+	 * a click down the luminance bar
+	 */
+	pickLevel(down: number): void
+	pick(hex: string): void
+}
+
+/**
+ * a click or drag anywhere in a color field, as fractions of its box
+ */
+type FieldPick = (across: number, down: number) => void
+
+/**
+ * what Image Properties collects; only OK hands it to the engine
+ */
+interface ImagePropertiesForm {
+	unit: SizeUnit
+	colors: ColorMode
+	width: number
+	height: number
+	setUnit(unit: SizeUnit): void
+	setColors(mode: ColorMode): void
+	setWidth(value: number): void
+	setHeight(value: number): void
+	apply(): void
+}
+
+/**
+ * what Resize and Skew collects; only OK hands it to the engine
+ */
+interface ResizeSkewForm {
+	unit: ResizeUnit
+	horizontal: number
+	vertical: number
+	ratio: boolean
+	skewH: number
+	skewV: number
+	setUnit(unit: ResizeUnit): void
+	setHorizontal(value: number): void
+	setVertical(value: number): void
+	setRatio(on: boolean): void
+	setSkewH(value: number): void
+	setSkewV(value: number): void
+	apply(): void
+}
 
 const NO_OFFSET: Point = { x: 0, y: 0 }
 
 /**
+ * the quality slider runs on whole percent and only jpeg and webp read it
+ */
+const DEFAULT_QUALITY = 92
+
+/**
+ * what a dialog may hand the keyboard to, which is what Tab cycles through
+ */
+const FOCUSABLE =
+	"button, input, select, textarea, [href], [tabindex]:not([tabindex='-1'])"
+
+/**
  * lets a dialog be dragged by its title bar. offset is a transform delta, leaving
- * the overlay free to center the dialog on open with nothing measured first.
+ * the overlay free to center the dialog on open with nothing measured first
  */
 export function useDialogDrag() {
 	const dialogRef = useRef<HTMLDivElement>(null)
@@ -134,8 +244,8 @@ export function useDialogDrag() {
 }
 
 /**
- * keeps the keyboard inside the open dialog: Tab wraps at either end, Escape
- * closes, and whatever was focused before gets the focus back afterwards.
+ * Tab wraps at either end, Enter confirms, Escape cancels,
+ * and whatever was focused before gets focus back
  */
 export function useDialogFocus(dialogRef: RefObject<HTMLElement>): void {
 	const dispatch = useAppDispatch()
@@ -149,14 +259,28 @@ export function useDialogFocus(dialogRef: RefObject<HTMLElement>): void {
 			[...dialog.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
 				el => !el.hasAttribute("disabled"),
 			)
+		const footerButtons = () =>
+			[...dialog.querySelectorAll<HTMLButtonElement>(
+				".dialog__footer .dialog__btn",
+			)].filter(button => !button.disabled)
 
 		reachable()[0]?.focus()
 
 		const onKeyDown = (e: KeyboardEvent) => {
 			if (e.key === "Escape") {
 				// the canvas listens for Escape as well, and must not also act
+				e.preventDefault()
 				e.stopPropagation()
-				dispatch(closeDialog())
+				const buttons = footerButtons()
+				buttons[buttons.length - 1]?.click()
+				return
+			}
+			if (e.key === "Enter" || e.code === "NumpadEnter") {
+				e.preventDefault()
+				e.stopPropagation()
+				const button = footerButtons()
+					.find(btn => btn.classList.contains("dialog__btn--primary"))
+				button && button?.click()
 				return
 			}
 			if (e.key !== "Tab") return
@@ -179,7 +303,7 @@ export function useDialogFocus(dialogRef: RefObject<HTMLElement>): void {
 
 /**
  * the sheet behind Print preview. the picture is encoded once, while the
- * layout is worked out again on every change Page setup makes.
+ * layout is worked out again on every change Page setup makes
  */
 export function usePrintPreview(): PrintPreview {
 	const setup = useAppSelector(s => s.print)
@@ -211,7 +335,7 @@ export function usePrintPreview(): PrintPreview {
 
 /**
  * runs the camera for as long as the dialog is open. the stream is stopped on
- * the way out, or the light beside the lens stays on over the whole session.
+ * the way out, or the light beside the lens stays on over the whole session
  */
 export function useCamera(onCapture: CameraCapture): CameraSession {
 	const videoRef = useRef<HTMLVideoElement>(null)
@@ -274,7 +398,9 @@ export function useCamera(onCapture: CameraCapture): CameraSession {
 	return { videoRef, errorKey, ready, capture }
 }
 
-/** holds the Save As fields; the picker only sees them once OK is pressed. */
+/**
+ * holds the Save As fields; the picker only sees them once OK is pressed
+ */
 export function useSaveAsForm(
 	fileName: string,
 	initialFormat: ImageFormat,
@@ -287,8 +413,7 @@ export function useSaveAsForm(
 }
 
 /**
- * holds Edit Colors, in hue, saturation and luminance: going through the
- * channels instead would lose the hue every time a color reaches black.
+ * going through the channels instead would lose the hue every time a color reaches black
  */
 export function useEditColorsForm(start: string): EditColorsForm {
 	const [value, setValue] = useState<EditColorsValue>(() =>
@@ -310,24 +435,16 @@ export function useEditColorsForm(start: string): EditColorsForm {
 		pickLevel: down =>
 			setValue(prev => fromHsl({ ...prev.hsl, l: levelAt(down) })),
 
-		pick: hex => setValue(fromChannels(hexToRgba(hex))),
+		pick: hex => {
+			const channels = hexToRgba(hex)
+			setValue(fromChannels(channels))
+		},
 	}
-}
-
-/** the channels lead: hsl holds 240 steps and would round them away. */
-function fromChannels(rgb: RGBA): EditColorsValue {
-	return { hsl: rgbaToWinHsl(rgb), rgb }
-}
-
-/** the other way round, for the field and the bar, which speak in tones. */
-function fromHsl(tone: WinHsl): EditColorsValue {
-	const hsl = clampHsl(tone)
-	return { hsl, rgb: winHslToRgba(hsl) }
 }
 
 /**
  * drags a color field, reporting where the pointer sits inside its box. a
- * drag that leaves the box keeps reporting its edge rather than wrapping.
+ * drag that leaves the box keeps reporting its edge rather than wrapping
  */
 export function useFieldPick(onPick: FieldPick) {
 	const report = useCallback(
@@ -350,10 +467,6 @@ export function useFieldPick(onPick: FieldPick) {
 			if (e.buttons) report(e)
 		},
 	}
-}
-
-function within(fraction: number): number {
-	return Math.max(0, Math.min(1, fraction))
 }
 
 export function useImagePropertiesForm(
@@ -410,7 +523,7 @@ export function useImagePropertiesForm(
 
 /**
  * holds Resize and Skew. `size` is what the numbers describe, which is the
- * selection when one is up and the whole picture when none is.
+ * selection when one is up and the whole picture when none is
  */
 export function useResizeSkewForm(size: Size): ResizeSkewForm {
 	const dispatch = useAppDispatch()
@@ -421,15 +534,19 @@ export function useResizeSkewForm(size: Size): ResizeSkewForm {
 	const [skewH, setSkewH] = useState(0)
 	const [skewV, setSkewV] = useState(0)
 
-	/** switching unit restates the same size rather than keeping the digits. */
+	/**
+	 * switching unit restates the same size rather than keeping the digits
+	 */
 	const setUnit = (next: ResizeUnit) => {
 		if (next === unit) return
 
 		const scaleX = scaleOf(unit, horizontal, size.width)
 		const scaleY = scaleOf(unit, vertical, size.height)
 		setUnitState(next)
-		setH(Math.round(wholeOf(next, size.width) * scaleX))
-		setV(Math.round(wholeOf(next, size.height) * scaleY))
+		const wholeH = wholeOf(next, size.width)
+		const wholeV = wholeOf(next, size.height)
+		setH(Math.round(wholeH * scaleX))
+		setV(Math.round(wholeV * scaleY))
 	}
 
 	return {
@@ -455,9 +572,11 @@ export function useResizeSkewForm(size: Size): ResizeSkewForm {
 		},
 
 		apply: () => {
+			const rawX = scaleOf(unit, horizontal, size.width)
+			const rawY = scaleOf(unit, vertical, size.height)
 			paint.transform({
-				scaleX: clampScale(scaleOf(unit, horizontal, size.width), size.width),
-				scaleY: clampScale(scaleOf(unit, vertical, size.height), size.height),
+				scaleX: clampScale(rawX, size.width),
+				scaleY: clampScale(rawY, size.height),
 				skewH: clampSkew(skewH),
 				skewV: clampSkew(skewV),
 			})

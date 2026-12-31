@@ -1,12 +1,35 @@
-import { useRef } from "react"
+import { useRef, type ReactNode } from "react"
 import { Icon } from "components/Icon"
 import { menuItemRole } from "./common"
 import { MenuAnchorContext } from "./hooks"
-import type {
-	MenuAnchorProps,
-	MenuItemProps,
-	MenuSectionLabelProps,
-} from "./types"
+import type { EmptyVoid } from "types/common.types"
+import type { IconName } from "types/components.types"
+
+interface MenuAnchorProps {
+	children: ReactNode
+	className?: string
+}
+
+interface MenuItemProps {
+	label: string
+	icon?: IconName
+	shortcut?: string
+	disabled?: boolean
+	/**
+	 * undefined for a plain item; true or false renders a checkbox or radio mark
+	 */
+	checked?: boolean
+	/**
+	 * the item is one of a set where picking it drops the others
+	 */
+	radio?: boolean
+	submenu?: boolean
+	onClick?: EmptyVoid
+}
+
+interface MenuSectionLabelProps {
+	children: ReactNode
+}
 
 /**
  * what a portalled menu aligns itself to. it also shields its button from the
@@ -25,13 +48,14 @@ export function MenuAnchor({ children, className }: MenuAnchorProps) {
 }
 
 export function MenuItem({
-	label,
-	icon,
-	shortcut,
-	disabled,
 	checked,
+	disabled,
+	icon,
+	label,
 	radio,
+	shortcut,
 	submenu,
+
 	onClick,
 }: MenuItemProps) {
 	return (

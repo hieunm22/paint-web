@@ -1,17 +1,44 @@
-import { KEYTIP_INSET, KEYTIP_POOL, KEYTIP_WIDE_RATIO } from "common/constant"
 import type {
 	KeyTipBase,
-	KeyTipBox,
-	KeyTipCandidate,
 	KeyTipLayer,
 	KeyTipSpot,
 	KeyTipTarget,
 } from "types/common.types"
 
+const KEYTIP_POOL = "ABCDEFGHIJKLMNOPQRSTUVWXYZ123456789"
+
+const KEYTIP_INSET = 14
+
+const KEYTIP_WIDE_RATIO = 2
+
+/**
+ * a box as getBoundingClientRect reports it, cut to what placing a tip reads
+ */
+interface KeyTipBox {
+	left: number
+	top: number
+	right: number
+	bottom: number
+}
+
+/**
+ * a control of a layer before the automatic tips are handed out
+ */
+interface KeyTipCandidate {
+	/**
+	 * null asks for a tip drawn from the label
+	 */
+	keys: string | null
+	label: string
+	disabled: boolean
+}
+
 const LAYER_SELECTOR = "[data-keytip-layer]"
 const MENU_SELECTOR = '[data-keytip-layer="menu"]'
 
-/** a label cut down to the plain letters and digits a tip may be drawn from. */
+/**
+ * a label cut down to the plain letters and digits a tip may be drawn from
+ */
 export function keyTipLetters(label: string): string {
 	return label
 		.normalize("NFD")
@@ -21,7 +48,9 @@ export function keyTipLetters(label: string): string {
 		.replace(/[^A-Z0-9]/g, "")
 }
 
-/** two tips clash when one is typed on the way to the other. */
+/**
+ * two tips clash when one is typed on the way to the other
+ */
 function clashes(a: string, b: string): boolean {
 	return a.startsWith(b) || b.startsWith(a)
 }
@@ -49,7 +78,9 @@ export function assignKeyTips(
 	})
 }
 
-/** the tips still in reach once `typed` has been pressed. */
+/**
+ * the tips still in reach once `typed` has been pressed
+ */
 export function keyTipsFor(
 	targets: KeyTipTarget[],
 	typed: string,
@@ -57,7 +88,9 @@ export function keyTipsFor(
 	return targets.filter(target => target.keys.startsWith(typed))
 }
 
-/** what a key press adds to a tip, or null for a key no tip is made of. */
+/**
+ * what a key press adds to a tip, or null for a key no tip is made of
+ */
 export function keyTipChar(
 	e: Pick<KeyboardEvent, "key" | "code">,
 ): string | null {
@@ -89,7 +122,9 @@ function keyTipTop(
 	return middle
 }
 
-/** where a tip stands over its control; `frame` is the layer holding it. */
+/**
+ * where a tip stands over its control; `frame` is the layer holding it
+ */
 export function placeKeyTip(
 	layer: KeyTipLayer,
 	box: KeyTipBox,
@@ -103,7 +138,9 @@ export function placeKeyTip(
 	return { left, top: keyTipTop(layer, box, frame) }
 }
 
-/** the menu drawn last, which is the one standing on top. */
+/**
+ * the menu drawn last, which is the one standing on top
+ */
 export function topKeyTipMenu(): HTMLElement | null {
 	const menus = document.querySelectorAll<HTMLElement>(MENU_SELECTOR)
 	return menus.length ? menus[menus.length - 1] : null
@@ -113,7 +150,9 @@ function labelOf(el: HTMLElement): string {
 	return el.getAttribute("aria-label") || el.textContent || ""
 }
 
-/** a layer marked data-keytip-auto hands every button a tip, not just marked ones. */
+/**
+ * a layer marked data-keytip-auto hands every button a tip, not just marked ones
+ */
 function collectIn(layer: KeyTipLayer, root: HTMLElement): KeyTipTarget[] {
 	const selector = root.hasAttribute("data-keytip-auto")
 		? "[data-keytip], button"
@@ -139,7 +178,9 @@ function collectIn(layer: KeyTipLayer, root: HTMLElement): KeyTipTarget[] {
 	})
 }
 
-/** an open menu wins over the ribbon under it. */
+/**
+ * an open menu wins over the ribbon under it
+ */
 export function currentKeyTips(base: KeyTipBase): KeyTipTarget[] {
 	const menu = topKeyTipMenu()
 	if (menu) return collectIn("menu", menu)
@@ -150,7 +191,9 @@ export function currentKeyTips(base: KeyTipBase): KeyTipTarget[] {
 	return [...roots].flatMap(root => collectIn(base, root))
 }
 
-/** a box that takes typing gets the focus and answers false; anything else is clicked. */
+/**
+ * a box that takes typing gets the focus and answers false; anything else is clicked
+ */
 export function pressKeyTip(el: HTMLElement): boolean {
 	if (el.matches("select, input, textarea")) {
 		el.focus()

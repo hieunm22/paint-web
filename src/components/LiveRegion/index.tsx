@@ -4,8 +4,7 @@ import { getAnnouncement, subscribeAnnouncement } from "engine/announce"
 import "./LiveRegion.scss"
 
 /**
- * off screen and never seen: it reads out what the picture just did, which a
- * canvas cannot say for itself.
+ * reads out what the picture just did, which a canvas cannot say for itself
  */
 export function LiveRegion() {
 	const { t } = useTranslation()

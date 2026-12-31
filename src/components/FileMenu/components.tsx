@@ -1,17 +1,8 @@
 import classnames from "classnames"
 import { useTranslation } from "react-i18next"
 import { CAN_SAVE_IN_PLACE, EXTENSIONS, LANGUAGES } from "common/constant"
-import {
-	FILE_MENU_ROWS,
-	MENU_IDS,
-	PANEL_TITLE_KEYS,
-	PRINT_MENU,
-	PRINT_MENU_ROWS,
-	QUICK_SAVE_FORMATS,
-	RECENT_TITLE_KEY,
-	SAVE_AS_MENU,
-} from "./constant"
 import { Icon } from "components/Icon"
+import { stampLabel, stampTooltip } from "common/format"
 import { shortcutText } from "locales/common"
 import { useFileCommands } from "hooks/useFileCommands"
 import { useAppDispatch, useAppSelector } from "store/hooks"
@@ -23,20 +14,219 @@ import {
 	openDialog,
 	toggleMenu,
 } from "store/slices/uiSlice"
-import type { ImageFormat } from "types/store.types"
-import type {
-	ChoiceRowProps,
-	FileMenuEntry,
-	FileMenuRowProps,
-	PrintChoicesProps,
-	RecentPictureProps,
-	SaveAsChoicesProps,
-} from "./types"
+import type { EmptyVoid, RecentEntry } from "types/common.types"
+import type { IconName } from "types/components.types"
+import type { DialogId, ImageFormat } from "types/store.types"
+
+/**
+ * what a backstage row does when it is not simply opening a dialog
+ */
+type FileMenuAction =
+	"new" | "open" | "save" | "save-as" | "print" | "copy-image" | "exit"
+
+interface FileMenuEntry {
+	labelKey: string
+	keyTip: string
+	icon: IconName
+	shortcutKey?: string
+	submenu?: boolean
+	dialog?: DialogId
+	action?: FileMenuAction
+	/**
+	 * tooltip note, used for entries that were remapped for the web
+	 */
+	noteKey?: string
+	/**
+	 * the row is in the design but does nothing yet
+	 */
+	pending?: boolean
+}
+
+/**
+ * it prints, or it opens a dialog
+ */
+interface PrintMenuRow {
+	labelKey: string
+	icon: IconName
+	shortcutKey?: string
+	dialog?: DialogId
+}
+
+interface FileMenuRowProps {
+	row: FileMenuEntry
+	title?: string
+	/**
+	 * set on the row whose choices stand in the panel, which keeps it lit
+	 */
+	expanded?: boolean
+	onClick: EmptyVoid
+}
+
+/**
+ * one choice of an opened row, drawn in the panel beside the column
+ */
+interface ChoiceRowProps {
+	icon: IconName
+	label: string
+	shortcut?: string
+	onClick: EmptyVoid
+}
+
+interface RecentPictureProps {
+	entry: RecentEntry
+	onOpen: EmptyVoid
+	onForget: EmptyVoid
+}
+
+interface SaveAsChoicesProps {
+	onPick(format: ImageFormat): void
+	onOther: EmptyVoid
+}
+
+interface PrintChoicesProps {
+	onPrint: EmptyVoid
+}
+
+/**
+ * scanner becomes From camera, email becomes Copy image, desktop background
+ * is dropped
+ */
+const FILE_MENU_ROWS: (FileMenuEntry | "sep")[] = [
+	{
+		labelKey: "filemenu.item.new",
+		keyTip: "N",
+		icon: "new",
+		shortcutKey: "shortcut.file.new",
+		action: "new",
+	},
+	{
+		labelKey: "filemenu.item.open",
+		keyTip: "O",
+		icon: "open",
+		shortcutKey: "shortcut.file.open",
+		action: "open",
+	},
+	{
+		labelKey: "filemenu.item.save",
+		keyTip: "S",
+		icon: "save",
+		shortcutKey: "shortcut.file.save",
+		action: "save",
+	},
+	{
+		labelKey: "filemenu.item.save-as",
+		keyTip: "A",
+		icon: "saveAs",
+		shortcutKey: "shortcut.file.save-as",
+		submenu: true,
+		action: "save-as",
+	},
+	"sep",
+	{
+		labelKey: "filemenu.item.print",
+		keyTip: "P",
+		icon: "print",
+		shortcutKey: "shortcut.file.print",
+		submenu: true,
+		action: "print",
+	},
+	{
+		labelKey: "filemenu.item.from-camera",
+		keyTip: "M",
+		icon: "camera",
+		noteKey: "filemenu.item.from-camera-note",
+		dialog: "from-camera",
+	},
+	{
+		labelKey: "filemenu.item.copy-image",
+		keyTip: "C",
+		icon: "copy",
+		action: "copy-image",
+	},
+	"sep",
+	{
+		labelKey: "filemenu.item.properties",
+		keyTip: "E",
+		icon: "properties",
+		shortcutKey: "shortcut.file.properties",
+		dialog: "image-properties",
+	},
+	{
+		labelKey: "filemenu.item.about",
+		keyTip: "T",
+		icon: "about",
+		dialog: "about",
+	},
+	{
+		labelKey: "filemenu.item.exit",
+		keyTip: "X",
+		icon: "exit",
+		action: "exit",
+	},
+]
+
+/**
+ * the Print flyout, in the order Paint lists it
+ */
+const PRINT_MENU_ROWS: PrintMenuRow[] = [
+	{
+		labelKey: "filemenu.print.print",
+		icon: "print",
+		shortcutKey: "shortcut.file.print",
+	},
+	{
+		labelKey: "filemenu.print.page-setup",
+		icon: "pageSetup",
+		dialog: "page-setup",
+	},
+	{
+		labelKey: "filemenu.print.preview",
+		icon: "magnifier",
+		dialog: "print-preview",
+	},
+]
+
+/**
+ * the four formats Save as offers in one click; the rest go via the dialog
+ */
+const QUICK_SAVE_FORMATS: ImageFormat[] = ["png", "jpeg", "bmp", "gif"]
+
+/**
+ * menu id the Save as flyout is registered under
+ */
+const SAVE_AS_MENU = "file-save-as"
+
+/**
+ * menu id the Print flyout is registered under
+ */
+const PRINT_MENU = "file-print"
+
+/**
+ * the flyout a row opens, keyed by the action the row carries
+ */
+const MENU_IDS: Record<string, string> = {
+	"save-as": SAVE_AS_MENU,
+	print: PRINT_MENU,
+}
+
+/**
+ * what the right panel is headed while a row's choices stand in it
+ */
+const PANEL_TITLE_KEYS: Record<string, string> = {
+	[SAVE_AS_MENU]: "filemenu.item.save-as",
+	[PRINT_MENU]: "filemenu.item.print",
+}
+
+/**
+ * the panel's own heading, which the recents list comes back under
+ */
+const RECENT_TITLE_KEY = "filemenu.recent.title"
 
 function FileMenuRow({
+	expanded,
 	row,
 	title,
-	expanded,
+
 	onClick,
 }: FileMenuRowProps) {
 	const { t } = useTranslation()
@@ -73,11 +263,14 @@ function FileMenuRow({
 	)
 }
 
-/** one choice of an opened row, standing in the panel beside the column. */
+/**
+ * one choice of an opened row, standing in the panel beside the column
+ */
 function ChoiceRow({
 	icon,
 	label,
 	shortcut,
+
 	onClick,
 }: ChoiceRowProps) {
 	return (
@@ -97,6 +290,13 @@ function PrintChoices({ onPrint }: PrintChoicesProps) {
 	const { t } = useTranslation()
 	const dispatch = useAppDispatch()
 
+	function handlePick(row: PrintMenuRow) {
+		if (row.dialog)
+			dispatch(openDialog(row.dialog))
+		else
+			onPrint()
+	}
+
 	return (
 		<>
 			{PRINT_MENU_ROWS.map(row => (
@@ -105,16 +305,14 @@ function PrintChoices({ onPrint }: PrintChoicesProps) {
 					icon={row.icon}
 					label={t(row.labelKey)}
 					shortcut={row.shortcutKey && shortcutText(row.shortcutKey)}
-					onClick={() =>
-						row.dialog ? dispatch(openDialog(row.dialog)) : onPrint()
-					}
+					onClick={() => handlePick(row)}
 				/>
 			))}
 		</>
 	)
 }
 
-function SaveAsChoices({ onPick, onOther }: SaveAsChoicesProps) {
+function SaveAsChoices({ onOther, onPick }: SaveAsChoicesProps) {
 	const { t } = useTranslation()
 
 	return (
@@ -248,7 +446,9 @@ export function FileMenuPanel() {
 	)
 }
 
-/** Paint has no such control; the web build needs somewhere to pick a language. */
+/**
+ * Paint has no such control; the web build needs somewhere to pick a language
+ */
 export function LanguagePicker() {
 	const { t } = useTranslation()
 	const active = currentLanguage()
@@ -279,13 +479,15 @@ export function LanguagePicker() {
 	)
 }
 
-/** the row opens the picture; the cross beside it only drops the row. */
-function RecentPicture({ entry, onOpen, onForget }: RecentPictureProps) {
-	const { t, i18n } = useTranslation()
+/**
+ * the row opens the picture; the cross beside it only drops the row
+ */
+function RecentPicture({ entry, onForget, onOpen }: RecentPictureProps) {
+	const { i18n, t } = useTranslation()
 	const format = entry.format.toUpperCase()
-	const opened = new Date(entry.openedAt)
-	const day = opened.toLocaleDateString(i18n.language)
-	const meta = t("filemenu.recent.meta", { 0: format, 1: day })
+	const opened = stampLabel(entry.openedAt, i18n.language)
+	const openedTime = stampTooltip(entry.openedAt, i18n.language)
+	const meta = t("filemenu.recent.meta", { 0: format, 1: opened })
 	const forgetLabel = t("filemenu.recent.forget")
 
 	return (
@@ -296,7 +498,9 @@ function RecentPicture({ entry, onOpen, onForget }: RecentPictureProps) {
 					<div className="file-menu__recent-name" title={entry.name}>
 						{entry.name}
 					</div>
-					<div className="file-menu__recent-meta">{meta}</div>
+					<div className="file-menu__recent-meta" title={openedTime ?? undefined}>
+						{meta}
+					</div>
 				</span>
 			</button>
 			<button

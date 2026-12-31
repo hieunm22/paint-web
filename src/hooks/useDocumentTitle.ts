@@ -4,8 +4,8 @@ import { windowTitle } from "store/common"
 import { useAppSelector } from "store/hooks"
 
 /**
- * keeps the browser tab in step with the title bar: file name, unsaved star
- * and language. index.html only carries the bare product name.
+ * file name, unsaved star and language of the browser tab
+ * index.html only carries the bare product name
  */
 export function useDocumentTitle(): void {
 	const { i18n } = useTranslation()

@@ -1,8 +1,4 @@
 #!/usr/bin/env node
-// rewrites the precache block of dist/sw.js with the file names of this build.
-// a hashed bundle cannot be listed by hand, and a worker holding the shell
-// alone leaves the first offline visit on a blank page.
-// run: yarn build
 
 import { createHash } from "node:crypto"
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
@@ -10,14 +6,13 @@ import { dirname, join, relative, resolve, sep } from "node:path"
 import { fileURLToPath } from "node:url"
 import { ON_DEMAND } from "./precache.config.mjs"
 
-const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..")
+const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url))
+const REPO = resolve(SCRIPT_DIR, "..")
 const DIST = resolve(REPO, "dist")
 const WORKER = resolve(DIST, "sw.js")
 
-/** the worker is fetched by the browser itself and never served from cache. */
 const SKIP = "/sw.js"
 
-/** a built file the config keeps out of the shell, by the start of its name. */
 function onDemand(url) {
 	const name = url.slice(url.lastIndexOf("/") + 1)
 	return ON_DEMAND.some(prefix => name.startsWith(prefix))
@@ -38,7 +33,6 @@ function built(dir, found = []) {
 	return found
 }
 
-/** every built file as the url it is served at, the navigation entry first. */
 function urls() {
 	const paths = built(DIST).map(path => {
 		const parts = relative(DIST, path).split(sep)
@@ -50,7 +44,6 @@ function urls() {
 	return ["/", ...served]
 }
 
-/** a name of its own per build, which is what lets activate drop the last one. */
 function cacheName(shell) {
 	const list = shell.join("\n")
 	const digest = createHash("sha1").update(list).digest("hex")

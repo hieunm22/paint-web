@@ -59,8 +59,10 @@ describe("smoothPressure", () => {
 
 describe("pressureSpec", () => {
 	it("leaves every brush alone without a pen", () => {
+		const idle = sample(null)
+
 		for (const spec of Object.values(BRUSH_SPECS)) {
-			expect(pressureSpec(spec, sample(null))).toBe(spec)
+			expect(pressureSpec(spec, idle)).toBe(spec)
 		}
 	})
 

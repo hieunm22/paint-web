@@ -1,30 +1,35 @@
-import { expect, test, type CDPSession, type Page } from "@playwright/test"
+import { expect, test, type Page } from "@playwright/test"
 
-/** where the two strokes are drawn, in pixels down from the top of the paper. */
+/**
+ * where the two strokes are drawn, in pixels down from the top of the paper
+ */
 const LIGHT_ROW = 60
 const HEAVY_ROW = 140
 
-/** the span a stroke crosses, and the step between two samples. */
+/**
+ * the span a stroke crosses, and the step between two samples
+ */
 const FROM_X = 40
 const TO_X = 240
 const STEP = 10
 
-/** the band read back around a stroke, tall enough to hold the widest nib. */
+/**
+ * the band read back around a stroke, tall enough to hold the widest nib
+ */
 const BAND = 12
 
-/** playwright's protocol types do not carry the pen fields of a mouse event. */
-type PenEvent = Parameters<CDPSession["send"]>[1] & {
-	pointerType: string
-	force: number
-}
-
-/** one stroke drawn straight across the paper at a fixed force. */
+/**
+ * one stroke drawn straight across the paper at a fixed force
+ */
 async function strokeAt(page: Page, y: number, force: number) {
 	const box = await page.locator(".canvas__frame").boundingBox()
 	if (!box) throw new Error("the paper is not on screen")
 
 	const cdp = await page.context().newCDPSession(page)
-	const at = (type: string, x: number) =>
+	const at = (
+		type: "mousePressed" | "mouseMoved" | "mouseReleased",
+		x: number,
+	) =>
 		cdp.send("Input.dispatchMouseEvent", {
 			type,
 			x: box.x + x,
@@ -33,14 +38,16 @@ async function strokeAt(page: Page, y: number, force: number) {
 			buttons: 1,
 			pointerType: "pen",
 			force,
-		} as PenEvent)
+		})
 
 	await at("mousePressed", FROM_X)
 	for (let x = FROM_X + STEP; x <= TO_X; x += STEP) await at("mouseMoved", x)
 	await at("mouseReleased", TO_X)
 }
 
-/** how much ink the band around one stroke carries. */
+/**
+ * how much ink the band around one stroke carries
+ */
 async function inkAt(page: Page, y: number) {
 	return page.evaluate(
 		([top, from, to, height]) => {
@@ -60,7 +67,9 @@ async function inkAt(page: Page, y: number) {
 	)
 }
 
-/** the gallery behind the split button, where the nine brushes live. */
+/**
+ * the gallery behind the split button, where the nine brushes live
+ */
 async function pickBrush(page: Page, name: string) {
 	await page
 		.locator(".ribbon-split", { has: page.getByTitle("Brushes") })

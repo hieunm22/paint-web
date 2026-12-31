@@ -1,12 +1,11 @@
 import { useRef } from "react"
 import { createPortal } from "react-dom"
 import { useTranslation } from "react-i18next"
+import { SHAPE_ORDER } from "common/constant"
 import { TOOLS as IMPLEMENTED } from "engine/tools/registry"
-import { SHAPE_ORDER } from "components/ShapeIcon/constant"
 import {
-	SHAPE_GALLERY_HEIGHT,
-	SHAPE_GALLERY_ROW_HEIGHT,
-	SHAPE_GRID_COLUMNS,
+	SHAPE_GALLERY_COLS,
+	SHAPE_GALLERY_VISIBLE_ROWS,
 } from "../constant"
 import { Icon } from "components/Icon"
 import { RibbonGroup } from "components/RibbonGroup"
@@ -19,15 +18,27 @@ import { setFill, setOutline, setShape } from "store/slices/toolSlice"
 import { closeMenu, toggleMenu } from "store/slices/uiSlice"
 import type { ShapeKind } from "types/store.types"
 
-/** 23-shape gallery that scrolls by row, plus the Outline and Fill menus. */
+const SHAPE_GALLERY_ROW_HEIGHT = 23
+
+/**
+ * three rows in their padding and border, less the gap the last row lacks
+ */
+const SHAPE_GALLERY_HEIGHT =
+	SHAPE_GALLERY_VISIBLE_ROWS * SHAPE_GALLERY_ROW_HEIGHT + 3
+
+const SHAPE_GRID_COLUMNS = `repeat(${SHAPE_GALLERY_COLS}, 26px)`
+
+/**
+ * 23-shape gallery that scrolls by row, plus the Outline and Fill menus
+ */
 export function ShapesGroup() {
 	const { t } = useTranslation()
 	const dispatch = useAppDispatch()
 	const {
 		active,
-		shape,
-		outline,
 		fill,
+		outline,
+		shape,
 	} = useAppSelector(s => s.tool)
 	const openMenu = useAppSelector(s => s.ui.openMenu)
 	const scroll = useShapeGalleryScroll(SHAPE_ORDER.length)
@@ -90,7 +101,9 @@ export function ShapesGroup() {
 					>
 						<Icon name="caretDown" size={8} />
 					</button>
-					{/* data-menu-root keeps the click that closes it from reopening it */}
+					{/*
+					 * data-menu-root keeps the click that closes it from reopening it
+					 */}
 					<div className="shape-gallery__expand" data-menu-root>
 						<button
 							type="button"

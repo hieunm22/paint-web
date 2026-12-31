@@ -11,10 +11,14 @@ const meta = {
 
 export default meta
 
-/** off screen by design: what it holds is read out, never seen. */
+/**
+ * what it holds is read out, never seen
+ */
 export const Default: StoryObj<typeof meta> = {}
 
-/** what a screen reader hears after the picture changed under it. */
+/**
+ * what a screen reader hears after the picture changed under it
+ */
 export const Announcing: StoryObj<typeof meta> = {
 	play: async ({ canvas }) => {
 		announce("live.selection.size", { 0: 120, 1: 80 })

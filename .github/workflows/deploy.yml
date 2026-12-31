@@ -20,9 +20,9 @@ on:
         default: pages
 
 env:
-  APP_NAME: Tax Calculator
+  APP_NAME: Paint web
   # the checkout on the vps, kept up to date by the ssh step
-  APP_DIR: /root/projects/tax-calculator
+  APP_DIR: /root/projects/paint-web
   # what yarn build writes and every static host serves
   DIST: dist
 

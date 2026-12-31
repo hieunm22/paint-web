@@ -5,7 +5,9 @@ import { useToastTimeout } from "./hooks"
 import { dismissToast } from "store/slices/uiSlice"
 import "./Toast.scss"
 
-/** transient notice above the status bar; the store holds the key, not the text. */
+/**
+ * transient notice above the status bar; the store holds the key, not the text
+ */
 export function Toast() {
 	const { t } = useTranslation()
 	const dispatch = useAppDispatch()

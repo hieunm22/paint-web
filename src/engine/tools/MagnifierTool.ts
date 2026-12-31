@@ -1,11 +1,25 @@
-import { MAGNIFIER_CURSOR } from "common/constant"
+import { faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons"
 import { drawCursor } from "engine/tools/cursorArt"
 import { translate } from "locales/translate"
 import { zoomAt } from "store/slices/viewSlice"
-import type { Modifiers, Tool, ToolContext } from "types/engine.types"
+import type {
+	CursorArt,
+	Modifiers,
+	Tool,
+	ToolContext,
+} from "types/engine.types"
 import type { Point } from "types/store.types"
 
-/** the magnifier steps through its own four levels, not the zoom slider's. */
+const MAGNIFIER_CURSOR: CursorArt = {
+	icon: faMagnifyingGlass,
+	size: 20,
+	hotX: 0.34,
+	hotY: 0.34,
+}
+
+/**
+ * the magnifier steps through its own four levels, not the zoom slider's
+ */
 const LEVELS = [1, 2, 4, 8]
 
 function nextLevel(zoom: number, back: boolean): number | undefined {
@@ -26,10 +40,6 @@ export class MagnifierTool implements Tool {
 		if (next) ctx.dispatch(zoomAt({ zoom: next, at: pt }))
 	}
 
-	/**
-	 * the box holds exactly what the viewport will show after zooming in, so
-	 * its size shrinks as the step gets bigger.
-	 */
 	paintOverlay(screen: Point, ctx: ToolContext): void {
 		drawCursor(ctx.overlay, MAGNIFIER_CURSOR, screen)
 

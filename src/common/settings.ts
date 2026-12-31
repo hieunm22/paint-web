@@ -1,6 +1,7 @@
 import {
 	DEFAULT_DOCUMENT,
 	FALLBACK_LANGUAGE,
+	FORMATS,
 	LANGUAGES,
 	MAX_DIMENSION,
 	QAT_DEFAULT,
@@ -11,37 +12,35 @@ import {
 } from "common/constant"
 import type { Size } from "types/engine.types"
 import type { Language } from "types/locales.types"
-import type { QatItemId, Settings, ViewToggles } from "types/store.types"
+import type {
+	ImageFormat,
+	QatItemId,
+	Settings,
+	ViewToggles,
+} from "types/store.types"
 
 /**
  * every setting the app keeps, read as one value
  */
 export function readSettings(): Settings {
 	try {
-		return parseSettings(
-			JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY) ?? "null"),
-		)
+		const stored = localStorage.getItem(SETTINGS_STORAGE_KEY) ?? "null"
+		return parseSettings(JSON.parse(stored))
 	} catch {
 		return SETTINGS_DEFAULT
 	}
 }
 
 /**
- * one field at a time. the rest is read back and written out as it stands,
- * which keeps two settings saved a moment apart from dropping each other.
+ * one field at a time. the rest is read back and written out as it stands
  */
 export function writeSettings(change: Partial<Settings>): void {
 	try {
-		localStorage.setItem(
-			SETTINGS_STORAGE_KEY,
-			JSON.stringify({ ...readSettings(), ...change }),
-		)
-	} catch {
-		// storage blocked: the settings last only as long as this visit
-	}
+		const next = JSON.stringify({ ...readSettings(), ...change })
+		localStorage.setItem(SETTINGS_STORAGE_KEY, next)
+	} catch {}
 }
 
-/** each field stands on its own: one unreadable value loses only itself. */
 export function parseSettings(saved: unknown): Settings {
 	const stored = saved as Partial<Settings> | null
 
@@ -49,9 +48,15 @@ export function parseSettings(saved: unknown): Settings {
 		language: parseLanguage(stored?.language),
 		qat: parseQat(stored?.qat),
 		pageSize: parsePageSize(stored?.pageSize),
+		saveFormat: parseSaveFormat(stored?.saveFormat),
 		thumbnailWidth: parseThumbnailWidth(stored?.thumbnailWidth),
 		view: parseViewToggles(stored?.view),
 	}
+}
+
+function parseSaveFormat(saved: unknown): ImageFormat {
+	const format = FORMATS.find(format => format === saved)
+	return format ?? SETTINGS_DEFAULT.saveFormat
 }
 
 export function parseLanguage(saved: unknown): Language {
@@ -66,7 +71,6 @@ export function parseQat(saved: unknown): QatItemId[] {
 	return QAT_ORDER.filter(id => saved.includes(id))
 }
 
-/** a stored size is taken whole: one unusable side and the default wins. */
 export function parsePageSize(saved: unknown): Size {
 	const size = saved as Partial<Size> | null
 	const width = usableSide(size?.width)
@@ -96,7 +100,6 @@ function boolOr(value: unknown, fallback: boolean): boolean {
 	return typeof value === "boolean" ? value : fallback
 }
 
-/** zero stands for unusable, which is a side the document can never have. */
 function usableSide(value: unknown): number {
 	if (typeof value !== "number" || !Number.isInteger(value)) return 0
 

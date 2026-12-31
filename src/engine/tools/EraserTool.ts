@@ -45,21 +45,19 @@ export class EraserTool implements Tool {
 		const dirty = clampRect(segmentBounds(a, b, ctx.size), ctx.doc)
 		if (!dirty) return
 
-		// the replacer reads committed pixels, which puts it on base rather
-		// than preview; the snapshot has to come first
 		ctx.markDirty(dirty)
 		const region = ctx.surface.readRegion(dirty)
 		if (!region) return
 
 		const from = hexToRgba(ctx.color1)
 		const to = hexToRgba(ctx.color2)
-		bresenham(a, b, (x, y) =>
-			stampReplace(region, dirty, { x, y }, ctx.size, from, to),
-		)
+		bresenham(a, b, (x, y) => {
+			const center = { x: x - dirty.x, y: y - dirty.y }
+			stampReplace(region, center, ctx.size, from, to)
+		})
 		ctx.surface.writeRegion(region, dirty.x, dirty.y)
 	}
 
-	/** the square is the footprint, so it follows both size and zoom. */
 	paintOverlay(screen: Point, ctx: ToolContext): void {
 		drawSquareCursor(ctx.overlay, screen, Math.max(1, ctx.size * ctx.zoom))
 	}

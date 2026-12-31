@@ -11,7 +11,9 @@ const WHITE: RGBA = { r: 255, g: 255, b: 255, a: 255 }
 const BLACK: RGBA = { r: 0, g: 0, b: 0, a: 255 }
 const RED: RGBA = { r: 255, g: 0, b: 0, a: 255 }
 
-/** node has no ImageData; the raster helpers only read data, width and height. */
+/**
+ * node has no ImageData; the raster helpers only read data, width and height
+ */
 function sheet(width: number, height: number, fill: RGBA): ImageData {
 	const data = new Uint8ClampedArray(width * height * 4)
 	for (let i = 0; i < width * height; i++) {
@@ -79,7 +81,7 @@ describe("stampReplace", () => {
 		const region = sheet(3, 3, WHITE)
 		put(region, 1, 1, BLACK)
 
-		stampReplace(region, { x: 0, y: 0 }, { x: 1, y: 1 }, 3, BLACK, RED)
+		stampReplace(region, { x: 1, y: 1 }, 3, BLACK, RED)
 		expect(readPixel(region, 1, 1)).toEqual(RED)
 		expect(readPixel(region, 0, 0)).toEqual(WHITE)
 	})
@@ -87,7 +89,7 @@ describe("stampReplace", () => {
 	it("clips a stamp that hangs over the edge of the region", () => {
 		const region = sheet(2, 2, BLACK)
 
-		stampReplace(region, { x: 10, y: 10 }, { x: 10, y: 10 }, 5, BLACK, RED)
+		stampReplace(region, { x: 0, y: 0 }, 5, BLACK, RED)
 		expect(readPixel(region, 0, 0)).toEqual(RED)
 		expect(readPixel(region, 1, 1)).toEqual(RED)
 	})

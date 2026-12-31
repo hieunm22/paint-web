@@ -74,8 +74,6 @@
 		height: var(--rb-height);
 		background: var(--rb-tab-active);
 		border-bottom: 1px solid var(--rb-border);
-		// no adaptive ribbon: a group keeps its size and the strip scrolls to it,
-		// which is the only way to reach the right-hand groups on a phone
 		overflow-x: auto;
 		overflow-y: hidden;
 		overscroll-behavior-x: contain;
@@ -109,7 +107,7 @@
 	}
 }
 
-// Tools: 3x2 grid
+// 3x2 grid
 .tools-grid {
 	display: grid;
 	grid-template-columns: repeat(3, 26px);
@@ -118,7 +116,6 @@
 	padding: 4px 2px;
 }
 
-// Text tab: the family box on top, the size box and the four styles under it.
 .font-grid {
 	display: grid;
 	grid-template-columns: 54px auto;
@@ -147,7 +144,7 @@
 	}
 }
 
-// Brushes: 9-cell gallery
+// 9-cell gallery
 .brush-gallery {
 	display: grid;
 	grid-template-columns: repeat(3, 30px);

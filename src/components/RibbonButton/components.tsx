@@ -1,22 +1,34 @@
 import classnames from "classnames"
+import type { ReactNode } from "react"
 import { Icon } from "components/Icon"
 import { MenuAnchor } from "components/Menu/components"
-import type { RibbonButtonProps, SplitButtonProps } from "./types"
+import type { EmptyVoid } from "types/common.types"
+import type { RibbonButtonProps } from "./types"
 import "./RibbonButton.scss"
 
+interface SplitButtonProps extends RibbonButtonProps {
+	/**
+	 * dropdown content, rendered when `open` is true
+	 */
+	menu?: ReactNode
+	open?: boolean
+	onToggleMenu?: EmptyVoid
+}
+
 /**
- * large button: 32px icon on top, label below. with `caret` the whole button
- * opens a menu rather than splitting in two, which is what Size does.
+ * 32px icon on top, label below. with `caret` the whole button opens a menu
+ * rather than splitting in two, which is what Size does
  */
 export function LargeButton({
-	label,
+	caret,
+	disabled,
 	icon,
 	iconNode,
-	title,
-	disabled,
-	selected,
-	caret,
 	keyTip,
+	label,
+	selected,
+	title,
+
 	onClick,
 }: RibbonButtonProps) {
 	const cls = classnames("ribbon-btn ribbon-btn--large", {
@@ -52,16 +64,19 @@ export function LargeButton({
 	)
 }
 
-/** small button: 16px icon and a single-line label. */
+/**
+ * 16px icon and a single-line label
+ */
 export function SmallButton({
-	label,
+	caret,
+	disabled,
 	icon,
 	iconNode,
-	title,
-	disabled,
-	selected,
-	caret,
 	keyTip,
+	label,
+	selected,
+	title,
+
 	onClick,
 }: RibbonButtonProps) {
 	const cls = classnames("ribbon-btn ribbon-btn--small", {
@@ -89,15 +104,18 @@ export function SmallButton({
 	)
 }
 
-/** 24x24 icon-only button used by the tools grid. */
+/**
+ * 24x24 icon-only button used by the tools grid
+ */
 export function IconButton({
-	label,
+	disabled,
 	icon,
 	iconNode,
-	title,
-	disabled,
-	selected,
 	keyTip,
+	label,
+	selected,
+	title,
+
 	onClick,
 }: RibbonButtonProps) {
 	const cls = classnames("ribbon-btn ribbon-btn--icon-only", {
@@ -121,25 +139,31 @@ export function IconButton({
 }
 
 /**
- * split button: the top half is the main action, the bottom half opens the menu.
- * Each half hovers separately, divided by a 1px line shown on hover.
+ * the top half is the main action, the bottom half opens the menu.
+ * Each half hovers separately, divided by a 1px line shown on hover
  */
 export function SplitButton({
-	label,
+	disabled,
 	icon,
 	iconNode,
-	title,
-	disabled,
-	selected,
 	keyTip,
-	onClick,
+	label,
 	menu,
 	open,
+	selected,
+	title,
+
+	onClick,
 	onToggleMenu,
 }: SplitButtonProps) {
 	const topCls = classnames("ribbon-split__top", {
 		"ribbon-btn--selected": selected,
 	})
+
+	function handleTopClick() {
+		onClick?.()
+		if (open) onToggleMenu?.()
+	}
 
 	return (
 		<MenuAnchor className="ribbon-split">
@@ -148,10 +172,7 @@ export function SplitButton({
 				className={topCls}
 				title={title ?? label}
 				disabled={disabled}
-				onClick={() => {
-					onClick?.()
-					if (open) onToggleMenu?.()
-				}}
+				onClick={handleTopClick}
 			>
 				<span className="ribbon-btn__icon ribbon-btn__icon--large">
 					{iconNode ?? (icon && <Icon name={icon} size={30} />)}

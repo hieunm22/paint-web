@@ -4,9 +4,22 @@ import { readSettings } from "common/settings"
 import type {
 	Point,
 	ViewState,
-	ZoomAroundPayload,
 	ZoomDirection,
 } from "types/store.types"
+
+/**
+ * one wheel notch with Ctrl held, about the pixel under the pointer
+ */
+interface ZoomAroundPayload {
+	direction: ZoomDirection
+	at: Point
+	anchor: Point
+}
+
+interface ZoomAtPayload {
+	zoom: number
+	at: Point
+}
 
 const settings = readSettings()
 
@@ -21,7 +34,9 @@ const initialState: ViewState = {
 type ToggleKey =
 	"showRuler" | "showGrid" | "showStatusBar" | "showThumbnail" | "fullScreen"
 
-/** the next stop on the ladder, or the same one at either end. */
+/**
+ * the next stop on the ladder, or the same one at either end
+ */
 function steppedZoom(zoom: number, direction: ZoomDirection): number {
 	if (direction === "in") return ZOOM_STEPS.find(z => z > zoom) ?? zoom
 
@@ -38,18 +53,22 @@ const viewSlice = createSlice({
 		toggleView(state, action: PayloadAction<ToggleKey>) {
 			state[action.payload] = !state[action.payload]
 		},
-		/** Ctrl+wheel keeps the pixel under the pointer where it is. */
+		/**
+		 * Ctrl+wheel keeps the pixel under the pointer where it is
+		 */
 		zoomAround(state, action: PayloadAction<ZoomAroundPayload>) {
-			const { direction, at, anchor } = action.payload
+			const { anchor, at, direction } = action.payload
 			const zoom = steppedZoom(state.zoom, direction)
 			if (zoom === state.zoom) return
 
 			state.zoom = zoom
 			state.focus = { x: at.x, y: at.y, zoom, anchor }
 		},
-		/** the magnifier zooms about the pixel that was clicked, as Paint does. */
-		zoomAt(state, action: PayloadAction<{ zoom: number; at: Point }>) {
-			const { zoom, at } = action.payload
+		/**
+		 * the magnifier zooms about the pixel that was clicked, as Paint does
+		 */
+		zoomAt(state, action: PayloadAction<ZoomAtPayload>) {
+			const { at, zoom } = action.payload
 			state.zoom = zoom
 			state.focus = { x: at.x, y: at.y, zoom, anchor: null }
 		},

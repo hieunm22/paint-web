@@ -2,10 +2,14 @@ import type { RGBA, WinHsl } from "types/engine.types"
 
 const HEX = "0123456789abcdef"
 
-/** the Windows color dialog counts hue to 239 and the other two to 240. */
+/**
+ * the Windows color dialog counts hue to 239 and the other two to 240
+ */
 const WIN_MAX = 240
 
-/** "#rrggbb" to channels. an unparsable string comes back opaque black. */
+/**
+ * "#rrggbb" to channels. an unparsable string comes back opaque black
+ */
 export function hexToRgba(hex: string): RGBA {
 	const n = Number.parseInt(hex.replace("#", ""), 16)
 	if (!Number.isFinite(n)) return { r: 0, g: 0, b: 0, a: 255 }
@@ -13,7 +17,7 @@ export function hexToRgba(hex: string): RGBA {
 	return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255, a: 255 }
 }
 
-export function rgbaToHex({ r, g, b }: RGBA): string {
+export function rgbaToHex({ b, g, r }: RGBA): string {
 	let hex = "#"
 	for (const channel of [r, g, b]) {
 		hex += HEX[(channel >> 4) & 15] + HEX[channel & 15]
@@ -25,8 +29,10 @@ export function sameColor(a: RGBA, b: RGBA): boolean {
 	return a.r === b.r && a.g === b.g && a.b === b.b && a.a === b.a
 }
 
-/** channels to the hue, saturation and luminance the color dialog shows. */
-export function rgbaToWinHsl({ r, g, b }: RGBA): WinHsl {
+/**
+ * channels to the hue, saturation and luminance the color dialog shows
+ */
+export function rgbaToWinHsl({ b, g, r }: RGBA): WinHsl {
 	const red = r / 255
 	const green = g / 255
 	const blue = b / 255
@@ -52,7 +58,7 @@ export function rgbaToWinHsl({ r, g, b }: RGBA): WinHsl {
 	}
 }
 
-export function winHslToRgba({ h, s, l }: WinHsl): RGBA {
+export function winHslToRgba({ h, l, s }: WinHsl): RGBA {
 	const hue = (h / WIN_MAX) * 360
 	const sat = s / WIN_MAX
 	const lum = l / WIN_MAX
@@ -69,7 +75,9 @@ export function winHslToRgba({ h, s, l }: WinHsl): RGBA {
 	}
 }
 
-/** which two of the three channels the hue lights up, and how far. */
+/**
+ * which two of the three channels the hue lights up, and how far
+ */
 function sector(hue: number, chroma: number, second: number): number[] {
 	if (hue < 60) return [chroma, second, 0]
 	if (hue < 120) return [second, chroma, 0]

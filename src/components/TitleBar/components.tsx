@@ -1,6 +1,5 @@
 import classnames from "classnames"
 import { useTranslation } from "react-i18next"
-import { WINDOW_BUTTONS } from "./constant"
 import { Icon } from "components/Icon"
 import Menu from "components/Menu"
 import {
@@ -9,14 +8,48 @@ import {
 	MenuSectionLabel,
 } from "components/Menu/components"
 import { toggleFullscreen } from "common/dom"
+import { paint } from "engine/PaintEngine"
 import { useFileCommands } from "hooks/useFileCommands"
 import { useAppDispatch, useAppSelector } from "store/hooks"
-import { useQatItems, useQatPersistence } from "./hooks"
-import { toggleMenu, toggleQat } from "store/slices/uiSlice"
-import { EmptyVoid } from "types/common.types"
-import type { WindowButtonId } from "./types"
+import {
+	useQatItems,
+	useQatPersistence,
+	useRedoLabels,
+	useUndoLabels,
+} from "./hooks"
+import { closeMenu, toggleMenu, toggleQat } from "store/slices/uiSlice"
+import type { EmptyVoid } from "types/common.types"
+import type { IconName } from "types/components.types"
+
+type WindowButtonId = "minimize" | "maximize" | "close"
+
+interface WindowButton {
+	id: WindowButtonId
+	icon: IconName
+	titleKey: string
+	size: number
+	disabled?: boolean
+}
 
 const QAT_MENU_WIDTH = 236
+
+/**
+ * maximize goes fullscreen, close tries window.close
+ */
+const WINDOW_BUTTONS: WindowButton[] = [
+	{
+		id: "maximize",
+		icon: "maximize",
+		size: 11,
+		titleKey: "titlebar.window.maximize",
+	},
+	{
+		id: "close",
+		icon: "close",
+		size: 14,
+		titleKey: "titlebar.window.close",
+	},
+]
 
 export function QuickAccessToolbar() {
 	const { t } = useTranslation()
@@ -24,6 +57,9 @@ export function QuickAccessToolbar() {
 	const items = useQatItems()
 	const shown = useAppSelector(s => s.ui.qat)
 	const open = useAppSelector(s => s.ui.openMenu) === "qat"
+	const openMenu = useAppSelector(s => s.ui.openMenu)
+	const undoLabels = useUndoLabels()
+	const redoLabels = useRedoLabels()
 	useQatPersistence(shown)
 
 	return (
@@ -33,6 +69,58 @@ export function QuickAccessToolbar() {
 				.map((item, i) => {
 					// Paint numbers the bar from the left
 					const keyTip = String(i + 1)
+					if (item.id === "undo" || item.id === "redo") {
+						const historyOpen = openMenu === item.id
+						const labels = item.id === "undo" ? undoLabels : redoLabels
+						const run = (steps: number) => {
+							if (item.id === "undo")
+								paint.undo(steps)
+							else
+								paint.redo(steps)
+						}
+						const runOne = () => {
+							run(1)
+							if (labels.length === 1) dispatch(closeMenu())
+						}
+
+						return (
+							<MenuAnchor key={item.id} className="title-bar__qat-split">
+								<button
+									type="button"
+									className="title-bar__qat-btn"
+									title={item.title}
+									disabled={item.disabled}
+									data-keytip={keyTip}
+									onClick={runOne}
+								>
+									<Icon name={item.icon} size={14} />
+								</button>
+								<button
+									type="button"
+									className="title-bar__qat-btn title-bar__qat-btn--caret"
+									title={item.title}
+									aria-label={item.title}
+									aria-expanded={historyOpen}
+									aria-haspopup="menu"
+									disabled={item.disabled}
+									onClick={() => dispatch(toggleMenu(item.id))}
+								>
+									<Icon name="caretDown" size={9} />
+								</button>
+								{historyOpen && (
+									<Menu width={220}>
+										{labels.map((label, steps) => (
+											<MenuItem
+												key={`${label}-${steps}`}
+												label={label}
+												onClick={() => run(steps + 1)}
+											/>
+										))}
+									</Menu>
+								)}
+							</MenuAnchor>
+						)
+					}
 
 					return (
 						<button
@@ -82,8 +170,8 @@ export function WindowButtons() {
 	const files = useFileCommands()
 
 	// minimize has no web equivalent; maximize is the tab going full screen
-	const handlers: Record<WindowButtonId, (EmptyVoid) | undefined> = {
-		minimize: undefined,
+	const handlers: Record<WindowButtonId, EmptyVoid | null> = {
+		minimize: null,
 		maximize: toggleFullscreen,
 		close: () => files.exit(),
 	}
@@ -103,7 +191,7 @@ export function WindowButtons() {
 						className={cls}
 						title={t(btn.titleKey)}
 						disabled={btn.disabled}
-						onClick={handlers[btn.id]}
+						onClick={handlers[btn.id] ?? undefined}
 					>
 						<Icon name={btn.icon} size={btn.size} />
 					</button>

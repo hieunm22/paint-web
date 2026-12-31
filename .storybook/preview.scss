@@ -1,5 +1,3 @@
-// layout helpers for the stories themselves, never loaded by the app.
-
 .sb {
 	&__grid {
 		display: grid;
@@ -20,7 +18,6 @@
 		text-align: center;
 	}
 
-	// the chrome components are built for a window, not for a centred box.
 	&__frame {
 		display: flex;
 		flex-direction: column;

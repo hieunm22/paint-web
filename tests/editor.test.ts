@@ -5,19 +5,28 @@ import {
 	openPicture,
 	savePicture,
 } from "./common"
+import type { ImagePoint } from "./types"
 
-/** the picture the flow starts from, built in the page rather than committed. */
+/**
+ * the picture the flow starts from, built in the page rather than committed
+ */
 const SOURCE = { width: 320, height: 240 }
 
-/** the palette's red, which a swatch carries as its own label. */
+/**
+ * the palette's red, which a swatch carries as its own label
+ */
 const RED = "#ED1C24"
 
-/** the box the crop leaves behind, in image pixels. */
+/**
+ * the box the crop leaves behind, in image pixels
+ */
 const CROP = { x: 40, y: 30, w: 200, h: 150 }
 
-/** a plain green rectangle, as the bytes a file input would hand over. */
+/**
+ * a plain green rectangle, as the bytes a file input would hand over
+ */
 async function sourceFile(page: Page): Promise<Buffer> {
-	const base64 = await page.evaluate(async ({ width, height }) => {
+	const base64 = await page.evaluate(async ({ height, width }) => {
 		const canvas = document.createElement("canvas")
 		canvas.width = width
 		canvas.height = height
@@ -32,12 +41,10 @@ async function sourceFile(page: Page): Promise<Buffer> {
 	return Buffer.from(base64, "base64")
 }
 
-/** a drag in image pixels, measured from the corner of the paper. */
-async function dragOnCanvas(
-	page: Page,
-	from: { x: number; y: number },
-	to: { x: number; y: number },
-) {
+/**
+ * a drag in image pixels, measured from the corner of the paper
+ */
+async function dragOnCanvas(page: Page, from: ImagePoint, to: ImagePoint) {
 	const box = await page.locator(".canvas__frame").boundingBox()
 	if (!box) throw new Error("the paper is not on screen")
 
@@ -57,8 +64,6 @@ test("a picture survives crop, a shape, text and a round trip through png", asyn
 		`${SOURCE.width} x ${SOURCE.height}px`,
 	)
 
-	// crop down to a box drawn with the rectangular selection
-	// the split button's top half is the tool, its bottom half the menu
 	await page.locator(".ribbon-split__top[title='Select']").click()
 	await dragOnCanvas(
 		page,
@@ -84,7 +89,31 @@ test("a picture survives crop, a shape, text and a round trip through png", asyn
 	const saved = await savePicture(page)
 	expect(saved.length).toBeGreaterThan(0)
 
-	// and open it again: the cropped size is what came back
+	// the cropped size is what came back
 	await openPicture(page, saved, "saved.png")
 	await expect(documentSize(page)).toHaveText(`${CROP.w} x ${CROP.h}px`)
 })
+
+for (const key of ["Enter", "NumpadEnter", "unidentified numpad"]) {
+	test(`resize dialog confirms with ${key}`, async ({ page }) => {
+		await openApp(page)
+		await page.getByRole("button", { name: "Resize", exact: true }).click()
+		const dialog = page.getByRole("dialog", { name: "Resize and Skew" })
+		const horizontal = dialog.locator('input[type="number"]').first()
+		await horizontal.fill("50")
+
+		if (key === "unidentified numpad") {
+			await horizontal.dispatchEvent("keydown", {
+				key: "Unidentified",
+				code: "NumpadEnter",
+				location: 3,
+				bubbles: true,
+			})
+		} else {
+			await page.keyboard.press(key)
+		}
+
+		await expect(dialog).not.toBeVisible()
+		await expect(documentSize(page)).toHaveText("576 x 324px")
+	})
+}

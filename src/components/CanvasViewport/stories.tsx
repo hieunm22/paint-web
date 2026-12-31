@@ -18,19 +18,23 @@ const meta = {
 export default meta
 
 /**
- * the one engine instance paints into these canvases: this story draws for real,
- * while a story naming its own state has a store the engine never answers.
+ * this story draws for real, while a story naming its own state has a store the
+ * engine never answers
  */
 export const Default: StoryObj<typeof meta> = {}
 
-/** rulers at 100%, where a minor tick is ten image pixels. */
+/**
+ * rulers at 100%, where a minor tick is ten image pixels
+ */
 export const Rulers: StoryObj<typeof meta> = {
 	parameters: {
 		state: { view: { showRuler: true, zoom: 1 } } satisfies StoryState,
 	},
 }
 
-/** from zoom 4 the grid draws one line per image pixel. */
+/**
+ * from zoom 4 the grid draws one line per image pixel
+ */
 export const Gridlines: StoryObj<typeof meta> = {
 	parameters: {
 		state: {
@@ -45,7 +49,9 @@ export const Thumbnail: StoryObj<typeof meta> = {
 	},
 }
 
-/** a paper large enough to scroll, with the handles on its right and bottom edges. */
+/**
+ * a paper large enough to scroll, with the handles on its right and bottom edges
+ */
 export const LargeDocument: StoryObj<typeof meta> = {
 	parameters: {
 		state: { doc: { width: 1600, height: 1200 } } satisfies StoryState,

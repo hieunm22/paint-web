@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { expect, screen, waitFor } from "storybook/test"
+import { screen, expect, waitFor } from "storybook/test"
 import Menu from "components/Menu"
 import {
 	MenuAnchor,
@@ -9,7 +9,7 @@ import {
 	MenuSectionLabel,
 	MenuSeparator,
 } from "components/Menu/components"
-import { SmallButton } from "components/RibbonButton"
+import { SmallButton } from "components/RibbonButton/components"
 import { shortcutText } from "locales/common"
 
 const meta = {
@@ -36,7 +36,9 @@ export const Default: StoryObj<typeof meta> = {
 	},
 }
 
-/** the two marks a menu draws: one of a set, and a switch standing alone. */
+/**
+ * one of a set, and a switch standing alone
+ */
 export const Marks: StoryObj<typeof meta> = { render: () => <ViewMenu /> }
 
 function SelectionMenu() {
@@ -92,8 +94,7 @@ function ViewMenu() {
 }
 
 /**
- * a menu measures the anchor it sits under, which is only boxed once the anchor
- * is on screen: in the app a click opens it, here the commit after the first.
+ * in the app a click opens it, here the commit after the first
  */
 function useOpenAfterMount() {
 	const [open, setOpen] = useState(false)

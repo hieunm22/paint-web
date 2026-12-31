@@ -3,11 +3,51 @@ import { QAT_ORDER } from "common/constant"
 import { readSettings } from "common/settings"
 import type {
 	DialogId,
-	PendingFileAction,
 	QatItemId,
 	RibbonTabId,
-	UiState,
 } from "types/store.types"
+
+type RibbonView = "open" | "collapsed" | "peek"
+
+/**
+ * the command the discard dialog is holding back until the user answers
+ */
+type PendingFileAction = "new" | "load" | "exit"
+
+/**
+ * pure UI shell state; not part of the document data model
+ */
+interface UiState {
+	tab: RibbonTabId
+	/**
+	 * true while the contextual Text tab is on the strip
+	 */
+	textTab: boolean
+	/**
+	 * the tab to go back to once the Text tab leaves again
+	 */
+	priorTab: RibbonTabId
+	backstageOpen: boolean
+	/**
+	 * minimized, open, or standing over the canvas until the next outside click
+	 */
+	ribbon: RibbonView
+	openMenu: string | null
+	dialog: DialogId | null
+	pending: PendingFileAction | null
+	/**
+	 * translation key of the transient notice, never the text itself
+	 */
+	toast: string | null
+	/**
+	 * true while a file is being dragged over the window
+	 */
+	draggingFile: boolean
+	/**
+	 * which Quick Access Toolbar buttons are on show, in their fixed order
+	 */
+	qat: QatItemId[]
+}
 
 const initialState: UiState = {
 	tab: "home",
@@ -37,11 +77,15 @@ const uiSlice = createSlice({
 		closeMenu(state) {
 			state.openMenu = null
 		},
-		/** the minimise caret. */
+		/**
+		 * the minimize caret
+		 */
 		collapseRibbon(state) {
 			state.ribbon = "collapsed"
 		},
-		/** asks about unsaved work, remembering what it is holding back. */
+		/**
+		 * asks about unsaved work, remembering what it is holding back
+		 */
 		confirmDiscard(state, action: PayloadAction<PendingFileAction>) {
 			state.dialog = "confirm-discard"
 			state.pending = action.payload
@@ -54,7 +98,9 @@ const uiSlice = createSlice({
 		endFileDrag(state) {
 			state.draggingFile = false
 		},
-		/** the box was baked or dropped, and the tab the user came from is back. */
+		/**
+		 * the box was baked or dropped, and the tab the user came from is back
+		 */
 		hideTextTab(state) {
 			state.textTab = false
 			if (state.tab === "text") state.tab = state.priorTab
@@ -69,11 +115,15 @@ const uiSlice = createSlice({
 			state.openMenu = null
 			state.backstageOpen = false
 		},
-		/** a tab clicked while minimised stands the ribbon over the canvas. */
+		/**
+		 * a tab clicked while minimized stands the ribbon over the canvas
+		 */
 		peekRibbon(state) {
 			state.ribbon = "peek"
 		},
-		/** the pin caret, which gives the ribbon its own room back. */
+		/**
+		 * the pin caret, which gives the ribbon its own room back
+		 */
 		pinRibbon(state) {
 			state.ribbon = "open"
 		},
@@ -83,29 +133,36 @@ const uiSlice = createSlice({
 			state.backstageOpen = false
 			state.openMenu = null
 		},
-		/** hovering a row opens its flyout, where a click would have toggled it. */
+		/**
+		 * hovering a row opens its flyout, where a click would have toggled it
+		 */
 		showMenu(state, action: PayloadAction<string>) {
 			state.openMenu = action.payload
 		},
-		/** a text box opened on the canvas: the Text tab appears and takes over. */
+		/**
+		 * the Text tab appears and takes over
+		 */
 		showTextTab(state) {
 			state.textTab = true
 			state.tab = "text"
 			state.backstageOpen = false
 			state.openMenu = null
 		},
-		/** the payload is a translation key: the text follows the language. */
+		/**
+		 * the text follows the language
+		 */
 		showToast(state, action: PayloadAction<string>) {
 			state.toast = action.payload
 		},
-		/** a picture is hovering over the window and the overlay says so. */
 		startFileDrag(state) {
 			state.draggingFile = true
 		},
 		toggleMenu(state, action: PayloadAction<string>) {
 			state.openMenu = state.openMenu === action.payload ? null : action.payload
 		},
-		/** the fixed order decides where a re-added button lands, not the click. */
+		/**
+		 * the fixed order decides where a re-added button lands, not the click
+		 */
 		toggleQat(state, action: PayloadAction<QatItemId>) {
 			const id = action.payload
 			const shown = state.qat.includes(id)
