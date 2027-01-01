@@ -40,7 +40,9 @@ describe("parseSettings", () => {
 
 	it("takes a whole stored settings back", () => {
 		const saved = {
+			uiStyle: "windows-11",
 			language: "vi",
+			theme: "dark",
 			qat: ["undo", "save"],
 			pageSize: { width: 800, height: 600 },
 			saveFormat: "webp",
@@ -83,4 +85,34 @@ describe("parseSettings", () => {
 			view: { ...SETTINGS_DEFAULT.view, showRuler: true },
 		})
 	})
+})
+
+describe("theme settings", () => {
+	it.each(["light", "dark", "system"])("restores %s", theme => {
+		expect(parseSettings({ theme }).theme).toBe(theme)
+	})
+	it.each([null, "invalid", 5, {}])("defaults an invalid theme: %j", theme => {
+		expect(parseSettings({ theme, language: "vi" }).theme).toBe("system")
+		expect(parseSettings({ theme, language: "vi" }).language).toBe("vi")
+	})
+})
+
+describe("interface settings", () => {
+	it.each(["windows-10", "windows-11"])(
+		"restores %s independently of theme",
+		uiStyle => {
+			expect(
+				parseSettings({ uiStyle, theme: "dark", language: "vi" }),
+			).toMatchObject({ uiStyle, theme: "dark", language: "vi" })
+		},
+	)
+	it.each([undefined, null, "", "windows-12", 11, {}, []])(
+		"defaults an invalid interface: %j",
+		uiStyle => {
+			expect(parseSettings({ uiStyle, theme: "dark" })).toMatchObject({
+				uiStyle: "windows-10",
+				theme: "dark",
+			})
+		},
+	)
 })

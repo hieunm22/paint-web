@@ -8,7 +8,7 @@ let pending: Point | null = null
 let published: Point | null = null
 let timer: ReturnType<typeof setTimeout> | null = null
 
-function publish(): void {
+function publish() {
 	timer = null
 	if (published === pending) return
 
@@ -20,7 +20,7 @@ function publish(): void {
  * pointer position in image pixels, held outside redux; a move never dispatches.
  * published on the leading edge and then at most once per interval.
  */
-export function reportCursor(next: Point | null): void {
+export function reportCursor(next: Point | null) {
 	pending = next
 	if (timer !== null) return
 

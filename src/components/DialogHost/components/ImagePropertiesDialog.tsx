@@ -1,10 +1,11 @@
-import { useTranslation } from "react-i18next"
 import { NO_AUTOFILL } from "common/constant"
 import { UNIT_STEP } from "../constant"
 import { Dialog } from "./Dialog"
 import { stampLabel, stampTooltip } from "common/format"
 import { useAppDispatch, useAppSelector } from "store/hooks"
 import { useImagePropertiesForm } from "../hooks"
+import { currentLanguage } from "locales/i18n"
+import { translate as t } from "locales/translate"
 import { closeDialog } from "store/slices/uiSlice"
 import type { ColorMode, SizeUnit } from "../types"
 
@@ -39,7 +40,7 @@ const COLOR_MODE_OPTIONS: ColorModeOption[] = [
  * image properties dialog (Ctrl+E)
  */
 export function ImagePropertiesDialog() {
-	const { i18n, t } = useTranslation()
+	const language = currentLanguage()
 	const dispatch = useAppDispatch()
 	const width = useAppSelector(s => s.doc.width)
 	const height = useAppSelector(s => s.doc.height)
@@ -50,9 +51,9 @@ export function ImagePropertiesDialog() {
 	const form = useImagePropertiesForm(size, dpi, monochrome)
 	const sizeKB = Math.round((width * height * 3) / 1024)
 	const saved = savedAt
-		? stampLabel(savedAt, i18n.language)
+		? stampLabel(savedAt, language)
 		: t("dialog.image-properties.not-available")
-	const savedTime = savedAt ? stampTooltip(savedAt, i18n.language) : null
+	const savedTime = savedAt ? stampTooltip(savedAt, language) : null
 
 	return (
 		<Dialog

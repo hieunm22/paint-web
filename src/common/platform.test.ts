@@ -1,10 +1,9 @@
 import {
-	vi,
-
 	afterEach,
 	describe,
 	expect,
 	it,
+	vi,
 } from "vitest"
 
 const MAC = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)"

@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react"
-import { MAX_DIMENSION, MM_PER_INCH } from "common/constant"
+import { EDGE_GAP, MAX_DIMENSION, MM_PER_INCH } from "common/constant"
 import { HUE_MAX, LEVEL_MAX, UNIT_STEP } from "./constant"
 import { rgbaToWinHsl, winHslToRgba } from "engine/color"
 import type { PrintLayout } from "types/common.types"
@@ -16,8 +16,6 @@ interface Viewport {
 	width: number
 	height: number
 }
-
-const EDGE_GAP = 4
 
 const MAX_SKEW = 89
 

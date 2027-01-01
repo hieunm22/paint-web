@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { useTranslation } from "react-i18next"
-import { screen, expect } from "storybook/test"
+import { expect, screen } from "storybook/test"
 import Menu from "components/Menu"
 import { MenuItem, MenuSeparator } from "components/Menu/components"
 import {
@@ -11,6 +10,7 @@ import {
 } from "components/RibbonButton/components"
 import { shortcutText } from "locales/common"
 import { useAppDispatch, useAppSelector } from "store/hooks"
+import { translate as t } from "locales/translate"
 import { toggleMenu } from "store/slices/uiSlice"
 import type { RibbonButtonProps } from "./types"
 
@@ -88,30 +88,19 @@ export const Split: StoryObj<typeof meta> = {
 	},
 }
 
-function PasteButton(props: RibbonButtonProps) {
-	const { t } = useTranslation()
+const PasteButton = (props: RibbonButtonProps) => (
+	<LargeButton {...props} icon="paste" label={t("ribbon.clipboard.paste")} />
+)
 
-	return (
-		<LargeButton {...props} icon="paste" label={t("ribbon.clipboard.paste")} />
-	)
-}
+const CutButton = (props: RibbonButtonProps) => (
+	<SmallButton {...props} icon="cut" label={t("ribbon.clipboard.cut")} />
+)
 
-function CutButton(props: RibbonButtonProps) {
-	const { t } = useTranslation()
-
-	return <SmallButton {...props} icon="cut" label={t("ribbon.clipboard.cut")} />
-}
-
-function PencilButton(props: RibbonButtonProps) {
-	const { t } = useTranslation()
-
-	return (
-		<IconButton {...props} icon="pencil" label={t("ribbon.tools.pencil")} />
-	)
-}
+const PencilButton = (props: RibbonButtonProps) => (
+	<IconButton {...props} icon="pencil" label={t("ribbon.tools.pencil")} />
+)
 
 function SelectButton(props: RibbonButtonProps) {
-	const { t } = useTranslation()
 	const dispatch = useAppDispatch()
 	const open = useAppSelector(s => s.ui.openMenu === STORY_MENU)
 

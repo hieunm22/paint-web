@@ -1,8 +1,4 @@
-# one workflow, multiple targets. a push to master goes where the repo variable
-# DEPLOY_TARGET says (pages when unset); a manual run picks with its input.
-# cloudflare needs: CLOUDFLARE_ACCOUNT_ID (variable) and CLOUDFLARE_API_TOKEN (secret).
-# vps needs: SERVER_IP, SSH_PORT (variables) and SSH_PRIVATE_KEY (secret).
-# telegram is optional: TELEGRAM_CHAT_ID (variable) and TELEGRAM_BOT_TOKEN (secret).
+# one workflow for pages, cloudflare and vps. README.md lists the variables and secrets
 name: Deploy
 
 on:
@@ -134,7 +130,7 @@ jobs:
             bash -s <<'REMOTE'
           set -e
           cd "$APP_DIR"
-          # fetch then reset: a plain pull only moves whatever branch the server sat on
+          # a plain pull only moves whatever branch the server sat on
           git fetch origin "$DEPLOY_BRANCH"
           git checkout "$DEPLOY_BRANCH"
           git reset --hard "origin/$DEPLOY_BRANCH"
@@ -144,7 +140,6 @@ jobs:
 
   notify:
     needs: [target, pages, cloudflare, vps]
-    # always() so a failed deploy still reports; the job that ran names the target
     if: always() && vars.TELEGRAM_CHAT_ID != '' && needs.target.result == 'success'
     runs-on: ubuntu-latest
     steps:

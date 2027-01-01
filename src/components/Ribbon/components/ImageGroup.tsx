@@ -1,6 +1,4 @@
-import { useTranslation } from "react-i18next"
 import { Icon } from "components/Icon"
-import { TOOLS as IMPLEMENTED } from "engine/tools/registry"
 import Menu from "components/Menu"
 import {
 	MenuAnchor,
@@ -13,7 +11,9 @@ import { RibbonGroup } from "components/RibbonGroup"
 import { ButtonStack } from "components/RibbonGroup/components"
 import { shortcutText, tooltipWithShortcut } from "locales/common"
 import { paint } from "engine/PaintEngine"
+import { TOOLS as IMPLEMENTED } from "engine/tools/registry"
 import { useAppDispatch, useAppSelector } from "store/hooks"
+import { translate as t } from "locales/translate"
 import { toggleTransparent } from "store/slices/selectionSlice"
 import { setTool } from "store/slices/toolSlice"
 import { openDialog, toggleMenu } from "store/slices/uiSlice"
@@ -27,7 +27,6 @@ const SELECT_ICON_SIZE = 44
  * Select split button, Crop, Resize and Rotate
  */
 export function ImageGroup() {
-	const { t } = useTranslation()
 	const dispatch = useAppDispatch()
 	const openMenu = useAppSelector(s => s.ui.openMenu)
 	const selection = useAppSelector(s => s.selection)
@@ -148,12 +147,12 @@ export function ImageGroup() {
 							<MenuSeparator />
 							<MenuItem
 								label={t("ribbon.image.flip-vertical")}
-								icon="flipVertical"
+								icon="arrowsV"
 								onClick={() => paint.flip("v")}
 							/>
 							<MenuItem
 								label={t("ribbon.image.flip-horizontal")}
-								icon="flipHorizontal"
+								icon="arrowsH"
 								onClick={() => paint.flip("h")}
 							/>
 						</Menu>

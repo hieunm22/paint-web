@@ -158,7 +158,7 @@ describe("insideRect", () => {
 })
 
 describe("boxHandles", () => {
-	it("gives the four corners then the edge midpoints", () => {
+	it("gives the 4 corners then the edge midpoints", () => {
 		const handles = boxHandles({ x: 10, y: 20, w: 40, h: 60 })
 
 		expect(handles).toHaveLength(8)

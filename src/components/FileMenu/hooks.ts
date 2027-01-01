@@ -28,7 +28,7 @@ interface SubmenuHover {
  */
 interface RecentsState {
 	entries: RecentEntry[]
-	forget(name: string): Promise<void>
+	forget: (name: string) => Promise<void>
 }
 
 /**

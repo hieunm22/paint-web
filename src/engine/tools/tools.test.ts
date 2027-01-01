@@ -1,10 +1,9 @@
 import {
-	vi,
-
 	beforeEach,
 	describe,
 	expect,
 	it,
+	vi,
 } from "vitest"
 import { SPRAY_INTERVAL_MS } from "common/constant"
 import { BrushTool } from "engine/tools/BrushTool"

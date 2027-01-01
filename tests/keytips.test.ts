@@ -22,7 +22,7 @@ test.beforeEach(async ({ page }) => {
 test("Alt shows the tab strip and the quick access bar", async ({ page }) => {
 	await tapAlt(page)
 
-	await expect(tips(page)).toHaveText(["1", "2", "3", "F", "H", "V"])
+	await expect(tips(page)).toHaveText(["1", "AB", "S", "F", "H", "V"])
 
 	await tapAlt(page)
 	await expect(tips(page)).toHaveCount(0)
@@ -56,7 +56,7 @@ test("Escape steps back one level at a time", async ({ page }) => {
 	await expect(tips(page).filter({ hasText: /^G$/ })).toBeVisible()
 
 	await page.keyboard.press("Escape")
-	await expect(tips(page)).toHaveText(["1", "2", "3", "F", "H", "V"])
+	await expect(tips(page)).toHaveText(["1", "AB", "S", "F", "H", "V"])
 
 	await page.keyboard.press("Escape")
 	await expect(tips(page)).toHaveCount(0)
@@ -108,4 +108,21 @@ test("a click anywhere puts the tips away", async ({ page }) => {
 
 	await page.mouse.click(640, 500)
 	await expect(tips(page)).toHaveCount(0)
+})
+
+test("menu keyboard skips disabled items and Escape restores focus", async ({
+	page,
+}) => {
+	const opener = page.getByRole("button", { name: "Rotate", exact: true })
+	await opener.click()
+	const menu = page.locator(".menu")
+	await menu.press("Home")
+	await expect(menu.locator("button").first()).toBeFocused()
+	await page.keyboard.press("End")
+	await expect(menu.locator("button").last()).toBeFocused()
+	await page.keyboard.press("ArrowDown")
+	await expect(menu.locator("button").first()).toBeFocused()
+	await page.keyboard.press("Escape")
+	await expect(menu).toHaveCount(0)
+	await expect(opener).toBeFocused()
 })

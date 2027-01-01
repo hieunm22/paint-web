@@ -1,4 +1,5 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit"
+import { BRUSH_SIZES } from "common/constant"
 import { pickerPicked } from "store/actions"
 import type {
 	BrushKind,
@@ -42,8 +43,6 @@ const initialState: ToolState = {
 	},
 }
 
-const SIZES: BrushSize[] = [1, 3, 5, 8]
-
 const toolSlice = createSlice({
 	name: "tool",
 	initialState,
@@ -74,11 +73,11 @@ const toolSlice = createSlice({
 			state.active = action.payload
 		},
 		/**
-		 * Ctrl+= and Ctrl+- step through the four sizes
+		 * Ctrl+= and Ctrl+- step through the 4 sizes
 		 */
 		stepSize(state, action: PayloadAction<1 | -1>) {
-			const i = SIZES.indexOf(state.size) + action.payload
-			if (i >= 0 && i < SIZES.length) state.size = SIZES[i]
+			const i = BRUSH_SIZES.indexOf(state.size) + action.payload
+			if (i >= 0 && i < BRUSH_SIZES.length) state.size = BRUSH_SIZES[i]
 		},
 	},
 	extraReducers: builder => {

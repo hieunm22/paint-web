@@ -1,6 +1,7 @@
 import {
 	BOX_CURSORS,
 	MOVE_CURSOR,
+	ORIGIN,
 	SHAPE_LABEL_KEYS,
 } from "common/constant"
 import { shapeDefs } from "common/common"
@@ -21,8 +22,8 @@ import {
 } from "engine/geometry"
 import { reportDraft } from "engine/overlay"
 import { buildCurvePath, buildPolygonPath, buildShapePath } from "engine/shapes"
-import { translate } from "locales/translate"
 import type {
+	HistoryLabel,
 	Modifiers,
 	Tool,
 	ToolContext,
@@ -56,8 +57,6 @@ interface ShapeDraft {
 	 */
 	open: boolean
 }
-
-const ORIGIN: Point = { x: 0, y: 0 }
 
 const CURVE_BENDS = 2
 
@@ -106,7 +105,7 @@ export class ShapeTool implements Tool {
 		return boxHandles(draft.box)
 	}
 
-	private paint(ctx: ToolContext, guides = true): void {
+	private paint(ctx: ToolContext, guides = true) {
 		const draft = this.draft
 		if (!draft) return
 
@@ -156,7 +155,7 @@ export class ShapeTool implements Tool {
 		)
 	}
 
-	private place(box: Rect): void {
+	private place(box: Rect) {
 		const draft = this.draft
 		if (!draft) return
 
@@ -176,7 +175,30 @@ export class ShapeTool implements Tool {
 			: draft.controls.length < CURVE_BENDS
 	}
 
-	begin(pt: Point, mods: Modifiers, ctx: ToolContext): void {
+	/**
+	 * the next click on an unfinished shape adds a corner or a curve bend
+	 */
+	private extend(draft: ShapeDraft, at: Point) {
+		if (!draft.open) {
+			this.mode = "bend"
+			draft.controls.push(at)
+			return
+		}
+
+		const first = draft.points[0]
+		const last = draft.points[draft.points.length - 1]
+		// the second click of a double click lands on the corner just placed
+		if (near(at, first) || near(at, last)) {
+			draft.open = false
+			this.mode = null
+			return
+		}
+		draft.points.push(at)
+		draft.box = boundsOfPoints(draft.points) ?? draft.box
+		this.mode = "vertex"
+	}
+
+	begin(pt: Point, mods: Modifiers, ctx: ToolContext) {
 		const at = clampPoint(pt, ctx.doc)
 		const draft = this.draft
 
@@ -190,22 +212,7 @@ export class ShapeTool implements Tool {
 				return
 			}
 			if (this.unfinished(draft)) {
-				if (draft.open) {
-					const first = draft.points[0]
-					const last = draft.points[draft.points.length - 1]
-					// the second click of a double click lands on the corner just placed
-					if (near(at, first) || near(at, last)) {
-						draft.open = false
-						this.mode = null
-					} else {
-						draft.points.push(at)
-						draft.box = boundsOfPoints(draft.points) ?? draft.box
-						this.mode = "vertex"
-					}
-				} else {
-					this.mode = "bend"
-					draft.controls.push(at)
-				}
+				this.extend(draft, at)
 				this.paint(ctx)
 				return
 			}
@@ -233,14 +240,14 @@ export class ShapeTool implements Tool {
 		this.paint(ctx)
 	}
 
-	cancel(ctx: ToolContext): void {
+	cancel(ctx: ToolContext) {
 		this.draft = null
 		this.mode = null
 		ctx.surface.clearPreview()
 		reportDraft(null)
 	}
 
-	commit(ctx: ToolContext): void {
+	commit(ctx: ToolContext) {
 		const draft = this.draft
 		if (!draft) return
 
@@ -268,7 +275,7 @@ export class ShapeTool implements Tool {
 		return insideRect(draft.box, pt) ? MOVE_CURSOR : null
 	}
 
-	end(pt: Point, _mods: Modifiers, ctx: ToolContext): void {
+	end(pt: Point, _mods: Modifiers, ctx: ToolContext) {
 		const draft = this.draft
 		if (!draft) return
 
@@ -297,20 +304,21 @@ export class ShapeTool implements Tool {
 		return this.draft !== null
 	}
 
-	get label(): string {
+	get label(): HistoryLabel {
 		const kind = this.draft?.kind
-		if (!kind) return translate("history.label.shape")
+		if (!kind) return { key: "history.label.shape" }
 
-		return translate("history.label.shape-detail", {
-			0: translate(SHAPE_LABEL_KEYS[kind]),
-		})
+		return {
+			key: "history.label.shape-detail",
+			detailKey: SHAPE_LABEL_KEYS[kind],
+		}
 	}
 
-	repaint(ctx: ToolContext): void {
+	repaint(ctx: ToolContext) {
 		if (this.draft) this.paint(ctx)
 	}
 
-	update(pts: Point[], mods: Modifiers, ctx: ToolContext): void {
+	update(pts: Point[], mods: Modifiers, ctx: ToolContext) {
 		const draft = this.draft
 		const raw = pts[pts.length - 1]
 		if (!draft || !raw) return

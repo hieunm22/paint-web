@@ -1,8 +1,8 @@
-import { useTranslation } from "react-i18next"
 import { RibbonGroup } from "components/RibbonGroup"
 import { ColorSlot } from "./ColorSlot"
 import { Swatch } from "./Swatch"
 import { useAppDispatch, useAppSelector } from "store/hooks"
+import { translate as t } from "locales/translate"
 import { setEditingSwatch } from "store/slices/colorsSlice"
 import { openDialog } from "store/slices/uiSlice"
 
@@ -10,7 +10,6 @@ import { openDialog } from "store/slices/uiSlice"
  * Color 1 and 2, the 20 standard swatches, 10 custom slots and Edit colors
  */
 export function ColorsGroup() {
-	const { t } = useTranslation()
 	const dispatch = useAppDispatch()
 	const {
 		color1,

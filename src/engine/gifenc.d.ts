@@ -26,14 +26,14 @@ declare module "gifenc" {
 	}
 
 	export interface GifStream {
-		writeFrame(
+		writeFrame: (
 			index: Uint8Array,
 			width: number,
 			height: number,
 			options?: FrameOptions,
-		): void
-		finish(): void
-		bytes(): Uint8Array
+		) => void
+		finish: () => void
+		bytes: () => Uint8Array
 	}
 
 	export function quantize(

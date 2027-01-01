@@ -1,8 +1,7 @@
-
 @mixin rb-hover {
 	background: var(--rb-btn-hover-bg);
 	border-color: var(--rb-btn-hover-bd);
-	box-shadow: inset 0 1px 0 #fff;
+	box-shadow: inset 0 1px 0 var(--chrome-highlight);
 }
 
 @mixin rb-active {
@@ -14,7 +13,7 @@
 @mixin rb-selected {
 	background: var(--rb-selected-bg);
 	border-color: var(--rb-selected-bd);
-	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+	box-shadow: inset 0 1px 0 var(--chrome-selected-highlight);
 }
 
 @mixin menu-hover {
@@ -23,8 +22,8 @@
 }
 
 @mixin chrome-button {
-	border: 1px solid #b6b6b6;
-	background: linear-gradient(#fff, #efefef);
+	border: 1px solid var(--button-border);
+	background: var(--chrome-button-bg);
 	border-radius: 2px;
 
 	&:hover:not(:disabled) {

@@ -13,6 +13,7 @@ const ROOT_DIRS = [
 	"store",
 	"common",
 	"assets",
+	"types",
 ]
 
 /**

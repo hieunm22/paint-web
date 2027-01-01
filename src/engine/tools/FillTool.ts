@@ -4,9 +4,9 @@ import { floodFillOffThread } from "engine/fillWorker"
 import { contains } from "engine/geometry"
 import { floodFill } from "engine/raster"
 import { drawCursor } from "engine/tools/cursorArt"
-import { translate } from "locales/translate"
 import type {
 	CursorArt,
+	HistoryLabel,
 	Modifiers,
 	RGBA,
 	Tool,
@@ -22,7 +22,7 @@ const FILL_CURSOR: CursorArt = {
 }
 
 /**
- * above this the fill goes to a worker. four megapixels is about 200 ms of
+ * above this the fill goes to a worker. 4 megapixels is about 200 ms of
  * scanline work, which is far past a frame and would freeze the interface.
  */
 const OFF_THREAD_PIXELS = 4_000_000
@@ -33,11 +33,11 @@ const OFF_THREAD_PIXELS = 4_000_000
 export class FillTool implements Tool {
 	readonly id = "fill"
 
-	get label(): string {
-		return translate("history.label.fill")
+	get label(): HistoryLabel {
+		return { key: "history.label.fill" }
 	}
 
-	begin(pt: Point, mods: Modifiers, ctx: ToolContext): void {
+	begin(pt: Point, mods: Modifiers, ctx: ToolContext) {
 		if (!contains(ctx.doc, pt)) return
 
 		const { height, width } = ctx.doc
@@ -76,7 +76,7 @@ export class FillTool implements Tool {
 		}
 	}
 
-	paintOverlay(screen: Point, ctx: ToolContext): void {
+	paintOverlay(screen: Point, ctx: ToolContext) {
 		drawCursor(ctx.overlay, FILL_CURSOR, screen)
 	}
 }
@@ -84,7 +84,7 @@ export class FillTool implements Tool {
 /**
  * snapshot first, then put back only the box that changed
  */
-function write(ctx: ToolContext, image: ImageData, dirty: Rect | null): void {
+function write(ctx: ToolContext, image: ImageData, dirty: Rect | null) {
 	if (!dirty) return
 
 	ctx.markDirty(dirty)

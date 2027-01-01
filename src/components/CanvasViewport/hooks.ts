@@ -6,12 +6,11 @@ import {
 	useRef,
 	useState,
 	useSyncExternalStore,
-
 	type ChangeEvent,
 	type PointerEvent,
 	type RefObject,
 } from "react"
-import { TEXT_PADDING } from "common/constant"
+import { EMPTY_SIZE, TEXT_PADDING } from "common/constant"
 import { CANVAS_MARGIN } from "./constant"
 import { writeSettings } from "common/settings"
 import {
@@ -131,11 +130,6 @@ const THUMBNAIL_PULL: Record<ThumbnailCorner, Point> = {
 const THUMBNAIL_INTERVAL_MS = 100
 
 /**
- * what the pane measures before the first layout has run
- */
-const EMPTY_PANE: Size = { width: 0, height: 0 }
-
-/**
  * keeps the engine's surface in step with the document and the viewport.
  * the engine owns the canvas bitmaps, react only sets their css size
  */
@@ -183,7 +177,7 @@ export function useSurface(width: number, height: number) {
 export function useVirtualView(
 	viewportRef: RefObject<HTMLDivElement>,
 	zoom: number,
-): void {
+) {
 	useEffect(() => {
 		const el = viewportRef.current
 		if (!el) return
@@ -207,7 +201,7 @@ export function useVirtualView(
 }
 
 /**
- * a move must not re-render the app. memoised to keep one handler identity
+ * a move must not re-render the app. memoized to keep one handler identity
  */
 export function usePointerTools(
 	zoom: number,
@@ -389,7 +383,7 @@ export function useZoomFocus(focus: ZoomFocus | null) {
 export function useWheelZoom(
 	viewportRef: RefObject<HTMLDivElement>,
 	zoom: number,
-): void {
+) {
 	const dispatch = useAppDispatch()
 
 	useEffect(() => {
@@ -641,7 +635,7 @@ export function useThumbnail(
  * the visible drawing area, which is as large as the thumbnail may ever grow
  */
 export function usePaneSize(scrollRef: RefObject<HTMLDivElement>): Size {
-	const [size, setSize] = useState<Size>(EMPTY_PANE)
+	const [size, setSize] = useState<Size>(EMPTY_SIZE)
 
 	useLayoutEffect(() => {
 		const pane = scrollRef.current
@@ -713,32 +707,60 @@ export function useThumbnailResize({
  * the red mark Paint runs along both rulers at the pointer. the position goes
  * straight onto the node, which keeps a pointer move out of react's hands
  */
-export function useRulerMarker(orientation: RulerOrientation, zoom: number) {
-	const ref = useRef<HTMLDivElement>(null)
+export function useRulerAlignment(orientation: RulerOrientation, zoom: number) {
+	const markerRef = useRef<HTMLDivElement>(null)
+	const scaleRef = useRef<SVGSVGElement>(null)
 
-	useEffect(() => {
+	useLayoutEffect(() => {
+		const marker = markerRef.current
+		const scale = scaleRef.current
+		const ruler = marker?.parentElement
+		const canvas = ruler?.closest(".canvas")
+		const viewport = canvas?.querySelector(".canvas__viewport")
+		const frame = canvas?.querySelector<HTMLElement>(".canvas__frame")
+		if (!marker || !scale || !ruler || !viewport || !frame) return
+		let origin = 0
+		const translate = (pos: number) =>
+			orientation === "h" ? `translateX(${pos}px)` : `translateY(${pos}px)`
+
 		const move = () => {
-			const el = ref.current
-			if (!el) return
-
 			const at = getCursor()
 			if (!at) {
-				el.style.display = "none"
+				marker.style.display = "none"
 				return
 			}
 
-			const pos = (orientation === "h" ? at.x : at.y) * zoom + CANVAS_MARGIN
-			el.style.display = "block"
-			el.style.transform =
-				orientation === "h" ? `translateX(${pos}px)` : `translateY(${pos}px)`
+			const pos = (orientation === "h" ? at.x : at.y) * zoom + origin
+			marker.style.display = "block"
+			marker.style.transform = translate(pos)
 		}
 
-		move()
+		const align = () => {
+			const paper = frame.getBoundingClientRect()
+			const edge = ruler.getBoundingClientRect()
+			origin =
+				orientation === "h"
+					? paper.left + frame.clientLeft - edge.left
+					: paper.top + frame.clientTop - edge.top
+			scale.style.transform = translate(origin - CANVAS_MARGIN)
+			move()
+		}
+		const observer = new ResizeObserver(align)
+		observer.observe(viewport)
+		observer.observe(frame)
+		observer.observe(ruler)
+		viewport.addEventListener("scroll", align, { passive: true })
+		const unsubscribe = subscribeCursor(move)
+		align()
 
-		return subscribeCursor(move)
+		return () => {
+			observer.disconnect()
+			viewport.removeEventListener("scroll", align)
+			unsubscribe()
+		}
 	}, [orientation, zoom])
 
-	return ref
+	return { markerRef, scaleRef }
 }
 
 /**

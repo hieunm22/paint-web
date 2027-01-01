@@ -29,7 +29,7 @@
 		width: 16px;
 		display: flex;
 		justify-content: center;
-		color: #4a4a4a;
+		color: var(--rb-ink);
 	}
 
 	&__item-label {
@@ -37,7 +37,7 @@
 	}
 
 	&__item-shortcut {
-		color: #707070;
+		color: var(--menu-muted);
 		font-size: 11px;
 	}
 
@@ -55,17 +55,98 @@
 
 	&__sep {
 		height: 1px;
-		background: #d8d8d8;
+		background: var(--menu-divider);
 		margin: 2px 1px;
 	}
 
 	&__caret {
 		font-size: 8px;
-		color: #555;
+		color: var(--menu-secondary);
 	}
 }
 
 /// anchor for an absolutely positioned menu placed under a button.
 .menu-anchor {
 	position: relative;
+}
+
+:where(html[data-ui-style="windows-11"]) {
+	.menu {
+		position: fixed;
+		min-width: 178px;
+		background: var(--menu-bg);
+		border: 1px solid var(--menu-bd);
+		box-shadow: 2px 2px 3px rgba(0, 0, 0, 0.2);
+		padding: 5px;
+		border-radius: 8px;
+		max-width: calc(100vw - 16px);
+		max-height: calc(100dvh - 80px);
+		overflow: auto;
+		z-index: var(--z-menu);
+
+		&__item {
+			display: flex;
+			align-items: center;
+			gap: 7px;
+			width: 100%;
+			min-height: 30px;
+			border-radius: 4px;
+			padding: 0 8px 0 6px;
+			font-size: 12px;
+			text-align: left;
+			white-space: nowrap;
+
+			&:hover:not(:disabled) {
+				@include m.menu-hover;
+			}
+		}
+
+		&__item-icon {
+			width: 16px;
+			display: flex;
+			justify-content: center;
+			color: inherit;
+		}
+
+		&__item-label {
+			flex: 1;
+		}
+
+		&__item-shortcut {
+			color: var(--menu-muted);
+			font-size: 11px;
+		}
+
+		&__check {
+			width: 16px;
+			text-align: center;
+			font-size: 11px;
+		}
+
+		&__section-label {
+			padding: 4px 6px 2px;
+			font-size: 11px;
+			color: var(--rb-group-label);
+		}
+
+		&__sep {
+			height: 1px;
+			background: var(--menu-divider);
+			margin: 2px 1px;
+		}
+
+		&__caret {
+			font-size: 8px;
+			color: var(--menu-secondary);
+		}
+	}
+
+	/// anchor for an absolutely positioned menu placed under a button.
+	.menu-anchor {
+		position: relative;
+	}
+
+	.menu--shell {
+		z-index: var(--z-shell-menu);
+	}
 }

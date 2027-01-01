@@ -7,6 +7,7 @@ import { PageSetupDialog } from "./components/PageSetupDialog"
 import { PrintPreviewDialog } from "./components/PrintPreviewDialog"
 import { ResizeSkewDialog } from "./components/ResizeSkewDialog"
 import { SaveAsDialog } from "./components/SaveAsDialog"
+import { SettingsDialog } from "./components/SettingsDialog"
 import { useAppSelector } from "store/hooks"
 import "./DialogHost.scss"
 
@@ -24,6 +25,8 @@ export function DialogHost() {
 			return <SaveAsDialog />
 		case "confirm-discard":
 			return <ConfirmDiscardDialog />
+		case "settings":
+			return <SettingsDialog />
 		case "about":
 			return <AboutDialog />
 		case "page-setup":

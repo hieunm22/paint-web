@@ -1,5 +1,5 @@
-import { useTranslation } from "react-i18next"
 import { useFullScreen } from "./hooks"
+import { translate as t } from "locales/translate"
 import "./FullScreenView.scss"
 
 /**
@@ -7,8 +7,11 @@ import "./FullScreenView.scss"
  * puts the window back, which is how Paint leaves full screen.
  */
 export function FullScreenView() {
-	const { t } = useTranslation()
-	const { ref, exit } = useFullScreen()
+	const {
+		ref,
+
+		exit,
+	} = useFullScreen()
 
 	return (
 		<button

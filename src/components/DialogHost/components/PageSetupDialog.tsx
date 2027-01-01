@@ -1,8 +1,8 @@
 import type { ChangeEvent } from "react"
-import { useTranslation } from "react-i18next"
 import { MAX_MARGIN, MAX_PRINT_SCALE, NO_AUTOFILL } from "common/constant"
 import { Dialog } from "./Dialog"
 import { useAppDispatch, useAppSelector } from "store/hooks"
+import { translate as t } from "locales/translate"
 import {
 	setCentering,
 	setFit,
@@ -28,7 +28,7 @@ interface OrientationOption {
 }
 
 /**
- * one of the four margin fields
+ * one of the 4 margin fields
  */
 interface MarginField {
 	edge: keyof PrintMargins
@@ -49,7 +49,7 @@ const ORIENTATION_OPTIONS: OrientationOption[] = [
 ]
 
 /**
- * the four margin fields, left and right first as the dialog reads
+ * the 4 margin fields, left and right first as the dialog reads
  */
 const MARGIN_FIELDS: MarginField[] = [
 	{ edge: "left", labelKey: "dialog.page-setup.left" },
@@ -59,7 +59,6 @@ const MARGIN_FIELDS: MarginField[] = [
 ]
 
 export function PageSetupDialog() {
-	const { t } = useTranslation()
 	const dispatch = useAppDispatch()
 	const setup = useAppSelector(s => s.print)
 

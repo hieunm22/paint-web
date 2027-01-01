@@ -1,9 +1,9 @@
-import { useTranslation } from "react-i18next"
 import { EXTENSIONS, FORMATS, NO_AUTOFILL } from "common/constant"
 import { Dialog } from "./Dialog"
 import { useFileCommands } from "hooks/useFileCommands"
 import { useAppDispatch, useAppSelector } from "store/hooks"
 import { useSaveAsForm } from "../hooks"
+import { translate as t } from "locales/translate"
 import { closeDialog } from "store/slices/uiSlice"
 import type { ImageFormat } from "types/store.types"
 
@@ -20,7 +20,6 @@ const FORMAT_HINT_KEYS: Record<ImageFormat, string> = {
  * name, format and quality in one place, then straight on to the save picker
  */
 export function SaveAsDialog() {
-	const { t } = useTranslation()
 	const dispatch = useAppDispatch()
 	const files = useFileCommands()
 	const fileName = useAppSelector(s => s.doc.fileName)

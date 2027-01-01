@@ -14,14 +14,14 @@ export function activeHandle(): FileSystemFileHandle | null {
 	return active
 }
 
-export function setActiveHandle(handle: FileSystemFileHandle | null): void {
+export function setActiveHandle(handle: FileSystemFileHandle | null) {
 	active = handle
 }
 
 /**
  * parks an open while the discard dialog asks about unsaved work
  */
-export function deferOpen(picked: PickedFile): void {
+export function deferOpen(picked: PickedFile) {
 	deferred = picked
 }
 

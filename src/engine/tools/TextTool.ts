@@ -1,4 +1,5 @@
 import {
+	ORIGIN,
 	POINT_TO_PIXEL,
 	TEXT_LINE_HEIGHT,
 	TEXT_PADDING,
@@ -10,9 +11,9 @@ import {
 	rectFromPoints,
 } from "engine/geometry"
 import { reportTextBox } from "engine/overlay"
-import { translate } from "locales/translate"
 import { hideTextTab, showTextTab } from "store/slices/uiSlice"
 import type {
+	HistoryLabel,
 	Modifiers,
 	Size,
 	Tool,
@@ -26,8 +27,6 @@ import type {
 } from "types/store.types"
 
 const TEXT_BOX_DEFAULT: Size = { width: 220, height: 26 }
-
-const ORIGIN: Point = { x: 0, y: 0 }
 
 /**
  * a drag shorter than this on either side counts as a click
@@ -51,8 +50,8 @@ const STRIKE_AT = 0.62
 export class TextTool implements Tool {
 	readonly id: ToolId = "text"
 
-	get label(): string {
-		return translate("history.label.text")
+	get label(): HistoryLabel {
+		return { key: "history.label.text" }
 	}
 
 	private box: Rect | null = null
@@ -60,14 +59,14 @@ export class TextTool implements Tool {
 	private anchor: Point = ORIGIN
 	private dragging = false
 
-	begin(pt: Point, _mods: Modifiers, ctx: ToolContext): void {
+	begin(pt: Point, _mods: Modifiers, ctx: ToolContext) {
 		const at = clampPoint(pt, ctx.doc)
 		this.anchor = at
 		this.dragging = true
 		this.box = { x: at.x, y: at.y, w: 0, h: 0 }
 	}
 
-	update(pts: Point[], _mods: Modifiers, ctx: ToolContext): void {
+	update(pts: Point[], _mods: Modifiers, ctx: ToolContext) {
 		const last = pts[pts.length - 1]
 		if (!last || !this.dragging) return
 
@@ -78,7 +77,7 @@ export class TextTool implements Tool {
 	/**
 	 * a click opens a default box; a drag opens the one that was dragged
 	 */
-	end(_pt: Point, _mods: Modifiers, ctx: ToolContext): void {
+	end(_pt: Point, _mods: Modifiers, ctx: ToolContext) {
 		if (!this.dragging) return
 
 		this.dragging = false
@@ -114,14 +113,14 @@ export class TextTool implements Tool {
 	/**
 	 * the textarea hands its value over on every keystroke, ready for the bake
 	 */
-	setValue(value: string): void {
+	setValue(value: string) {
 		this.value = value
 	}
 
 	/**
 	 * the box is dragged by its border, carrying the text along unchanged
 	 */
-	moveTo(x: number, y: number): void {
+	moveTo(x: number, y: number) {
 		if (!this.box) return
 
 		this.box = { ...this.box, x, y }
@@ -131,14 +130,14 @@ export class TextTool implements Tool {
 	/**
 	 * the box grows downwards as the text outgrows it, the way Paint's does
 	 */
-	growTo(height: number): void {
+	growTo(height: number) {
 		if (!this.box || height <= this.box.h) return
 
 		this.box = { ...this.box, h: height }
 		reportTextBox(this.box)
 	}
 
-	commit(ctx: ToolContext): void {
+	commit(ctx: ToolContext) {
 		const box = this.box
 		const text = this.value
 		this.close(ctx)
@@ -152,12 +151,12 @@ export class TextTool implements Tool {
 		if (dirty) ctx.markDirty(dirty)
 	}
 
-	cancel(ctx: ToolContext): void {
+	cancel(ctx: ToolContext) {
 		this.close(ctx)
 		ctx.surface.clearPreview()
 	}
 
-	private close(ctx: ToolContext): void {
+	private close(ctx: ToolContext) {
 		this.box = null
 		this.value = ""
 		this.dragging = false
@@ -169,7 +168,7 @@ export class TextTool implements Tool {
 /**
  * centered in a line of their own
  */
-function paintText(ctx: ToolContext, box: Rect, value: string): void {
+function paintText(ctx: ToolContext, box: Rect, value: string) {
 	const options = ctx.text
 	const em = options.fontSize * POINT_TO_PIXEL
 	const line = Math.round(em * TEXT_LINE_HEIGHT)

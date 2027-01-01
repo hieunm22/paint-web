@@ -1,13 +1,14 @@
+import { EMPTY_SIZE } from "common/constant"
 import type { Surface } from "engine/Surface"
 import type { EmptyVoid } from "types/common.types"
-import type { Size } from "types/engine.types"
+import type { HistoryLabel, Size } from "types/engine.types"
 import type { Rect } from "types/store.types"
 
 /**
  * one undo step over part of the bitmap, as it was before the stroke
  */
 interface HistoryTiles {
-	label: string
+	label: HistoryLabel
 	kind: "tiles"
 	/**
 	 * the document size the tile grid was cut against
@@ -20,7 +21,7 @@ interface HistoryTiles {
  * one undo step over the whole bitmap, which a size change has to record
  */
 interface HistoryFull {
-	label: string
+	label: HistoryLabel
 	kind: "full"
 	/**
 	 * the picture as it was, carrying the size to go back to
@@ -37,8 +38,6 @@ type HistoryEntry = HistoryTiles | HistoryFull
 const TILE = 256
 const LIMIT = 50
 
-const EMPTY: Size = { width: 0, height: 0 }
-
 /**
  * 50 steps of 1920x1080 would cost 415 MB. only a change of size falls back to
  * a full one
@@ -50,7 +49,7 @@ export class History {
 	/**
 	 * the document size the pending backup was cut against
 	 */
-	private cutAt: Size = EMPTY
+	private cutAt: Size = EMPTY_SIZE
 
 	constructor(
 		private surface: Surface,
@@ -72,14 +71,14 @@ export class History {
 	/**
 	 * undo choices, newest first. the bitmap data remains private to History
 	 */
-	get undoLabels(): string[] {
+	get undoLabels(): HistoryLabel[] {
 		return [...this.undoStack].reverse().map(m => m.label)
 	}
 
 	/**
 	 * redo choices, next first. the bitmap data remains private to History
 	 */
-	get redoLabels(): string[] {
+	get redoLabels(): HistoryLabel[] {
 		return [...this.redoStack].reverse().map(m => m.label)
 	}
 
@@ -90,7 +89,7 @@ export class History {
 		return this.backup.size > 0
 	}
 
-	beginStroke(): void {
+	beginStroke() {
 		this.backup.clear()
 		this.cutAt = this.surface.documentSize
 	}
@@ -98,7 +97,7 @@ export class History {
 	/**
 	 * a tool calls this before writing to an area; the first call wins
 	 */
-	touch(rect: Rect): void {
+	touch(rect: Rect) {
 		if (!this.backup.size) this.cutAt = this.surface.documentSize
 
 		for (const id of this.tilesIn(rect, this.cutAt)) {
@@ -112,7 +111,7 @@ export class History {
 	/**
 	 * pushes the gesture as one step. returns false when nothing changed
 	 */
-	commitStroke(label: string): boolean {
+	commitStroke(label: HistoryLabel): boolean {
 		if (!this.backup.size) return false
 
 		this.push({
@@ -128,11 +127,11 @@ export class History {
 	/**
 	 * the tile grid of every other step belongs to one size of paper
 	 */
-	pushFull(label: string, image: ImageData, monochrome: boolean): void {
+	pushFull(label: HistoryLabel, image: ImageData, monochrome: boolean) {
 		this.push({ label, kind: "full", image, monochrome })
 	}
 
-	cancelStroke(): void {
+	cancelStroke() {
 		this.backup.clear()
 	}
 
@@ -140,7 +139,7 @@ export class History {
 	 * puts the snapshotted pixels back and drops the stroke. this is Escape on
 	 * a floating selection, which never becomes a step of its own.
 	 */
-	rollbackStroke(): void {
+	rollbackStroke() {
 		for (const [id, data] of this.backup) this.writeTile(id, data, this.cutAt)
 		this.backup.clear()
 	}
@@ -166,14 +165,14 @@ export class History {
 	/**
 	 * nothing on the stacks describes it any more
 	 */
-	clear(): void {
+	clear() {
 		this.undoStack = []
 		this.redoStack = []
 		this.backup.clear()
 		this.onChange()
 	}
 
-	private push(entry: HistoryEntry): void {
+	private push(entry: HistoryEntry) {
 		this.undoStack.push(entry)
 		if (this.undoStack.length > LIMIT) this.undoStack.shift()
 		// a new branch invalidates everything that was undone
@@ -248,7 +247,7 @@ export class History {
 		return rect ? this.surface.readRegion(rect) : null
 	}
 
-	private writeTile(id: number, data: ImageData, doc: Size): void {
+	private writeTile(id: number, data: ImageData, doc: Size) {
 		const rect = this.tileRect(id, doc)
 		if (rect) this.surface.writeRegion(data, rect.x, rect.y)
 	}

@@ -1,11 +1,50 @@
 import { CAN_SAVE_IN_PLACE } from "common/constant"
 import { acceptAnyImage, acceptFor } from "common/format"
-import type {
-	FilePickerWindow,
-	HandlePermission,
-	PickedFile,
-} from "types/common.types"
+import type { PickedFile } from "types/common.types"
 import type { ImageFormat } from "types/store.types"
+
+/**
+ * mime type to the extensions that spell it, as both pickers want it
+ */
+interface FilePickerType {
+	description?: string
+	accept: Record<string, string[]>
+}
+
+interface OpenPickerOptions {
+	types?: FilePickerType[]
+	multiple?: boolean
+	excludeAcceptAllOption?: boolean
+}
+
+interface SavePickerOptions {
+	suggestedName?: string
+	types?: FilePickerType[]
+}
+
+/**
+ * the File System Access pickers, which lib.dom still does not declare
+ */
+interface FilePickerWindow {
+	showOpenFilePicker: (
+		options?: OpenPickerOptions,
+	) => Promise<FileSystemFileHandle[]>
+	showSaveFilePicker: (
+		options?: SavePickerOptions,
+	) => Promise<FileSystemFileHandle>
+}
+
+interface PermissionMode {
+	mode: "read" | "readwrite"
+}
+
+/**
+ * the permission gate a stored handle has to pass before it reads again
+ */
+interface HandlePermission {
+	queryPermission: (mode: PermissionMode) => Promise<PermissionState>
+	requestPermission: (mode: PermissionMode) => Promise<PermissionState>
+}
 
 /**
  * Chrome and Edge have the pickers; Firefox and Safari take the fallbacks
@@ -100,7 +139,7 @@ export async function writeFile(
 /**
  * the file lands in the browser's download folder
  */
-export function downloadBlob(blob: Blob, name: string): void {
+export function downloadBlob(blob: Blob, name: string) {
 	const url = URL.createObjectURL(blob)
 	const link = document.createElement("a")
 	link.href = url

@@ -37,20 +37,22 @@ const TARGET = { x: 260, y: 150 }
  * the bitmap of the layer the picture is drawn onto, in device pixels
  */
 function surfaceBitmap(page: Page): Promise<BitmapSize> {
-	return page.locator(".canvas__surface").first().evaluate(el => {
-		const canvas = el as HTMLCanvasElement
-		return { width: canvas.width, height: canvas.height }
-	})
+	return page
+		.locator(".canvas__surface")
+		.first()
+		.evaluate(el => {
+			const canvas = el as HTMLCanvasElement
+			return { width: canvas.width, height: canvas.height }
+		})
 }
 
 /**
  * steps the status bar zoom up to the asked-for level
  */
 async function zoomTo(page: Page, percent: number): Promise<void> {
-	const label = page.locator(".status-bar__zoom-label")
-	const button = page.getByRole("button", { name: "Zoom in", exact: true })
-
-	while ((await label.innerText()) !== `${percent}%`) await button.click()
+	await page
+		.locator(".status-bar__zoom-label")
+		.selectOption({ label: `${percent}%` })
 }
 
 /**
@@ -127,4 +129,77 @@ test("a stroke through the window lands on the pixel under the pointer", async (
 
 	const elsewhere = await pixelOf(page, saved, TARGET.x + 40, TARGET.y + 40)
 	expect(elsewhere.slice(0, 3)).toEqual([255, 255, 255])
+})
+
+test("rulers and pointer markers follow top-left paper, resize, zoom and scroll", async ({
+	page,
+}) => {
+	await page.addInitScript(() => {
+		localStorage.setItem(
+			"paint-web",
+			JSON.stringify({
+				view: { showRuler: true, showGrid: false, showStatusBar: true },
+			}),
+		)
+	})
+	await openApp(page)
+	const checkAlignment = async () => {
+		const viewport = await page.locator(".canvas__viewport").boundingBox()
+		const paper = await page.locator(".canvas__frame").boundingBox()
+		const target = {
+			x: Math.max(viewport!.x, paper!.x) + 100,
+			y: Math.max(viewport!.y, paper!.y) + 100,
+		}
+		await page.mouse.move(target.x, target.y)
+		await expect
+			.poll(async () =>
+				page.evaluate(() => {
+					const paper = document.querySelector<HTMLElement>(".canvas__frame")!
+					const box = paper.getBoundingClientRect()
+					const horizontal = document.querySelector(".canvas__ruler--h line")!
+					const vertical = document.querySelector(".canvas__ruler--v line")!
+					return Math.max(
+						Math.abs(
+							horizontal.getBoundingClientRect().left -
+								box.left -
+								paper.clientLeft,
+						),
+						Math.abs(
+							vertical.getBoundingClientRect().top - box.top - paper.clientTop,
+						),
+					)
+				}),
+			)
+			.toBeLessThan(1)
+		for (const axis of ["h", "v"]) {
+			const marker = page.locator(`.canvas__ruler-marker--${axis}`)
+			await expect(marker).toBeVisible()
+			const expected = axis === "h" ? target.x : target.y
+			await expect
+				.poll(async () => {
+					const box = await marker.boundingBox()
+					const actual = axis === "h" ? box!.x : box!.y
+					return Math.abs(actual - expected)
+				})
+				.toBeLessThanOrEqual(2)
+		}
+	}
+	await zoomTo(page, 50)
+	const checkTopLeft = async () => {
+		const viewport = await page.locator(".canvas__viewport").boundingBox()
+		const paper = await page.locator(".canvas__frame").boundingBox()
+		expect(paper!.x - viewport!.x).toBe(6)
+		expect(paper!.y - viewport!.y).toBe(6)
+	}
+	await checkTopLeft()
+	await checkAlignment()
+	await page.setViewportSize({ width: 1000, height: 720 })
+	await checkTopLeft()
+	await checkAlignment()
+	await zoomTo(page, 200)
+	await page.locator(".canvas__viewport").evaluate(el => {
+		el.scrollLeft = 400
+		el.scrollTop = 300
+	})
+	await checkAlignment()
 })

@@ -87,6 +87,7 @@ export function SmallButton({
 		<button
 			type="button"
 			className={cls}
+			aria-label={label}
 			title={title ?? label}
 			disabled={disabled}
 			aria-pressed={selected}
@@ -181,6 +182,8 @@ export function SplitButton({
 			<button
 				type="button"
 				className="ribbon-split__bottom"
+				aria-label={label}
+				title={title ?? label}
 				disabled={disabled}
 				aria-expanded={open}
 				aria-haspopup="menu"

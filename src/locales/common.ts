@@ -1,5 +1,15 @@
 import { formatShortcut } from "common/platform"
 import { translate } from "locales/translate"
+import type { HistoryLabel } from "types/engine.types"
+
+/**
+ * the name of one undo step in the current language
+ */
+export function historyText({ detailKey, key }: HistoryLabel): string {
+	if (!detailKey) return translate(key)
+
+	return translate(key, { 0: translate(detailKey) })
+}
 
 /**
  * tooltip with its shortcut, as "Paste (Ctrl+V)" to show in the UI.

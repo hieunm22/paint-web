@@ -11,8 +11,6 @@ install:
 build:
 	yarn build
 
-# an image still in use cannot be removed, so the container goes first. the
-# name filter is anchored: a bare match also hits paint-web-anything.
 destroy:
 	@if [ -n "$$(docker ps -aq -f name=^$(CONTAINER)$$)" ]; then \
 		echo "container $(CONTAINER) exists, destroying..."; \
@@ -33,8 +31,7 @@ docker:
 	docker run --name $(CONTAINER) -ditp $(PORT):80 --restart unless-stopped $(IMAGE)
 	rm -rf dist
 
-# destroy is a prerequisite rather than a recipe line: make then runs it once,
-# whether publish was asked for on its own or through publish-sync
+# as a prerequisite, destroy runs once for both publish and publish-sync
 publish: destroy
 	docker build --progress=plain -t $(IMAGE) -f Dockerfile .
 	docker run --name $(CONTAINER) -ditp $(PORT):80 --restart unless-stopped $(IMAGE)

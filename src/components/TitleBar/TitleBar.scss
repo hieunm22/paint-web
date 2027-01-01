@@ -1,80 +1,82 @@
 @use "../../styles/mixins" as m;
 
-.title-bar {
-	display: flex;
-	align-items: center;
-	height: var(--title-height);
-	background: var(--tb-bg);
-	color: var(--tb-text);
-	border-bottom: 1px solid #e8e8e8;
-	padding-left: 6px;
-	flex: 0 0 auto;
-
-	&__qat {
+:where(html[data-ui-style="windows-10"]) {
+	.title-bar {
 		display: flex;
 		align-items: center;
-		gap: 1px;
-	}
+		height: var(--title-height);
+		background: var(--tb-bg);
+		color: var(--tb-text);
+		border-bottom: 1px solid var(--toolbar-hover);
+		padding-left: 6px;
+		flex: 0 0 auto;
 
-	&__qat-split {
-		display: flex;
-		align-items: center;
-		gap: 1px;
-	}
-
-	&__qat-btn {
-		width: 22px;
-		height: 22px;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		border-radius: 2px;
-		color: #3c3c3c;
-
-		&:hover:not(:disabled) {
-			@include m.rb-hover;
-		}
-		&:disabled {
-			color: #b8b8b8;
-		}
-		&--caret {
-			width: 14px;
-		}
-	}
-
-	&__title {
-		flex: 1;
-		text-align: center;
-		font-size: 12px;
-		padding: 0 12px;
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
-	}
-
-	&__window-btns {
-		display: flex;
-		height: 100%;
-	}
-
-	&__window-btn {
-		width: 45px;
-		height: 100%;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		color: #1a1a1a;
-
-		&:hover:not(:disabled) {
-			background: #e5e5e5;
-		}
-		&:disabled {
-			color: #bdbdbd;
+		&__qat {
+			display: flex;
+			align-items: center;
+			gap: 1px;
 		}
 
-		&--close:hover {
-			background: var(--tb-close-hover);
-			color: #fff;
+		&__qat-split {
+			display: flex;
+			align-items: center;
+			gap: 1px;
+		}
+
+		&__qat-btn {
+			width: 22px;
+			height: 22px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			border-radius: 2px;
+			color: var(--title-ink);
+
+			&:hover:not(:disabled) {
+				@include m.rb-hover;
+			}
+			&:disabled {
+				color: var(--title-disabled);
+			}
+			&--caret {
+				width: 14px;
+			}
+		}
+
+		&__title {
+			flex: 1;
+			text-align: center;
+			font-size: 12px;
+			padding: 0 12px;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+
+		&__window-btns {
+			display: flex;
+			height: 100%;
+		}
+
+		&__window-btn {
+			width: 45px;
+			height: 100%;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			color: var(--text-control);
+
+			&:hover:not(:disabled) {
+				background: var(--title-hover);
+			}
+			&:disabled {
+				color: var(--window-disabled);
+			}
+
+			&--close:hover {
+				background: var(--tb-close-hover);
+				color: #fff;
+			}
 		}
 	}
 }

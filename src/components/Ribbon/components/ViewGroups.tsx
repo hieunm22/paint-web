@@ -1,9 +1,9 @@
-import { useTranslation } from "react-i18next"
 import { LargeButton, SmallButton } from "components/RibbonButton/components"
 import { RibbonGroup } from "components/RibbonGroup"
 import { ButtonStack } from "components/RibbonGroup/components"
 import { tooltipWithShortcut } from "locales/common"
 import { useAppDispatch, useAppSelector } from "store/hooks"
+import { translate as t } from "locales/translate"
 import {
 	setZoom,
 	toggleView,
@@ -15,7 +15,6 @@ import {
  * Zoom, Show or hide, Display
  */
 export function ViewTabGroups() {
-	const { t } = useTranslation()
 	const dispatch = useAppDispatch()
 	const view = useAppSelector(s => s.view)
 
@@ -41,7 +40,7 @@ export function ViewTabGroups() {
 				/>
 				<LargeButton
 					label={t("ribbon.zoom.actual")}
-					icon="zoom100"
+					icon="magnifier"
 					selected={view.zoom === 1}
 					keyTip="M"
 					onClick={() => dispatch(setZoom(1))}
@@ -52,7 +51,7 @@ export function ViewTabGroups() {
 				<ButtonStack>
 					<SmallButton
 						label={t("ribbon.show-hide.rulers")}
-						icon={view.showRuler ? "checked" : "unchecked"}
+						icon={view.showRuler ? "checked" : "emptySquare"}
 						title={tooltipWithShortcut(
 							"ribbon.show-hide.rulers",
 							"shortcut.view.rulers",
@@ -62,7 +61,7 @@ export function ViewTabGroups() {
 					/>
 					<SmallButton
 						label={t("ribbon.show-hide.gridlines")}
-						icon={view.showGrid ? "checked" : "unchecked"}
+						icon={view.showGrid ? "checked" : "emptySquare"}
 						title={tooltipWithShortcut(
 							"ribbon.show-hide.gridlines",
 							"shortcut.view.gridlines",
@@ -72,7 +71,7 @@ export function ViewTabGroups() {
 					/>
 					<SmallButton
 						label={t("ribbon.show-hide.status-bar")}
-						icon={view.showStatusBar ? "checked" : "unchecked"}
+						icon={view.showStatusBar ? "checked" : "emptySquare"}
 						keyTip="S"
 						onClick={() => dispatch(toggleView("showStatusBar"))}
 					/>

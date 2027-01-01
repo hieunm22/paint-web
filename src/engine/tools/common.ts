@@ -12,7 +12,7 @@ export function stampSegment(
 	a: Point,
 	b: Point,
 	color: string,
-): void {
+) {
 	const dirty = clampRect(segmentBounds(a, b, ctx.size), ctx.doc)
 	if (!dirty) return
 

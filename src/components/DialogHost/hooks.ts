@@ -3,7 +3,6 @@ import {
 	useEffect,
 	useRef,
 	useState,
-
 	type PointerEvent as ReactPointerEvent,
 	type RefObject,
 } from "react"
@@ -69,9 +68,9 @@ interface SaveAsForm {
 	name: string
 	format: ImageFormat
 	quality: number
-	setName(name: string): void
-	setFormat(format: ImageFormat): void
-	setQuality(quality: number): void
+	setName: (name: string) => void
+	setFormat: (format: ImageFormat) => void
+	setQuality: (quality: number) => void
 }
 
 /**
@@ -109,17 +108,17 @@ type CameraCapture = (blob: Blob) => void
 
 interface EditColorsForm extends EditColorsValue {
 	hex: string
-	setHsl(next: Partial<WinHsl>): void
-	setRgb(next: Partial<RGBA>): void
+	setHsl: (next: Partial<WinHsl>) => void
+	setRgb: (next: Partial<RGBA>) => void
 	/**
 	 * a click in the hue field, as fractions across it and down it
 	 */
-	pickTone(across: number, down: number): void
+	pickTone: (across: number, down: number) => void
 	/**
 	 * a click down the luminance bar
 	 */
-	pickLevel(down: number): void
-	pick(hex: string): void
+	pickLevel: (down: number) => void
+	pick: (hex: string) => void
 }
 
 /**
@@ -135,11 +134,11 @@ interface ImagePropertiesForm {
 	colors: ColorMode
 	width: number
 	height: number
-	setUnit(unit: SizeUnit): void
-	setColors(mode: ColorMode): void
-	setWidth(value: number): void
-	setHeight(value: number): void
-	apply(): void
+	setUnit: (unit: SizeUnit) => void
+	setColors: (mode: ColorMode) => void
+	setWidth: (value: number) => void
+	setHeight: (value: number) => void
+	apply: () => void
 }
 
 /**
@@ -152,13 +151,13 @@ interface ResizeSkewForm {
 	ratio: boolean
 	skewH: number
 	skewV: number
-	setUnit(unit: ResizeUnit): void
-	setHorizontal(value: number): void
-	setVertical(value: number): void
-	setRatio(on: boolean): void
-	setSkewH(value: number): void
-	setSkewV(value: number): void
-	apply(): void
+	setUnit: (unit: ResizeUnit) => void
+	setHorizontal: (value: number) => void
+	setVertical: (value: number) => void
+	setRatio: (on: boolean) => void
+	setSkewH: (value: number) => void
+	setSkewV: (value: number) => void
+	apply: () => void
 }
 
 const NO_OFFSET: Point = { x: 0, y: 0 }
@@ -172,7 +171,7 @@ const DEFAULT_QUALITY = 92
  * what a dialog may hand the keyboard to, which is what Tab cycles through
  */
 const FOCUSABLE =
-	"button, input, select, textarea, [href], [tabindex]:not([tabindex='-1'])"
+	"button, input, select, textarea, summary, [href], [tabindex]:not([tabindex='-1'])"
 
 /**
  * lets a dialog be dragged by its title bar. offset is a transform delta, leaving
@@ -247,7 +246,7 @@ export function useDialogDrag() {
  * Tab wraps at either end, Enter confirms, Escape cancels,
  * and whatever was focused before gets focus back
  */
-export function useDialogFocus(dialogRef: RefObject<HTMLElement>): void {
+export function useDialogFocus(dialogRef: RefObject<HTMLElement>) {
 	const dispatch = useAppDispatch()
 
 	useEffect(() => {
@@ -257,12 +256,14 @@ export function useDialogFocus(dialogRef: RefObject<HTMLElement>): void {
 		const opener = document.activeElement as HTMLElement | null
 		const reachable = () =>
 			[...dialog.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
-				el => !el.hasAttribute("disabled"),
+				el => !el.hasAttribute("disabled") && el.getClientRects().length > 0,
 			)
 		const footerButtons = () =>
-			[...dialog.querySelectorAll<HTMLButtonElement>(
-				".dialog__footer .dialog__btn",
-			)].filter(button => !button.disabled)
+			[
+				...dialog.querySelectorAll<HTMLButtonElement>(
+					".dialog__footer .dialog__btn",
+				),
+			].filter(button => !button.disabled)
 
 		reachable()[0]?.focus()
 
@@ -276,10 +277,19 @@ export function useDialogFocus(dialogRef: RefObject<HTMLElement>): void {
 				return
 			}
 			if (e.key === "Enter" || e.code === "NumpadEnter") {
+				const target = e.target
+				if (
+					target instanceof Element &&
+					target.closest("button, select, a, summary")
+				) {
+					e.stopPropagation()
+					return
+				}
 				e.preventDefault()
 				e.stopPropagation()
-				const button = footerButtons()
-					.find(btn => btn.classList.contains("dialog__btn--primary"))
+				const button = footerButtons().find(btn =>
+					btn.classList.contains("dialog__btn--primary"),
+				)
 				button && button?.click()
 				return
 			}

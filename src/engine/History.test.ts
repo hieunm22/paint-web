@@ -1,13 +1,13 @@
 import {
-	vi,
-
 	beforeEach,
 	describe,
 	expect,
 	it,
+	vi,
 } from "vitest"
 import { History } from "engine/History"
 import type { Surface } from "engine/Surface"
+import type { HistoryLabel } from "types/engine.types"
 import type { Rect } from "types/store.types"
 
 /**
@@ -34,7 +34,7 @@ function fakeSurface(width: number, height: number) {
 			return { data, width: w, height: h } as ImageData
 		},
 
-		writeRegion(data: ImageData, x: number, y: number): void {
+		writeRegion(data: ImageData, x: number, y: number) {
 			const stride = this.documentSize.width * 4
 			const run = data.width * 4
 			for (let row = 0; row < data.height; row++) {
@@ -43,7 +43,7 @@ function fakeSurface(width: number, height: number) {
 			}
 		},
 
-		restoreDocument(data: ImageData): void {
+		restoreDocument(data: ImageData) {
 			this.documentSize = { width: data.width, height: data.height }
 			this.pixels = new Uint8ClampedArray(data.data)
 		},
@@ -56,12 +56,16 @@ let changed: ReturnType<typeof vi.fn>
 let resized: ReturnType<typeof vi.fn>
 let history: History
 
-function paint(x: number, y: number, value: number): void {
+function paint(x: number, y: number, value: number) {
 	surface.pixels[(y * surface.documentSize.width + x) * 4] = value
 }
 
 function at(x: number, y: number): number {
 	return surface.pixels[(y * surface.documentSize.width + x) * 4]
+}
+
+function keys(labels: HistoryLabel[]): string[] {
+	return labels.map(label => label.key)
 }
 
 /**
@@ -76,7 +80,7 @@ function stroke(
 	history.beginStroke()
 	history.touch({ x, y, w: 1, h: 1 })
 	paint(x, y, value)
-	return history.commitStroke(label)
+	return history.commitStroke({ key: label })
 }
 
 beforeEach(() => {
@@ -104,25 +108,25 @@ describe("a committed stroke", () => {
 		stroke(1, 1, 40, "Pencil")
 		stroke(2, 2, 50, "Brush")
 
-		expect(history.undoLabels).toEqual(["Brush", "Pencil"])
+		expect(keys(history.undoLabels)).toEqual(["Brush", "Pencil"])
 
 		history.undo()
-		expect(history.undoLabels).toEqual(["Pencil"])
+		expect(keys(history.undoLabels)).toEqual(["Pencil"])
 	})
 
 	it("lists redo choices from next to last", () => {
 		stroke(1, 1, 40, "Pencil")
 		stroke(2, 2, 50, "Brush")
 		history.undo()
-		expect(history.undoLabels).toEqual(["Pencil"])
-		expect(history.redoLabels).toEqual(["Brush"])
+		expect(keys(history.undoLabels)).toEqual(["Pencil"])
+		expect(keys(history.redoLabels)).toEqual(["Brush"])
 
 		history.undo()
 
-		expect(history.redoLabels).toEqual(["Pencil", "Brush"])
+		expect(keys(history.redoLabels)).toEqual(["Pencil", "Brush"])
 
 		history.redo()
-		expect(history.redoLabels).toEqual(["Brush"])
+		expect(keys(history.redoLabels)).toEqual(["Brush"])
 	})
 
 	it("notifies once per change", () => {
@@ -145,7 +149,7 @@ describe("a committed stroke", () => {
 describe("a stroke that changed nothing", () => {
 	it("is not pushed and does not notify", () => {
 		history.beginStroke()
-		expect(history.commitStroke("Pick color")).toBe(false)
+		expect(history.commitStroke({ key: "Pick color" })).toBe(false)
 		expect(history.canUndo).toBe(false)
 		expect(changed).not.toHaveBeenCalled()
 	})
@@ -179,14 +183,14 @@ describe("a full step, which a crop or a rotate pushes", () => {
 	/**
 	 * shrinks the document the way an image operation does
 	 */
-	function shrink(label: string): void {
+	function shrink(label: string) {
 		const before = surface.readRegion({ x: 0, y: 0, w: DOC, h: DOC })
 		surface.restoreDocument({
 			data: new Uint8ClampedArray(100 * 100 * 4),
 			width: 100,
 			height: 100,
 		} as ImageData)
-		history.pushFull(label, before, false)
+		history.pushFull({ key: label }, before, false)
 	}
 
 	it("puts the old size and its pixels back", () => {

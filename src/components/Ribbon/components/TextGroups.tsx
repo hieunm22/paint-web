@@ -1,76 +1,28 @@
-import { useTranslation } from "react-i18next"
+import { FONT_SIZES, FONT_STYLES } from "common/constant"
 import { IconButton, SmallButton } from "components/RibbonButton/components"
 import { RibbonGroup } from "components/RibbonGroup"
 import { ButtonStack } from "components/RibbonGroup/components"
 import { ClipboardGroup } from "./ClipboardGroup"
 import { ColorsGroup } from "./ColorsGroup"
 import { useFontFamilies, useTextRibbon } from "../hooks"
-import type { IconName } from "types/components.types"
-import type { FontStyleId } from "../types"
-
-interface FontStyleDef {
-	id: FontStyleId
-	icon: IconName
-	labelKey: string
-	keyTip: string
-}
-
-/**
- * the point sizes Paint's size box offers
- */
-const FONT_SIZES = [
-	8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 36, 48, 72,
-]
-
-/**
- * the four character styles, each a toggle of its own
- */
-const FONT_STYLES: FontStyleDef[] = [
-	{
-		id: "bold",
-		icon: "bold",
-		labelKey: "ribbon.font.bold",
-		keyTip: "B",
-	},
-	{
-		id: "italic",
-		icon: "italic",
-		labelKey: "ribbon.font.italic",
-		keyTip: "I",
-	},
-	{
-		id: "underline",
-		icon: "underline",
-		labelKey: "ribbon.font.underline",
-		keyTip: "U",
-	},
-	{
-		id: "strikethrough",
-		icon: "strikethrough",
-		labelKey: "ribbon.font.strikethrough",
-		keyTip: "S",
-	},
-]
+import { translate as t } from "locales/translate"
 
 /**
  * it exists only while a text box is open on the canvas
  */
-export function TextTabGroups() {
-	return (
-		<>
-			<ClipboardGroup />
-			<FontGroup />
-			<BackgroundGroup />
-			<ColorsGroup />
-		</>
-	)
-}
+export const TextTabGroups = () => (
+	<>
+		<ClipboardGroup />
+		<FontGroup />
+		<BackgroundGroup />
+		<ColorsGroup />
+	</>
+)
 
 /**
- * family and size boxes over the four character styles, as Paint stacks them
+ * family and size boxes over the 4 character styles, as Paint stacks them
  */
 function FontGroup() {
-	const { t } = useTranslation()
 	const {
 		options,
 
@@ -78,7 +30,11 @@ function FontGroup() {
 		setSize,
 		toggleStyle,
 	} = useTextRibbon()
-	const { families, load } = useFontFamilies(options.fontFamily)
+	const {
+		families,
+
+		load,
+	} = useFontFamilies(options.fontFamily)
 
 	return (
 		<RibbonGroup label={t("ribbon.font.label")}>
@@ -133,15 +89,18 @@ function FontGroup() {
  * whether the box carries color 2 behind the glyphs or lets the picture through
  */
 function BackgroundGroup() {
-	const { t } = useTranslation()
-	const { options, setBackground } = useTextRibbon()
+	const {
+		options,
+
+		setBackground,
+	} = useTextRibbon()
 
 	return (
 		<RibbonGroup label={t("ribbon.background.label")}>
 			<ButtonStack>
 				<SmallButton
 					label={t("ribbon.background.transparent")}
-					icon="backgroundTransparent"
+					icon="emptySquare"
 					selected={options.background === "transparent"}
 					keyTip="T"
 					onClick={() => setBackground("transparent")}

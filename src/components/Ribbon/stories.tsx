@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import type { PropsWithChildren } from "react"
 import { Ribbon } from "components/Ribbon"
 import { useDismissMenus } from "hooks/useDismissMenus"
+import type { ChildrenProps } from "types/components.types"
 import type { StoryState } from "types/storybook.types"
 
 const meta = {
@@ -51,7 +51,7 @@ export const PencilSelected: StoryObj<typeof meta> = {
 /**
  * the dismissal the app shell wires around the strip
  */
-function Harness({ children }: PropsWithChildren) {
+function Harness({ children }: ChildrenProps) {
 	useDismissMenus()
 
 	return <>{children}</>

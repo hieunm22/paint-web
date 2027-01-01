@@ -143,7 +143,7 @@ export function boundsOfPoints(points: Point[]): Rect | null {
 }
 
 /**
- * four corners, then the edge midpoints
+ * 4 corners, then the edge midpoints
  */
 export function boxHandles(rect: Rect): Point[] {
 	return BOX_HANDLE_SPOTS.map(spot => ({

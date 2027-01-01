@@ -9,7 +9,7 @@ let message = ""
  * what a screen reader is told after an operation the picture cannot show by itself
  * a live region reads a string, not a key
  */
-export function announce(key: string, params?: TranslateParams): void {
+export function announce(key: string, params?: TranslateParams) {
 	const next = translate(key, params)
 	if (next === message) return
 

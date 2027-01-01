@@ -17,7 +17,7 @@ function matches(data: Uint8ClampedArray, i: number, c: RGBA): boolean {
 	)
 }
 
-function write(data: Uint8ClampedArray, i: number, c: RGBA): void {
+function write(data: Uint8ClampedArray, i: number, c: RGBA) {
 	data[i] = c.r
 	data[i + 1] = c.g
 	data[i + 2] = c.b
@@ -32,7 +32,7 @@ export function bresenham(
 	a: Point,
 	b: Point,
 	visit: (x: number, y: number) => void,
-): void {
+) {
 	let x = a.x
 	let y = a.y
 	const dx = Math.abs(b.x - x)
@@ -124,7 +124,7 @@ export function stampReplace(
 	size: number,
 	from: RGBA,
 	to: RGBA,
-): void {
+) {
 	const off = Math.floor(size / 2)
 	const left = center.x - off
 	const top = center.y - off

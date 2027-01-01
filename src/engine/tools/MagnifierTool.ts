@@ -1,9 +1,9 @@
 import { faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons"
 import { drawCursor } from "engine/tools/cursorArt"
-import { translate } from "locales/translate"
 import { zoomAt } from "store/slices/viewSlice"
 import type {
 	CursorArt,
+	HistoryLabel,
 	Modifiers,
 	Tool,
 	ToolContext,
@@ -18,7 +18,7 @@ const MAGNIFIER_CURSOR: CursorArt = {
 }
 
 /**
- * the magnifier steps through its own four levels, not the zoom slider's
+ * the magnifier steps through its own 4 levels, not the zoom slider's
  */
 const LEVELS = [1, 2, 4, 8]
 
@@ -31,16 +31,16 @@ function nextLevel(zoom: number, back: boolean): number | undefined {
 export class MagnifierTool implements Tool {
 	readonly id = "magnifier"
 
-	get label(): string {
-		return translate("history.label.magnifier")
+	get label(): HistoryLabel {
+		return { key: "history.label.magnifier" }
 	}
 
-	begin(pt: Point, mods: Modifiers, ctx: ToolContext): void {
+	begin(pt: Point, mods: Modifiers, ctx: ToolContext) {
 		const next = nextLevel(ctx.zoom, mods.secondary)
 		if (next) ctx.dispatch(zoomAt({ zoom: next, at: pt }))
 	}
 
-	paintOverlay(screen: Point, ctx: ToolContext): void {
+	paintOverlay(screen: Point, ctx: ToolContext) {
 		drawCursor(ctx.overlay, MAGNIFIER_CURSOR, screen)
 
 		const next = nextLevel(ctx.zoom, false)

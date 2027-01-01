@@ -39,7 +39,7 @@ function sameDraft(a: OverlayShape | null, b: OverlayShape | null): boolean {
 	return sameRect(a.bounds, b.bounds) && samePoints(a.handles, b.handles)
 }
 
-function publish(): void {
+function publish() {
 	timer = null
 	if (
 		sameRect(published.selection, pending.selection) &&
@@ -58,7 +58,7 @@ function publish(): void {
 /**
  * marching ants and the handles of an unfinished shape
  */
-function report(next: OverlayState): void {
+function report(next: OverlayState) {
 	pending = next
 	if (timer !== null) return
 
@@ -74,7 +74,7 @@ export function reportSelectionBox(
 	rect: Rect | null,
 	lasso: Point[] | null = null,
 	settled = true,
-): void {
+) {
 	report({
 		...pending,
 		selection: rect,
@@ -83,18 +83,18 @@ export function reportSelectionBox(
 	})
 }
 
-export function reportDraft(draft: OverlayShape | null): void {
+export function reportDraft(draft: OverlayShape | null) {
 	report({ ...pending, draft })
 }
 
 /**
  * the open text box, which react covers with a real textarea
  */
-export function reportTextBox(rect: Rect | null): void {
+export function reportTextBox(rect: Rect | null) {
 	report({ ...pending, text: rect })
 }
 
-export function clearOverlayState(): void {
+export function clearOverlayState() {
 	report(EMPTY)
 }
 

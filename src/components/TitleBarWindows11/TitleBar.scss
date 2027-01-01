@@ -1,0 +1,92 @@
+@use "../../styles/mixins" as m;
+
+:where(html[data-ui-style="windows-11"]) {
+	.title-bar {
+		display: flex;
+		align-items: center;
+		height: var(--title-height);
+		background: var(--tb-bg);
+		color: var(--tb-text);
+		border-bottom: 1px solid var(--toolbar-hover);
+		padding-left: 6px;
+		flex: 0 0 auto;
+
+		&__qat {
+			display: flex;
+			align-items: center;
+			gap: 1px;
+		}
+
+		&__qat-split {
+			display: flex;
+			align-items: center;
+			gap: 1px;
+		}
+
+		&__qat-btn {
+			width: 28px;
+			height: 28px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			border-radius: 2px;
+			color: var(--title-ink);
+
+			&:hover:not(:disabled) {
+				@include m.rb-hover;
+			}
+			&:disabled {
+				color: var(--title-disabled);
+			}
+			&--caret {
+				width: 14px;
+			}
+		}
+
+		&__title {
+			flex: 1;
+			text-align: left;
+			font-size: 12px;
+			padding: 0 12px;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+
+		&__window-btns {
+			display: flex;
+			height: 100%;
+		}
+
+		&__window-btn {
+			width: 45px;
+			height: 100%;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			color: var(--text-control);
+
+			&:hover:not(:disabled) {
+				background: var(--title-hover);
+			}
+			&:disabled {
+				color: var(--window-disabled);
+			}
+
+			&--close:hover {
+				background: var(--tb-close-hover);
+				color: #fff;
+			}
+		}
+	}
+
+	.title-bar__icon {
+		width: 18px;
+		height: 18px;
+		margin-left: 8px;
+	}
+	.title-bar__qat {
+		padding-inline: 8px;
+		border-left: 1px solid var(--rb-border);
+	}
+}

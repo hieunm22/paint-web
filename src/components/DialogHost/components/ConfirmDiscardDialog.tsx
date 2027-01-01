@@ -1,14 +1,13 @@
-import { useTranslation } from "react-i18next"
 import { Dialog } from "./Dialog"
 import { documentName } from "store/common"
 import { useFileCommands } from "hooks/useFileCommands"
 import { useAppSelector } from "store/hooks"
+import { translate as t } from "locales/translate"
 
 /**
  * confirms before discarding unsaved changes
  */
 export function ConfirmDiscardDialog() {
-	const { t } = useTranslation()
 	const files = useFileCommands()
 	const fileName = useAppSelector(s => s.doc.fileName)
 

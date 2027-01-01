@@ -65,8 +65,8 @@ export function assignKeyTips(
 	const taken = candidates.flatMap(c => (c.keys ? [c.keys] : []))
 
 	return candidates.map(c => {
-		if (c.keys) return c.keys
 		if (c.disabled) return null
+		if (c.keys) return c.keys
 
 		const letters = keyTipLetters(c.label)
 		const pool = [...letters, ...KEYTIP_POOL]
@@ -163,7 +163,7 @@ function collectIn(layer: KeyTipLayer, root: HTMLElement): KeyTipTarget[] {
 	const candidates = controls.map(el => ({
 		keys: el.dataset.keytip || null,
 		label: labelOf(el),
-		disabled: el.matches(":disabled"),
+		disabled: el.matches(":disabled, [aria-disabled='true']"),
 	}))
 	const keys = assignKeyTips(candidates)
 	const frame = root.getBoundingClientRect()
@@ -200,6 +200,7 @@ export function pressKeyTip(el: HTMLElement): boolean {
 		return false
 	}
 
+	el.focus()
 	el.click()
 	return true
 }

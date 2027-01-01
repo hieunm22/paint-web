@@ -1,0 +1,128 @@
+@use "../../styles/mixins" as m;
+
+:where(html[data-ui-style="windows-11"]) {
+	.shapes-panel {
+		display: flex;
+		flex: 0 0 auto;
+		flex-direction: column;
+		justify-content: space-between;
+		padding: 2px 6px;
+		border-right: 1px solid var(--group-border);
+
+		&__body {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+		}
+
+		&__label {
+			padding-top: 0;
+			text-align: center;
+			font-size: 11px;
+			line-height: 15px;
+			color: var(--rb-group-label);
+		}
+
+		&__options {
+			display: flex;
+			flex-direction: column;
+			gap: 5px;
+		}
+
+		&__option,
+		&__size {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			gap: 8px;
+			width: 43px;
+			border: 1px solid transparent;
+			border-radius: 4px;
+			color: var(--rb-ink);
+
+			&:hover:not(:disabled),
+			&[aria-expanded="true"]:not(:disabled) {
+				@include m.rb-hover;
+			}
+
+			&:disabled {
+				color: var(--rb-ink-disabled);
+			}
+		}
+
+		&__option {
+			height: 30px;
+		}
+
+		&__size {
+			width: 34px;
+			height: 60px;
+			flex-direction: column;
+			border-left-color: var(--group-border);
+		}
+	}
+
+	.shape-gallery {
+		display: grid;
+		// the 8 columns match SHAPE_GALLERY_COLS in ShapesGroup.tsx
+		grid-template-columns: repeat(8, 24px);
+		grid-auto-rows: 24px;
+		gap: 1px;
+
+		&__cell {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			width: 24px;
+			height: 24px;
+			border: 1px solid transparent;
+			border-radius: 3px;
+			color: var(--rb-ink);
+
+			&:hover:not(:disabled) {
+				@include m.rb-hover;
+			}
+
+			&--selected:not(:disabled),
+			&--selected:hover:not(:disabled) {
+				@include m.rb-selected;
+			}
+
+			&:disabled {
+				--rb-ink: var(--rb-ink-disabled);
+			}
+		}
+	}
+
+	.size-line {
+		background: currentColor;
+		border-radius: 1px;
+	}
+
+	.size-menu {
+		&__item {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 12px;
+			width: 100%;
+			min-height: 32px;
+			padding: 4px 8px;
+			border: 1px solid transparent;
+			border-radius: 4px;
+
+			.size-line {
+				width: 64px;
+			}
+
+			&:hover {
+				@include m.menu-hover;
+			}
+
+			&--selected {
+				background: var(--rb-selected-bg);
+				border-color: var(--rb-selected-bd);
+			}
+		}
+	}
+}

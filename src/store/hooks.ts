@@ -1,5 +1,8 @@
 import { useDispatch, useSelector, useStore } from "react-redux"
-import type { AppDispatch, AppStore, RootState } from "types/store.types"
+import type { store } from "store"
+import type { AppDispatch, RootState } from "types/store.types"
+
+type AppStore = typeof store
 
 /**
  * typed react-redux hooks. they live apart from configureStore because the

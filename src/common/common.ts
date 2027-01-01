@@ -1,3 +1,4 @@
+import { DEG } from "common/constant"
 import type { ShapeSegment, ShapeSubpath } from "types/engine.types"
 import type { Point, ShapeKind } from "types/store.types"
 
@@ -19,7 +20,6 @@ interface ShapeDef {
 	multiStep: boolean
 }
 
-const DEG = Math.PI / 180
 
 const OVAL_TAIL_FROM = 160
 const OVAL_TAIL_TO = 125

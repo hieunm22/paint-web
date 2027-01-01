@@ -10,9 +10,14 @@ between words (`language-generation.md`); `README.md` stays at the root.
 - Used by one file only: declare it in that file, at the top (right after the imports, before
   functions and components), without `export`, not in a separate `types` or `constant` file.
 - Shared by the files of one component folder: its `types.ts` or `constant.ts`.
+- A constant that several component folders declare with the same value and purpose moves to
+  `common/constant.ts`.
+- Props holding only `children` use `ChildrenProps` from `types/components.types`; do not
+  declare an interface for them.
 - **Shared constants outside a component live in `common/constant.ts`**, one file, not one per
   root. `engine/`, `hooks/` and `store/` have no constants file, and a function file exports no
-  constants.
+  constants. Objects and functions made by a call, such as `paint`, `store` or `useAppDispatch`,
+  are not constants.
 - Exported constants are named in `UPPER_SNAKE_CASE`. Drop `export` from a constant that no
   file imports.
 - `constant.ts` files hold simple values only (literals, spreads or arithmetic on other
@@ -24,8 +29,9 @@ between words (`language-generation.md`); `README.md` stays at the root.
 - **A registry of live instances is not a constant.** `TOOLS` stays in
   `engine/tools/registry.ts`; moving it into `common/constant.ts` closes an import cycle on a
   class still being defined and `new FillTool()` throws.
-- **Shared non-component types live in `types/<root>.types.ts`**, one file per root, imported by
-  root specifier (`types/engine.types`), never `./types` or `../types`.
+- **Types shared across folders live in `types/<root>.types.ts`**, one file per root, imported
+  by root specifier (`types/engine.types`), never `./types` or `../types`. A type that two or
+  more component folders use goes in `types/components.types.ts`.
 - Import a type only from a type module. Hooks, components, helpers and constant files never
   export or re-export a type.
 - Use string unions; if an enum is needed, put it in `common/enums.ts`.
@@ -42,17 +48,20 @@ between words (`language-generation.md`); `README.md` stays at the root.
 - Prefer readable, explicit code and avoid unnecessary abbreviations; follow the style of the
   neighbouring code.
 - Do not nest 3 or more function calls: `funcA(funcB(c))` is allowed, `funcA(funcB(funcC(d)))`
-  needs an intermediate variable. Fluent chains and calls inside callbacks do not count.
+  needs an intermediate variable. Fluent chains do not count. The body of a callback is counted
+  from its own start with the same limit. Test files are exempt from this rule.
 - A function written inside a JSX prop may only do one thing, such as
   `onClick={() => dispatch(zoomIn())}`. A function that does two or more is declared in the
   component body and passed by name, such as `onClick={handleClose}`. A list item handler takes
   the item through such a one-call arrow or reads its key through `name` or `data-*`.
 - A comment has at most one line of content, and a JSDoc comment at most two. JSDoc and block
-  comments keep the multi-line format (`/**`, ` * content`, ` */`).
+  comments keep the multi-line format (`/**`, ` * content`, ` */`). This covers every file that
+  takes comments, `Makefile`, YAML and nginx configuration included.
 - TypeScript/React is indented with **tabs**, without semicolons.
 - Code, comments, log strings, test names, commit messages and Markdown use plain ASCII
   punctuation. Translations in the CSV keep natural letters, and so does test input that checks
-  how letters are handled. A test writes an expected symbol as a `\u` escape.
+  how letters are handled. A test writes an expected symbol as a `\u` escape. A checklist in
+  `docs/` marks a done item with ✅.
 - **Prose follows the spelling the interface uses: `color`, not `colour`.**
 
 ## 3. Imports, exports and destructuring
@@ -97,6 +106,15 @@ used by one file is declared in that file, as section 1 says.
 When a component file grows, move its logic to `hooks.ts` or `common.ts` and leave `index.tsx`
 to read from the hook and return JSX.
 
+A component that declares no variables and returns its JSX straight away is an arrow function
+with an implicit return, `const Component = () => (...)`.
+
+A component folder may import hooks, functions and sub-components from another component folder.
+
+The Windows 11 folders (`components/*Windows11/`) keep the SCSS file names of their Windows 10
+counterparts, such as `Ribbon.scss`, and a sub-component there may have its own, such as
+`Shapes.scss`.
+
 ## 5. Layers, engine and store
 
 ```
@@ -123,8 +141,8 @@ src/components/ rendering.
   does not build a new array/object on each call; select the data first, then `filter`/`map`.
 - **A tool reads its state from `ToolContext`.** No module-level `store` import inside
   `engine/tools/`; a tool dispatches through `ctx.dispatch`.
-- **A tool calls `ctx.markDirty(rect)` before writing those pixels**, never after. That call
-  copies the old pixels onto the undo stack.
+- **A tool calls `ctx.markDirty(rect)` before writing those pixels into `base`**, never after.
+  That call copies the old pixels onto the undo stack. Drawing on `preview` first is fine.
 - **Live pointer values go through `engine/cursor.ts`**, the external store the status bar
   subscribes to, not through a slice.
 - **One localStorage key**, `paint-web`, holding the whole `Settings` object.
@@ -138,9 +156,13 @@ src/components/ rendering.
 
 - Style with `className` and the SCSS file of the component folder. Global styles, design tokens
   and mixins go in `styles/`.
+- Use `style` only for a value CSS cannot define, such as a position, size or color computed at
+  run time. A value that CSS can define goes in a class.
 - Class names follow BEM, one block per component: `.ribbon`, `.ribbon__tab`,
   `.ribbon__tab--active`, nested with `&__` and `&--`. Sub-components of a folder may add their
   own blocks to its SCSS file, such as `.ribbon-split`.
+- The SCSS of a Windows 11 folder may restyle blocks of other components, inside
+  `:where(html[data-ui-style="windows-11"])`.
 - **Every overlay takes its `z-index` from a token** in `styles/tokens.scss`. A hard-coded
   `z-index` is how the Save as flyout ended up hidden behind the backstage. Stacking that stays
   inside one component is not an overlay and may use a small literal.
@@ -156,7 +178,8 @@ src/components/ rendering.
   to `fa-draw-square`, and aliases like that are why.
 - **`main.tsx` imports only the styles in use** (`solid`, `regular`). Each extra style is another
   ~300 kB font file; check whether a `solid` glyph will do first.
-- **`Icon` sets `font-size` and nothing else.** A fixed `width` does not scale a webfont glyph.
+- **`Icon` sizes a glyph with `font-size`, never `width`.** A fixed `width` does not scale a
+  webfont glyph. Color and rotation may be set too.
 - **Every glyph must exist in Font Awesome Free.** A Pro-only name renders as a blank box.
 - **A canvas cursor takes path data** from `@fortawesome/free-solid-svg-icons`, and only the
   solid style of that package is installed.
@@ -166,9 +189,10 @@ src/components/ rendering.
 
 ## 8. Browser APIs
 
-- **An API `lib.dom` does not declare is an ordinary interface in `types/common.types.ts`**,
-  reached with one cast at the call site, not an ambient `.d.ts` that widens `Window`. That keeps
-  a missing feature a runtime check rather than a silent `undefined` call.
+- **An API `lib.dom` does not declare is an ordinary interface**, declared in the file that calls
+  it, or in `types/common.types.ts` when several files do, and reached with one cast at the call
+  site, not an ambient `.d.ts` that widens `Window`. That keeps a missing feature a runtime check
+  rather than a silent `undefined` call.
 - The only ambient declarations for packages are `engine/gifenc.d.ts`, because `gifenc` ships no
   types, and `engine/libheif.d.ts`, because `libheif-js` types its raw module and not the decoder
   it exports.
@@ -207,12 +231,14 @@ A block redefines `--rb-ink` on its own `&:disabled` and the glyph inherits it.
 - Ids and enum values (`'pencil'`), css class names, hex colors, font names, format names such
   as `PNG` and developer-only log text stay as they are.
 - **A constant table holds the key, not the text**: `labelKey`, `titleKey`, `shortcutKey`. State
-  does too: `ui.toast` holds a key, which lets a notice on screen follow a language change.
-- **React reaches keys through `useTranslation()`; the engine goes through `translate()`.** A
-  tool's history label is a getter, not a field, or the text freezes at module load.
+  does too: `ui.toast` holds a key, which lets a notice on screen follow a language change. A
+  history step holds a `HistoryLabel` of keys, translated when the undo list is drawn.
+- **Every key goes through `translate()`**, components as `translate as t`. Only `App` and the
+  language decorator of `.storybook/preview.tsx` call `useTranslation()`, which re-renders the
+  tree on a language change; no `React.memo` may cut that off.
 - **A mark the interface needs is an icon, never a character**, in a string, the CSV or JSX.
   The Mac key symbols in `MAC_KEY_LABELS` are the exception, since they sit inside tooltip text
-  where no icon can go.
+  where no icon can go. A unit symbol such as the degree sign is part of the text, not a mark.
 - **Key tips are keys, not text.** The letters Alt shows over a control (`keyTip="SE"`,
   `data-keytip`) are written in code like an id and never get a CSV row.
 
@@ -228,7 +254,8 @@ A block redefines `--rb-ink` on its own `&:disabled` and the glyph inherits it.
 - **Config lives in `vite.config.ts`**, so tests resolve the root imports through the same alias
   list the app uses.
 - **`environment: "node"`.** jsdom carries no canvas. Anything needing a real canvas is an
-  end-to-end test, not a unit one.
+  end-to-end test, not a unit one. A component test that needs a DOM asks for jsdom in its own
+  docblock, `// @vitest-environment jsdom`.
 - **A unit test sits beside what it tests**, as `<name>.test.ts`. A test that covers several
   files of one folder may take a concept name, such as `tools.test.ts`. `describe` and `it` are
   imported from `vitest`; globals stay off.
@@ -243,11 +270,11 @@ A block redefines `--rb-ink` on its own `&:disabled` and the glyph inherits it.
 ## 13. Checks and workflow
 
 - No `console` in app code, `debugger`, `var` or trailing semicolons; use `===`. Limit files to
-  250 lines (500 for files under `components/`), lines to 100 characters, functions to 5
-  parameters and block depth to 3. Exceptions to the file limit: `hooks.ts`, `common.ts`,
-  `types.ts`, `constant.ts` and hook files (`use*.ts`, `hooks/` folders).
-- Run `yarn typecheck`, `yarn test`, `yarn check:lang` and `yarn check:format` before work is
-  called done.
+  250 lines (500 for files under `components/` and for `*.types.ts`), lines to 100 characters,
+  functions to 5 parameters and block depth to 3. Exceptions to the file limit: `hooks.ts`,
+  `common.ts`, `types.ts`, `constant.ts` and hook files (`use*.ts`, `hooks/` folders).
+- Run `yarn typecheck`, `yarn test` and `yarn check:lang` before work is called done.
+- `yarn check:format` is run by the user only. Do not run it when editing or checking code.
 - **Formatting runs in two passes.** `yarn format` is `prettier --write` followed by
   `scripts/wrap-members.mjs`, which breaks lists of more than 3 members.
   - Do not run bare `prettier --write` or format-on-save with Prettier alone; both re-join

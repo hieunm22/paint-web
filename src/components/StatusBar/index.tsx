@@ -1,9 +1,14 @@
-import { useTranslation } from "react-i18next"
 import { ZOOM_STEPS } from "common/constant"
 import { StatusCell, ZoomControl } from "./components"
-import { formatFileSize, formatZoomPercent, zoomStepIndex } from "./common"
+import { formatFileSize, zoomStepIndex } from "./common"
 import { useAppDispatch, useAppSelector } from "store/hooks"
-import { useCursorPosition, useEncodedSize, useSelectionBox } from "./hooks"
+import {
+	useCursorPosition,
+	useEncodedSize,
+	useFitToWindow,
+	useSelectionBox,
+} from "./hooks"
+import { translate as t } from "locales/translate"
 import { setZoom, zoomIn, zoomOut } from "store/slices/viewSlice"
 import type { IconName } from "types/components.types"
 import "./StatusBar.scss"
@@ -19,16 +24,16 @@ const CELL_ICONS: Record<string, IconName> = {
 }
 
 /**
- * four info cells plus the zoom slider on the right
+ * 4 info cells plus the zoom slider on the right
  */
 export function StatusBar() {
-	const { t } = useTranslation()
 	const dispatch = useAppDispatch()
 	const doc = useAppSelector(s => s.doc)
 	const zoom = useAppSelector(s => s.view.zoom)
 	const cursor = useCursorPosition()
 	const bounds = useSelectionBox()
 	const bytes = useEncodedSize()
+	const fitToWindow = useFitToWindow()
 
 	return (
 		<div className="status-bar">
@@ -55,10 +60,10 @@ export function StatusBar() {
 				zoom={zoom}
 				stepIndex={zoomStepIndex(zoom, ZOOM_STEPS)}
 				maxIndex={ZOOM_STEPS.length - 1}
-				label={formatZoomPercent(zoom)}
 				onStep={i => dispatch(setZoom(ZOOM_STEPS[i]))}
 				onZoomIn={() => dispatch(zoomIn())}
 				onZoomOut={() => dispatch(zoomOut())}
+				onFit={fitToWindow}
 			/>
 		</div>
 	)

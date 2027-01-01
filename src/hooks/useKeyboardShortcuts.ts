@@ -22,17 +22,18 @@ const NUDGE_KEYS: Record<string, Point | undefined> = {
 }
 
 /**
- * Paint's keys. undo, redo, zoom, the file commands and the four brush sizes
+ * Paint's keys. undo, redo, zoom, the file commands and the 4 brush sizes
  * take Cmd on macOS, while the keys Paint alone owns keep Ctrl everywhere.
  */
 export function useKeyboardShortcuts() {
 	const dispatch = useAppDispatch()
+	const dialogOpen = useAppSelector(s => s.ui.dialog !== null)
 	const fullScreen = useAppSelector(s => s.view.fullScreen)
 	const files = useFileCommands()
 
 	useEffect(() => {
 		const onKeyDown = (e: KeyboardEvent) => {
-			if (e.defaultPrevented) return
+			if (e.defaultPrevented || dialogOpen) return
 			if (isTypingTarget(e.target) && !reachesCanvas(e)) return
 
 			if (isReservedCtrlKey(e, "n")) {
@@ -157,5 +158,5 @@ export function useKeyboardShortcuts() {
 
 		window.addEventListener("keydown", onKeyDown)
 		return () => window.removeEventListener("keydown", onKeyDown)
-	}, [dispatch, fullScreen, files])
+	}, [dispatch, fullScreen, files, dialogOpen])
 }

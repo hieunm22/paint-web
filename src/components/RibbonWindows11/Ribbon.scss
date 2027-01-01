@@ -1,0 +1,382 @@
+@use "../../styles/mixins" as m;
+@use "../../styles/windows11";
+
+:where(html[data-ui-style="windows-11"]) {
+	.ribbon {
+		&__tab-strip {
+			display: flex;
+			align-items: center;
+			height: var(--tab-height);
+			background: var(--rb-bg);
+			padding: 0 8px;
+			gap: 2px;
+			position: relative;
+		}
+		&__tab {
+			min-height: 28px;
+			padding: 4px 12px;
+			border-radius: 4px;
+			font-size: 12px;
+			display: flex;
+			align-items: center;
+			gap: 6px;
+			&:hover,
+			&[aria-expanded="true"] {
+				background: var(--toolbar-hover);
+			}
+		}
+		&__spacer {
+			flex: 1;
+		}
+		&__quick-button {
+			min-width: 30px;
+			min-height: 28px;
+			border-radius: 4px;
+			&:hover:not(:disabled) {
+				background: var(--toolbar-hover);
+			}
+		}
+		&__content {
+			display: flex;
+			align-items: stretch;
+			height: var(--rb-height);
+			padding: 6px 8px;
+			background: var(--rb-tab-active);
+			border-block: 1px solid var(--rb-border);
+			overflow: auto hidden;
+			scrollbar-width: thin;
+			gap: 3px;
+			&--peek {
+				position: absolute;
+				top: 100%;
+				left: 0;
+				right: 0;
+				z-index: var(--z-ribbon-peek);
+				box-shadow: 0 5px 12px #00000018;
+			}
+		}
+		&__group-anchor {
+			display: flex;
+			flex: 0 0 auto;
+		}
+		&__group-button {
+			min-width: 58px;
+			padding: 4px 7px;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			gap: 7px;
+			font-size: 11px;
+			border-radius: 4px;
+			flex: 0 0 auto;
+			&:hover,
+			&[aria-expanded="true"] {
+				background: var(--control-hover);
+			}
+		}
+		&__view-options {
+			display: flex;
+			flex-direction: column;
+			.ribbon-group__body {
+				flex-wrap: wrap;
+			}
+			.ribbon-group {
+				padding: 6px;
+				border: 0;
+			}
+		}
+		&__text-tools {
+			display: flex;
+			background: var(--panel-bg);
+			padding: 6px;
+			border-bottom: 1px solid var(--rb-border);
+			overflow-x: auto;
+			.ribbon-group {
+				flex-shrink: 0;
+			}
+		}
+		@media (max-width: 600px) {
+			&__tab-strip {
+				padding: 0 2px;
+			}
+			&__tab {
+				padding: 4px 7px;
+			}
+			&__menu-anchor:last-child .ribbon__tab span {
+				display: none;
+			}
+			&__content {
+				gap: 0;
+			}
+		}
+	}
+
+	// 3x2 grid
+	.tools-grid {
+		display: grid;
+		grid-template-columns: repeat(3, 26px);
+		grid-auto-rows: 26px;
+		gap: 1px;
+		padding: 4px 2px;
+	}
+
+	.font-grid {
+		display: grid;
+		grid-template-columns: 54px auto;
+		grid-template-rows: auto auto;
+		justify-content: start;
+		gap: 3px;
+		padding: 4px 2px;
+
+		&__box {
+			height: 21px;
+			font-size: 12px;
+			font-family: var(--font-ui);
+			border: 1px solid var(--font-input-border);
+			background: var(--input-bg);
+			padding: 0 2px;
+		}
+
+		// the family box runs the width of the size box and the 4 buttons
+		&__box--family {
+			grid-column: 1 / -1;
+		}
+
+		&__styles {
+			display: flex;
+			gap: 1px;
+		}
+	}
+
+	// 9-cell gallery
+	.brush-gallery {
+		display: grid;
+		grid-template-columns: repeat(3, 30px);
+		gap: 1px;
+		padding: 1px;
+
+		&__cell {
+			width: 30px;
+			height: 30px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			border: 1px solid transparent;
+			border-radius: 2px;
+
+			&:hover {
+				@include m.rb-hover;
+			}
+
+			&--selected,
+			&--selected:hover {
+				@include m.rb-selected;
+			}
+		}
+	}
+
+	// Colors
+	.colors {
+		display: flex;
+		align-items: flex-start;
+		gap: 6px;
+		padding: 3px 4px 0;
+
+		&__slots {
+			display: flex;
+			flex-direction: column;
+		}
+
+		&__slot {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 2px;
+			width: 30px;
+			padding: 2px;
+			border: 1px solid transparent;
+			border-radius: 2px;
+
+			&:hover {
+				@include m.rb-hover;
+			}
+
+			&--editing,
+			&--editing:hover {
+				@include m.rb-selected;
+			}
+		}
+
+		&__slot-swatch {
+			border-radius: 50%;
+			width: 26px;
+			height: 26px;
+			border: 1px solid #8f8f8f;
+			box-shadow: inset 0 0 0 1px #fff;
+		}
+
+		&__slot-label {
+			font-size: 11px;
+			line-height: 12px;
+		}
+
+		&__palette {
+			display: grid;
+			grid-template-columns: repeat(10, 16px);
+			grid-auto-rows: 16px;
+			gap: 2px;
+			padding-top: 2px;
+		}
+
+		&__swatch {
+			border-radius: 50%;
+			@include m.swatch(16px);
+
+			&:hover {
+				border-color: #000;
+				box-shadow: inset 0 0 0 1px #fff;
+			}
+
+			&--empty {
+				background: transparent;
+			}
+		}
+
+		&__edit {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			gap: 2px;
+			width: 36px;
+			text-align: center;
+			min-height: 62px;
+			padding: 4px 2px;
+			border: 1px solid transparent;
+			border-radius: 2px;
+			font-size: 11px;
+			line-height: 12px;
+
+			&:hover {
+				@include m.rb-hover;
+			}
+		}
+
+		&__edit-wheel {
+			width: 26px;
+			height: 26px;
+			border-radius: 50%;
+			border: 1px solid #8f8f8f;
+			background: conic-gradient(
+				#ed1c24,
+				#fff200,
+				#22b14c,
+				#00a2e8,
+				#3f48cc,
+				#a349a4,
+				#ed1c24
+			);
+		}
+	}
+
+	.colors__slot-label,
+	.colors__edit > span:last-child {
+		display: none;
+	}
+	.colors {
+		align-items: center;
+		height: 100%;
+	}
+	.colors__slot {
+		min-height: 30px;
+		justify-content: center;
+	}
+	.colors__edit {
+		min-height: 40px;
+	}
+
+	.ribbon__tab--icon span {
+		display: none;
+	}
+	.ribbon__content > .ribbon-group[aria-label] .ribbon-split {
+		width: 54px;
+	}
+	.ribbon__content > .ribbon-group .ribbon-btn--small {
+		min-width: 24px;
+	}
+	.ribbon__content > .ribbon-group .ribbon-btn--small .ribbon-btn__label {
+		display: none;
+	}
+
+	@media (pointer: coarse) {
+		.ribbon__tab,
+		.ribbon__quick-button,
+		.ribbon-btn--icon-only,
+		.title-bar__qat-btn {
+			min-width: 36px;
+			min-height: 36px;
+		}
+		.ribbon__content {
+			height: 112px;
+		}
+	}
+
+	@media (max-width: 600px) {
+		.title-bar__qat-split > .title-bar__qat-btn--caret {
+			display: none;
+		}
+		[data-show-toolbar] span {
+			display: none;
+		}
+	}
+	@media (max-width: 480px) {
+		.title-bar__qat-split {
+			display: none;
+		}
+		.title-bar__qat {
+			padding-inline: 3px;
+		}
+	}
+
+	@media (max-width: 480px) {
+		.ribbon__tab-strip [data-feature="share"] {
+			display: none;
+		}
+	}
+
+	// Keep every group on the toolbar; narrow windows scroll the same expanded strip.
+	.ribbon__content .ribbon-split__label-row {
+		font-size: 0;
+	}
+
+	.image-tools {
+		display: flex;
+		align-items: center;
+		gap: 5px;
+		height: 100%;
+		padding: 4px;
+
+		&__column {
+			display: flex;
+			flex-direction: column;
+			justify-content: space-between;
+			gap: 8px;
+		}
+
+		&__transform {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			gap: 6px;
+			min-width: 38px;
+			height: 26px;
+			border-radius: 4px;
+
+			&:hover,
+			&[aria-expanded="true"] {
+				@include m.rb-hover;
+			}
+		}
+	}
+}

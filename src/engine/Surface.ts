@@ -1,4 +1,4 @@
-import { PAPER_COLOR } from "common/constant"
+import { EMPTY_RECT, EMPTY_SIZE, PAPER_COLOR } from "common/constant"
 import { readPixel } from "engine/raster"
 import { needsVirtual, viewWindow, wholeDocument } from "engine/virtual"
 import type {
@@ -24,9 +24,6 @@ interface SurfaceStore {
 	baseCtx: CanvasRenderingContext2D
 	previewCtx: CanvasRenderingContext2D
 }
-
-const EMPTY: Size = { width: 0, height: 0 }
-const NOWHERE: Rect = { x: 0, y: 0, w: 0, h: 0 }
 
 /**
  * it pins the surface to the CPU and costs well over a hundred megabytes on a
@@ -67,7 +64,7 @@ function blit(
 	box: Rect,
 	width: number,
 	height: number,
-): void {
+) {
 	target.clearRect(0, 0, width, height)
 	if (box.w <= 0 || box.h <= 0) return
 
@@ -82,8 +79,8 @@ export class Surface {
 	 * where the picture really lives, which is the dom canvas when direct
 	 */
 	private store: SurfaceStore | null = null
-	private docSize: Size = EMPTY
-	private overlayCss: Size = EMPTY
+	private docSize: Size = EMPTY_SIZE
+	private overlayCss: Size = EMPTY_SIZE
 	private scratch: CanvasRenderingContext2D | null = null
 	/**
 	 * the cursor last written, which keeps a pointer move off the dom
@@ -95,7 +92,7 @@ export class Surface {
 	 * what the viewport shows in image pixels, null until it reports
 	 */
 	private view: Rect | null = null
-	private window: Rect = NOWHERE
+	private window: Rect = EMPTY_RECT
 	/**
 	 * nothing reaches the picture without one
 	 */
@@ -106,7 +103,7 @@ export class Surface {
 	 * the recorded sizes are dropped, forcing the next resize to re-sync. that is
 	 * what makes a re-attach safe when react has replaced the canvas elements.
 	 */
-	attach(layers: SurfaceLayers): void {
+	attach(layers: SurfaceLayers) {
 		this.layers = layers
 		this.ctx = {
 			base: context2d(layers.base),
@@ -115,13 +112,13 @@ export class Surface {
 		}
 		this.store = null
 		this.virtual = false
-		this.docSize = EMPTY
-		this.overlayCss = EMPTY
-		this.window = NOWHERE
+		this.docSize = EMPTY_SIZE
+		this.overlayCss = EMPTY_SIZE
+		this.window = EMPTY_RECT
 		this.cursor = ""
 	}
 
-	detach(): void {
+	detach() {
 		this.cancelRepaint()
 		this.layers = null
 		this.ctx = null
@@ -174,7 +171,7 @@ export class Surface {
 	 * what the viewport shows, in image pixels, and the zoom it shows it at.
 	 * both decide how much of the picture the dom is asked to hold.
 	 */
-	setView(view: Rect, zoom: number): void {
+	setView(view: Rect, zoom: number) {
 		this.view = view
 		this.zoom = zoom
 		this.applyMode()
@@ -184,7 +181,7 @@ export class Surface {
 	/**
 	 * paints the window now if anything has touched the picture since the last
 	 */
-	flush(): void {
+	flush() {
 		if (this.stale) this.present()
 	}
 
@@ -192,7 +189,7 @@ export class Surface {
 	 * sizes the picture layers in image pixels, never scaled by devicePixelRatio.
 	 * old pixels stay anchored top-left and the new area comes out white, like Paint.
 	 */
-	resizeDocument({ height, width }: Size): void {
+	resizeDocument({ height, width }: Size) {
 		if (!this.layers) return
 		if (width === this.docSize.width && height === this.docSize.height) return
 
@@ -215,7 +212,7 @@ export class Surface {
 	 * swaps the whole bitmap for another picture, the document taking its size.
 	 * a crop or a rotate replaces what is there rather than growing the paper.
 	 */
-	replaceDocument(source: HTMLCanvasElement): void {
+	replaceDocument(source: HTMLCanvasElement) {
 		this.resizeLayers(source.width, source.height)
 		this.store?.baseCtx.drawImage(source, 0, 0)
 		this.present()
@@ -224,7 +221,7 @@ export class Surface {
 	/**
 	 * puts a whole saved bitmap back, which is how a size change undoes
 	 */
-	restoreDocument(data: ImageData): void {
+	restoreDocument(data: ImageData) {
 		this.resizeLayers(data.width, data.height)
 		this.store?.baseCtx.putImageData(data, 0, 0)
 		this.present()
@@ -240,7 +237,7 @@ export class Surface {
 	/**
 	 * a thumbnail has to follow the hand that is drawing
 	 */
-	drawInto(target: CanvasRenderingContext2D, box: Rect): void {
+	drawInto(target: CanvasRenderingContext2D, box: Rect) {
 		const { store } = this
 		if (!store || !this.docSize.width || !this.docSize.height) return
 
@@ -252,7 +249,7 @@ export class Surface {
 	 * its bitmap is device pixels while the transform lets callers keep drawing
 	 * in css pixels
 	 */
-	resizeOverlay({ height, width }: Size): void {
+	resizeOverlay({ height, width }: Size) {
 		const { ctx, layers } = this
 		if (!layers || !ctx) return
 
@@ -278,7 +275,7 @@ export class Surface {
 	/**
 	 * writes pixels back at an image-space position, replacing what was there
 	 */
-	writeRegion(data: ImageData, x: number, y: number): void {
+	writeRegion(data: ImageData, x: number, y: number) {
 		this.store?.baseCtx.putImageData(data, x, y)
 		this.present()
 	}
@@ -306,20 +303,20 @@ export class Surface {
 	 * css cursor over the drawing surface, above the one the tool sets. an
 	 * empty string hands it back, be that a drawn glyph or a crosshair.
 	 */
-	setCursor(value: string): void {
+	setCursor(value: string) {
 		if (value === this.cursor) return
 
 		this.cursor = value
 		if (this.layers) this.layers.preview.style.cursor = value
 	}
 
-	clearPreview(): void {
+	clearPreview() {
 		const { height, width } = this.docSize
 		this.store?.previewCtx.clearRect(0, 0, width, height)
 		this.present()
 	}
 
-	clearOverlay(): void {
+	clearOverlay() {
 		const { height, width } = this.overlayCss
 		this.ctx?.overlay.clearRect(0, 0, width, height)
 	}
@@ -327,7 +324,7 @@ export class Surface {
 	/**
 	 * bakes preview into base, which is how a stroke becomes permanent
 	 */
-	commitPreview(): void {
+	commitPreview() {
 		const { store } = this
 		if (!store) return
 
@@ -338,7 +335,7 @@ export class Surface {
 	/**
 	 * repaints the whole document white, dropping every committed pixel
 	 */
-	clearDocument(): void {
+	clearDocument() {
 		const { store } = this
 		const { height, width } = this.docSize
 		if (!store) return
@@ -352,7 +349,7 @@ export class Surface {
 	 * resizes the picture layers and lays fresh paper down. every pixel goes,
 	 * which is what leaves the caller a clean sheet to draw onto.
 	 */
-	private resizeLayers(width: number, height: number): void {
+	private resizeLayers(width: number, height: number) {
 		if (!this.layers) return
 
 		this.docSize = { width, height }
@@ -369,7 +366,7 @@ export class Surface {
 	 * picks between drawing into the dom and drawing through a window, and
 	 * lays the picture layers out for whichever it landed on.
 	 */
-	private applyMode(): void {
+	private applyMode() {
 		const { layers } = this
 		if (!layers) return
 
@@ -390,7 +387,7 @@ export class Surface {
 	/**
 	 * a zoom step must not wipe the canvas
 	 */
-	private buildStore(virtual: boolean): void {
+	private buildStore(virtual: boolean) {
 		const { layers } = this
 		if (!layers) return
 
@@ -428,7 +425,7 @@ export class Surface {
 	/**
 	 * the css box of the two picture layers, which the frame is measured in
 	 */
-	private placeWindow(): void {
+	private placeWindow() {
 		const { layers } = this
 		if (!layers) return
 
@@ -450,7 +447,7 @@ export class Surface {
 	 * copies the visible part onto the dom canvases. direct mode draws straight
 	 * into them and has nothing to copy.
 	 */
-	private present(): void {
+	private present() {
 		this.cancelRepaint()
 		this.stale = false
 
@@ -477,7 +474,7 @@ export class Surface {
 	 * the catch-all for pixels written outside a gesture, such as an undo or a
 	 * store-driven repaint. a stroke calls flush and does not wait for it.
 	 */
-	private scheduleRepaint(): void {
+	private scheduleRepaint() {
 		if (!this.virtual || this.repaint !== null) return
 
 		this.repaint = requestAnimationFrame(() => {
@@ -486,7 +483,7 @@ export class Surface {
 		})
 	}
 
-	private cancelRepaint(): void {
+	private cancelRepaint() {
 		if (this.repaint === null) return
 
 		cancelAnimationFrame(this.repaint)

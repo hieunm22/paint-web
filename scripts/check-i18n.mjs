@@ -1,7 +1,12 @@
 #!/usr/bin/env node
 
 import { readdirSync, readFileSync, statSync } from "node:fs"
-import { dirname, join, relative, resolve } from "node:path"
+import {
+	dirname,
+	join,
+	relative,
+	resolve,
+} from "node:path"
 import { fileURLToPath } from "node:url"
 import ts from "typescript"
 
@@ -22,7 +27,7 @@ const TEXT_PROPS = new Set([
 	"note",
 ])
 
-// the two gaps skip U+00D7 and U+00F7, which are maths signs, not letters
+// the two gaps skip U+00D7 and U+00F7, which are math signs, not letters
 const VIETNAMESE = /[À-ÖØ-öø-ỹ]/
 
 const KEY_SHAPE = /^[a-z][a-z0-9-]*\.[a-z0-9-]+\.[a-z0-9-]+$/

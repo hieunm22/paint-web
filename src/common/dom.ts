@@ -3,7 +3,7 @@ const EDITABLE = ["INPUT", "TEXTAREA", "SELECT"]
 /**
  * the tab itself goes full screen
  */
-export function toggleFullscreen(): void {
+export function toggleFullscreen() {
 	if (document.fullscreenElement) void document.exitFullscreen()
 	else void document.documentElement.requestFullscreen()
 }

@@ -7,25 +7,25 @@
 	background: var(--cv-backdrop);
 
 	&__corner {
-		background: #eef0f4;
-		border-right: 1px solid #9aa3b2;
-		border-bottom: 1px solid #9aa3b2;
+		background: var(--ruler-bg);
+		border-right: 1px solid var(--ruler-border);
+		border-bottom: 1px solid var(--ruler-border);
 	}
 
 	&__ruler {
-		background: #eef0f4;
+		background: var(--ruler-bg);
 		overflow: hidden;
 		position: relative;
-		color: #4a4a4a;
+		color: var(--ruler-ink);
 
 		&--h {
 			height: var(--ruler-size);
-			border-bottom: 1px solid #9aa3b2;
+			border-bottom: 1px solid var(--ruler-border);
 		}
 
 		&--v {
 			width: var(--ruler-size);
-			border-right: 1px solid #9aa3b2;
+			border-right: 1px solid var(--ruler-border);
 		}
 	}
 
@@ -303,8 +303,8 @@
 		cursor: move;
 		user-select: none;
 		touch-action: none;
-		background: linear-gradient(#fdfdfd, #ececec);
-		border-bottom: 1px solid #d5d5d5;
+		background: var(--ui-button-bg);
+		border-bottom: 1px solid var(--status-border);
 	}
 
 	&__thumbnail-body {
@@ -330,5 +330,11 @@
 @keyframes canvas-lasso-march {
 	to {
 		stroke-dashoffset: -8;
+	}
+}
+
+:where(html[data-ui-style="windows-11"]) {
+	.canvas {
+		min-width: 0;
 	}
 }

@@ -1,7 +1,5 @@
-import { PAPER_COLOR } from "common/constant"
+import { DEG, PAPER_COLOR } from "common/constant"
 import type { FlipAxis, Size, TransformSpec } from "types/engine.types"
-
-const DEGREES = Math.PI / 180
 
 /**
  * a detached canvas of the given size, which every transform writes into
@@ -48,7 +46,7 @@ export function rotateImage(
 
 	ctx.imageSmoothingEnabled = false
 	ctx.translate(width / 2, height / 2)
-	ctx.rotate(quarter * 90 * DEGREES)
+	ctx.rotate(quarter * 90 * DEG)
 	ctx.drawImage(source, -source.width / 2, -source.height / 2)
 	return canvas
 }
@@ -73,8 +71,8 @@ export function transformedSize(source: Size, spec: TransformSpec): Size {
 	const width = Math.max(1, source.width * spec.scaleX)
 	const height = Math.max(1, source.height * spec.scaleY)
 
-	const shearX = Math.tan(spec.skewH * DEGREES)
-	const shearY = Math.tan(spec.skewV * DEGREES)
+	const shearX = Math.tan(spec.skewH * DEG)
+	const shearY = Math.tan(spec.skewV * DEG)
 
 	return {
 		width: Math.ceil(width + Math.abs(shearX) * height),
@@ -95,8 +93,8 @@ export function transformImage(
 	const shrunk = halveDown(source, width, height)
 	const sx = width / shrunk.width
 	const sy = height / shrunk.height
-	const tx = Math.tan(spec.skewH * DEGREES)
-	const ty = Math.tan(spec.skewV * DEGREES)
+	const tx = Math.tan(spec.skewH * DEG)
+	const ty = Math.tan(spec.skewV * DEG)
 
 	const grown = transformedSize(source, spec)
 	const canvas = canvasOf(grown.width, grown.height)

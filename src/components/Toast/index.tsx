@@ -1,7 +1,7 @@
-import { useTranslation } from "react-i18next"
 import { Icon } from "components/Icon"
 import { useAppDispatch, useAppSelector } from "store/hooks"
 import { useToastTimeout } from "./hooks"
+import { translate as t } from "locales/translate"
 import { dismissToast } from "store/slices/uiSlice"
 import "./Toast.scss"
 
@@ -9,7 +9,6 @@ import "./Toast.scss"
  * transient notice above the status bar; the store holds the key, not the text
  */
 export function Toast() {
-	const { t } = useTranslation()
 	const dispatch = useAppDispatch()
 	const toast = useAppSelector(s => s.ui.toast)
 	useToastTimeout(toast)

@@ -20,7 +20,7 @@ export function currentLanguage(): Language {
 	return parseLanguage(i18next.language)
 }
 
-export function setLanguage(language: Language): void {
+export function setLanguage(language: Language) {
 	void i18next.changeLanguage(language)
 	document.documentElement.lang = language
 	writeSettings({ language })

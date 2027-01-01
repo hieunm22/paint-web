@@ -9,14 +9,17 @@ declare module "libheif-js/libheif-wasm/libheif-bundle.mjs" {
 	}
 
 	export interface HeifImage {
-		get_width(): number
-		get_height(): number
-		is_primary(): boolean
+		get_width: () => number
+		get_height: () => number
+		is_primary: () => boolean
 		/**
 		 * fills target with rgba pixels, or hands back null when decoding fails
 		 */
-		display(target: HeifPixels, done: (result: HeifPixels | null) => void): void
-		free(): void
+		display: (
+			target: HeifPixels,
+			done: (result: HeifPixels | null) => void,
+		) => void
+		free: () => void
 	}
 
 	export class HeifDecoder {

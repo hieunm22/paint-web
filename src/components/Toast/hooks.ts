@@ -10,7 +10,7 @@ const LINGER = 6000
 /**
  * the same key twice in a row restarts the clock, which re-renders the notice
  */
-export function useToastTimeout(toast: string | null): void {
+export function useToastTimeout(toast: string | null) {
 	const dispatch = useAppDispatch()
 
 	useEffect(() => {

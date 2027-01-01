@@ -1,8 +1,8 @@
-import { useTranslation } from "react-i18next"
 import { TOOLS as IMPLEMENTED } from "engine/tools/registry"
 import { IconButton } from "components/RibbonButton/components"
 import { RibbonGroup } from "components/RibbonGroup"
 import { useAppDispatch, useAppSelector } from "store/hooks"
+import { translate as t } from "locales/translate"
 import { setTool } from "store/slices/toolSlice"
 import type { IconName } from "types/components.types"
 import type { ToolId } from "types/store.types"
@@ -60,7 +60,6 @@ const TOOLS: ToolDef[] = [
  * 3x2 tool grid. a tool with no entry in the engine registry stays disabled
  */
 export function ToolsGroup() {
-	const { t } = useTranslation()
 	const dispatch = useAppDispatch()
 	const active = useAppSelector(s => s.tool.active)
 

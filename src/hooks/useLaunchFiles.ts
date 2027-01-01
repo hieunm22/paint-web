@@ -1,6 +1,20 @@
 import { useEffect } from "react"
 import { useFileCommands } from "hooks/useFileCommands"
-import type { LaunchWindow } from "types/common.types"
+
+/**
+ * the files an installed app was opened with, which lib.dom does not declare
+ */
+interface LaunchParams {
+	files: FileSystemFileHandle[]
+}
+
+interface LaunchQueue {
+	setConsumer: (consumer: (params: LaunchParams) => void) => void
+}
+
+interface LaunchWindow {
+	launchQueue?: LaunchQueue
+}
 
 /**
  * the file arrives as a handle through the launch queue rather than through a picker

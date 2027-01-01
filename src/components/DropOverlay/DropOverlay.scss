@@ -21,3 +21,9 @@
 		font-size: var(--font-ui-size);
 	}
 }
+
+:where(html[data-ui-style="windows-11"]) {
+	.drop-overlay__frame {
+		border-color: var(--accent);
+	}
+}

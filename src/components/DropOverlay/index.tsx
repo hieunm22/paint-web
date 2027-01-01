@@ -1,6 +1,6 @@
-import { useTranslation } from "react-i18next"
 import { Icon } from "components/Icon"
 import { useAppSelector } from "store/hooks"
+import { translate as t } from "locales/translate"
 import "./DropOverlay.scss"
 
 /**
@@ -8,7 +8,6 @@ import "./DropOverlay.scss"
  * the drop has to reach the window listener underneath
  */
 export function DropOverlay() {
-	const { t } = useTranslation()
 	const dragging = useAppSelector(s => s.ui.draggingFile)
 
 	if (!dragging) return null

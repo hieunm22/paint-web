@@ -18,10 +18,14 @@ export function formatZoomPercent(zoom: number): string {
 }
 
 /**
- * slider position for a zoom factor; falls back to the first step when off-scale
+ * slider position nearest to the current zoom, including a fitted zoom factor
  */
 export function zoomStepIndex(zoom: number, steps: readonly number[]): number {
-	return Math.max(0, steps.indexOf(zoom))
+	return steps.reduce((nearest, value, index) => {
+		return Math.abs(value - zoom) < Math.abs(steps[nearest] - zoom)
+			? index
+			: nearest
+	}, 0)
 }
 
 export function selectionBox(): Rect | null {

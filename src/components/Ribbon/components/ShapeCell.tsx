@@ -1,7 +1,7 @@
 import classnames from "classnames"
-import { useTranslation } from "react-i18next"
 import { SHAPE_LABEL_KEYS } from "common/constant"
 import { ShapeIcon } from "components/ShapeIcon"
+import { translate as t } from "locales/translate"
 import type { ShapeKind } from "types/store.types"
 
 interface ShapeCellProps {
@@ -21,7 +21,6 @@ export function ShapeCell({
 
 	onPick,
 }: ShapeCellProps) {
-	const { t } = useTranslation()
 	const label = t(SHAPE_LABEL_KEYS[kind])
 	const cls = classnames("shape-gallery__cell", {
 		"shape-gallery__cell--selected": selected,

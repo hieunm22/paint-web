@@ -1,12 +1,7 @@
 import { useRef } from "react"
 import { createPortal } from "react-dom"
-import { useTranslation } from "react-i18next"
 import { SHAPE_ORDER } from "common/constant"
 import { TOOLS as IMPLEMENTED } from "engine/tools/registry"
-import {
-	SHAPE_GALLERY_COLS,
-	SHAPE_GALLERY_VISIBLE_ROWS,
-} from "../constant"
 import { Icon } from "components/Icon"
 import { RibbonGroup } from "components/RibbonGroup"
 import { ShapeCell } from "./ShapeCell"
@@ -14,6 +9,7 @@ import { StrokeMenuButton } from "./StrokeMenuButton"
 import { shapeHasInterior } from "../common"
 import { useAppDispatch, useAppSelector } from "store/hooks"
 import { useGalleryBox, useShapeGalleryScroll } from "../hooks"
+import { translate as t } from "locales/translate"
 import { setFill, setOutline, setShape } from "store/slices/toolSlice"
 import { closeMenu, toggleMenu } from "store/slices/uiSlice"
 import type { ShapeKind } from "types/store.types"
@@ -21,18 +17,9 @@ import type { ShapeKind } from "types/store.types"
 const SHAPE_GALLERY_ROW_HEIGHT = 23
 
 /**
- * three rows in their padding and border, less the gap the last row lacks
- */
-const SHAPE_GALLERY_HEIGHT =
-	SHAPE_GALLERY_VISIBLE_ROWS * SHAPE_GALLERY_ROW_HEIGHT + 3
-
-const SHAPE_GRID_COLUMNS = `repeat(${SHAPE_GALLERY_COLS}, 26px)`
-
-/**
  * 23-shape gallery that scrolls by row, plus the Outline and Fill menus
  */
 export function ShapesGroup() {
-	const { t } = useTranslation()
 	const dispatch = useAppDispatch()
 	const {
 		active,
@@ -58,15 +45,10 @@ export function ShapesGroup() {
 	return (
 		<RibbonGroup label={t("ribbon.shapes.label")}>
 			<div className="shape-gallery">
-				<div
-					ref={stripRef}
-					className="shape-gallery__viewport"
-					style={{ height: SHAPE_GALLERY_HEIGHT }}
-				>
+				<div ref={stripRef} className="shape-gallery__viewport">
 					<div
 						className="shape-gallery__grid"
 						style={{
-							gridTemplateColumns: SHAPE_GRID_COLUMNS,
 							transform: `translateY(${-scroll.row * SHAPE_GALLERY_ROW_HEIGHT}px)`,
 						}}
 					>
@@ -126,12 +108,7 @@ export function ShapesGroup() {
 							data-menu-root
 							data-keytip-layer="menu"
 							data-keytip-auto
-							style={{
-								top: box.top,
-								left: box.left,
-								width: box.width,
-								gridTemplateColumns: SHAPE_GRID_COLUMNS,
-							}}
+							style={{ top: box.top, left: box.left, width: box.width }}
 						>
 							{SHAPE_ORDER.map(kind => (
 								<ShapeCell

@@ -1,4 +1,9 @@
-import { BOX_CURSORS, MOVE_CURSOR } from "common/constant"
+import {
+	BOX_CURSORS,
+	EMPTY_RECT,
+	MOVE_CURSOR,
+	ORIGIN,
+} from "common/constant"
 import {
 	boundsOfPoints,
 	boxHandles,
@@ -10,18 +15,18 @@ import {
 } from "engine/geometry"
 import { reportSelectionBox } from "engine/overlay"
 import { buildPolygonPath } from "engine/shapes"
-import { translate } from "locales/translate"
-import type { Modifiers, Tool, ToolContext } from "types/engine.types"
+import type {
+	HistoryLabel,
+	Modifiers,
+	Tool,
+	ToolContext,
+} from "types/engine.types"
 import type {
 	Point,
 	Rect,
 	SelectionKind,
 	ToolId,
 } from "types/store.types"
-
-const ORIGIN: Point = { x: 0, y: 0 }
-
-const NO_BOX: Rect = { x: 0, y: 0, w: 0, h: 0 }
 
 /**
  * a marquee this small is a click, which drops the selection instead
@@ -47,8 +52,8 @@ export class SelectTool implements Tool {
 		this.id = id
 	}
 
-	get label(): string {
-		return translate(this.historyLabel)
+	get label(): HistoryLabel {
+		return { key: this.historyLabel }
 	}
 
 	private mode: Mode = null
@@ -58,14 +63,14 @@ export class SelectTool implements Tool {
 	/**
 	 * the box a handle drag started from, and which handle it grabbed
 	 */
-	private origin: Rect = NO_BOX
+	private origin: Rect = EMPTY_RECT
 	private grip = 0
 
 	private get kind(): SelectionKind {
 		return this.id === "select-free" ? "free" : "rect"
 	}
 
-	begin(pt: Point, mods: Modifiers, ctx: ToolContext): void {
+	begin(pt: Point, mods: Modifiers, ctx: ToolContext) {
 		const at = clampPoint(pt, ctx.doc)
 		const selection = ctx.selection
 
@@ -76,7 +81,7 @@ export class SelectTool implements Tool {
 			this.historyLabel = "history.label.resize-selection"
 			this.grip = grip
 			selection.lift(ctx, true)
-			this.origin = selection.bounds ?? NO_BOX
+			this.origin = selection.bounds ?? EMPTY_RECT
 			selection.draw(ctx)
 			return
 		}
@@ -105,7 +110,7 @@ export class SelectTool implements Tool {
 		reportSelectionBox(null)
 	}
 
-	update(pts: Point[], mods: Modifiers, ctx: ToolContext): void {
+	update(pts: Point[], mods: Modifiers, ctx: ToolContext) {
 		const last = pts[pts.length - 1]
 		if (!last) return
 
@@ -137,7 +142,7 @@ export class SelectTool implements Tool {
 		reportSelectionBox(rectFromPoints(this.anchor, at), null, false)
 	}
 
-	end(pt: Point, _mods: Modifiers, ctx: ToolContext): void {
+	end(pt: Point, _mods: Modifiers, ctx: ToolContext) {
 		const mode = this.mode
 		this.mode = null
 		if (mode !== "marquee") return
@@ -202,27 +207,27 @@ export class SelectTool implements Tool {
 	/**
 	 * a live color 2 or transparency change re-shades the floating pixels
 	 */
-	repaint(ctx: ToolContext): void {
+	repaint(ctx: ToolContext) {
 		ctx.selection.refresh(ctx)
 	}
 
 	/**
 	 * dropping the pixels ends the selection, the way clicking away does
 	 */
-	commit(ctx: ToolContext): void {
+	commit(ctx: ToolContext) {
 		ctx.selection.commit(ctx)
 		ctx.selection.clear()
 		reportSelectionBox(null)
 	}
 
-	cancel(ctx: ToolContext): void {
+	cancel(ctx: ToolContext) {
 		this.mode = null
 		ctx.selection.clear()
 		ctx.surface.clearPreview()
 		reportSelectionBox(null)
 	}
 
-	private drawLasso(ctx: ToolContext): void {
+	private drawLasso(ctx: ToolContext) {
 		const { preview } = ctx
 		ctx.surface.clearPreview()
 		preview.save()

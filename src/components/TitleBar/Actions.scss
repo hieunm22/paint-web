@@ -1,0 +1,20 @@
+.title-bar__actions {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 0 8px;
+	flex-shrink: 0;
+
+	> .title-bar__qat-btn {
+		width: 28px;
+		height: 28px;
+		flex-shrink: 0;
+	}
+
+	@media (pointer: coarse) {
+		> .title-bar__qat-btn {
+			min-width: 36px;
+			min-height: 36px;
+		}
+	}
+}

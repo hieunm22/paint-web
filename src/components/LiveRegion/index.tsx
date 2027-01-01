@@ -1,13 +1,12 @@
 import { useSyncExternalStore } from "react"
-import { useTranslation } from "react-i18next"
 import { getAnnouncement, subscribeAnnouncement } from "engine/announce"
+import { translate as t } from "locales/translate"
 import "./LiveRegion.scss"
 
 /**
  * reads out what the picture just did, which a canvas cannot say for itself
  */
 export function LiveRegion() {
-	const { t } = useTranslation()
 	const message = useSyncExternalStore(subscribeAnnouncement, getAnnouncement)
 
 	return (

@@ -1,7 +1,8 @@
-import { StrictMode } from "react"
+import { StrictMode, Suspense } from "react"
 import { createRoot } from "react-dom/client"
 import { Provider } from "react-redux"
 import { registerServiceWorker } from "common/pwa"
+import { readSettings } from "common/settings"
 import "locales/i18n"
 import App from "./App"
 import { store } from "store"
@@ -12,12 +13,16 @@ import "@fortawesome/fontawesome-free/css/fontawesome.css"
 import "@fortawesome/fontawesome-free/css/solid.css"
 import "@fortawesome/fontawesome-free/css/regular.css"
 
+document.documentElement.dataset.uiStyle = readSettings().uiStyle
+
 registerServiceWorker()
 
 createRoot(document.getElementById("root")!).render(
 	<StrictMode>
 		<Provider store={store}>
-			<App />
+			<Suspense fallback={null}>
+				<App />
+			</Suspense>
 		</Provider>
 	</StrictMode>,
 )

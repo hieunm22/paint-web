@@ -1,15 +1,14 @@
-import { useTranslation } from "react-i18next"
 import { Dialog } from "./Dialog"
 import { useFileCommands } from "hooks/useFileCommands"
 import { useAppDispatch } from "store/hooks"
 import { useCamera } from "../hooks"
+import { translate as t } from "locales/translate"
 import { closeDialog, showToast } from "store/slices/uiSlice"
 
 /**
  * one frame of the live stream becomes the document
  */
 export function CameraDialog() {
-	const { t } = useTranslation()
 	const dispatch = useAppDispatch()
 	const files = useFileCommands()
 	const camera = useCamera(blob => {

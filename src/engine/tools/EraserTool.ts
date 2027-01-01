@@ -1,13 +1,16 @@
+import { ORIGIN } from "common/constant"
 import { hexToRgba } from "engine/color"
 import { clampRect, constrainToAxis, segmentBounds } from "engine/geometry"
 import { bresenham, stampReplace } from "engine/raster"
 import { stampSegment } from "engine/tools/common"
 import { drawSquareCursor } from "engine/tools/cursorArt"
-import { translate } from "locales/translate"
-import type { Modifiers, Tool, ToolContext } from "types/engine.types"
+import type {
+	HistoryLabel,
+	Modifiers,
+	Tool,
+	ToolContext,
+} from "types/engine.types"
 import type { Point } from "types/store.types"
-
-const ORIGIN: Point = { x: 0, y: 0 }
 
 /**
  * erasing in Paint paints color 2, it does not cut a hole. the right button
@@ -16,19 +19,19 @@ const ORIGIN: Point = { x: 0, y: 0 }
 export class EraserTool implements Tool {
 	readonly id = "eraser"
 
-	get label(): string {
-		return translate("history.label.eraser")
+	get label(): HistoryLabel {
+		return { key: "history.label.eraser" }
 	}
 	private origin: Point = ORIGIN
 	private last: Point = ORIGIN
 
-	begin(pt: Point, mods: Modifiers, ctx: ToolContext): void {
+	begin(pt: Point, mods: Modifiers, ctx: ToolContext) {
 		this.origin = pt
 		this.last = pt
 		this.paint(pt, pt, mods, ctx)
 	}
 
-	update(pts: Point[], mods: Modifiers, ctx: ToolContext): void {
+	update(pts: Point[], mods: Modifiers, ctx: ToolContext) {
 		for (const raw of pts) {
 			const pt = mods.shift ? constrainToAxis(this.origin, raw) : raw
 			this.paint(this.last, pt, mods, ctx)
@@ -36,7 +39,7 @@ export class EraserTool implements Tool {
 		}
 	}
 
-	private paint(a: Point, b: Point, mods: Modifiers, ctx: ToolContext): void {
+	private paint(a: Point, b: Point, mods: Modifiers, ctx: ToolContext) {
 		if (!mods.secondary) {
 			stampSegment(ctx, a, b, ctx.color2)
 			return
@@ -58,7 +61,7 @@ export class EraserTool implements Tool {
 		ctx.surface.writeRegion(region, dirty.x, dirty.y)
 	}
 
-	paintOverlay(screen: Point, ctx: ToolContext): void {
+	paintOverlay(screen: Point, ctx: ToolContext) {
 		drawSquareCursor(ctx.overlay, screen, Math.max(1, ctx.size * ctx.zoom))
 	}
 }

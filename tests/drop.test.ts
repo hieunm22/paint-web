@@ -90,3 +90,25 @@ test("a drop of several pictures opens the first and says so", async ({
 	)
 	await expect(documentSize(page)).toHaveText("40 x 25px")
 })
+
+test("dropping on a disabled control keeps the current document", async ({
+	page,
+}) => {
+	await openApp(page)
+	await dragFile(page, "image", ["dragenter"])
+	await page
+		.locator(".ribbon__content button:disabled")
+		.first()
+		.evaluate(element => {
+			const host = window as unknown as Record<string, unknown>
+			element.dispatchEvent(
+				new DragEvent("drop", {
+					bubbles: true,
+					cancelable: true,
+					dataTransfer: host.dropData as DataTransfer,
+				}),
+			)
+		})
+	await expect(page.locator(".drop-overlay")).toBeHidden()
+	await expect(documentSize(page)).toHaveText("1152 x 648px")
+})

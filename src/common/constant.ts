@@ -1,19 +1,39 @@
+import type {
+	FontStyleId,
+	IconName,
+	PrintMenuRow,
+} from "types/components.types"
 import type { BrushSpec, Size } from "types/engine.types"
 import type { Language } from "types/locales.types"
 import type {
 	BrushKind,
+	BrushSize,
 	ImageFormat,
 	Point,
 	PrintSetup,
 	QatItemId,
+	Rect,
 	Settings,
 	ShapeKind,
+	StrokeStyle,
 	ViewToggles,
 } from "types/store.types"
 
 interface LanguageDef {
 	id: Language
 	labelKey: string
+}
+
+interface StrokeStyleDef {
+	id: StrokeStyle
+	labelKey: string
+}
+
+interface FontStyleDef {
+	id: FontStyleId
+	icon: IconName
+	labelKey: string
+	keyTip: string
 }
 
 /**
@@ -107,6 +127,8 @@ export const CAN_SAVE_IN_PLACE =
 export const DEFAULT_DOCUMENT: Size = { width: 1152, height: 648 }
 
 export const SETTINGS_DEFAULT: Settings = {
+	uiStyle: "windows-10",
+	theme: "system",
 	language: FALLBACK_LANGUAGE,
 	qat: QAT_DEFAULT,
 	pageSize: DEFAULT_DOCUMENT,
@@ -228,3 +250,123 @@ export const BRUSH_SPECS: Record<BrushKind, BrushSpec> = {
 }
 
 export const SPRAY_INTERVAL_MS = 16
+
+/**
+ * Paint offers only these 4 sizes
+ */
+export const BRUSH_SIZES: BrushSize[] = [1, 3, 5, 8]
+
+/**
+ * shared by the Outline and Fill menus
+ */
+export const STROKE_STYLES: StrokeStyleDef[] = [
+	{ id: "none", labelKey: "ribbon.stroke.none" },
+	{ id: "solid", labelKey: "ribbon.stroke.solid" },
+	{ id: "crayon", labelKey: "ribbon.stroke.crayon" },
+	{ id: "marker", labelKey: "ribbon.stroke.marker" },
+	{ id: "oil", labelKey: "ribbon.stroke.oil" },
+	{ id: "natural-pencil", labelKey: "ribbon.stroke.natural-pencil" },
+	{ id: "watercolor", labelKey: "ribbon.stroke.watercolor" },
+]
+
+/**
+ * the point sizes Paint's size box offers
+ */
+export const FONT_SIZES = [
+	8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 36, 48, 72,
+]
+
+/**
+ * the 4 character styles, each a toggle of its own
+ */
+export const FONT_STYLES: FontStyleDef[] = [
+	{
+		id: "bold",
+		icon: "bold",
+		labelKey: "ribbon.font.bold",
+		keyTip: "B",
+	},
+	{
+		id: "italic",
+		icon: "italic",
+		labelKey: "ribbon.font.italic",
+		keyTip: "I",
+	},
+	{
+		id: "underline",
+		icon: "underline",
+		labelKey: "ribbon.font.underline",
+		keyTip: "U",
+	},
+	{
+		id: "strikethrough",
+		icon: "strikethrough",
+		labelKey: "ribbon.font.strikethrough",
+		keyTip: "S",
+	},
+]
+
+/**
+ * which way each arrow walks the toolbar; every other key is left alone
+ */
+export const ARROW_STEPS: Record<string, number | undefined> = {
+	ArrowRight: 1,
+	ArrowLeft: -1,
+}
+
+/**
+ * gap kept between a menu or dialog and the viewport edge
+ */
+export const EDGE_GAP = 4
+
+/**
+ * radians in one degree
+ */
+export const DEG = Math.PI / 180
+
+export const ORIGIN: Point = { x: 0, y: 0 }
+
+export const EMPTY_SIZE: Size = { width: 0, height: 0 }
+
+export const EMPTY_RECT: Rect = { x: 0, y: 0, w: 0, h: 0 }
+
+/**
+ * the Print flyout, in the order Paint lists it
+ */
+export const PRINT_MENU_ROWS: PrintMenuRow[] = [
+	{
+		labelKey: "filemenu.print.print",
+		icon: "print",
+		shortcutKey: "shortcut.file.print",
+	},
+	{
+		labelKey: "filemenu.print.page-setup",
+		icon: "pageSetup",
+		dialog: "page-setup",
+	},
+	{
+		labelKey: "filemenu.print.preview",
+		icon: "magnifier",
+		dialog: "print-preview",
+	},
+]
+
+/**
+ * the 4 formats Save as offers in one click; the rest go via the dialog
+ */
+export const QUICK_SAVE_FORMATS: ImageFormat[] = ["png", "jpeg", "bmp", "gif"]
+
+/**
+ * menu id the Save as flyout is registered under
+ */
+export const SAVE_AS_MENU = "file-save-as"
+
+/**
+ * menu id the Print flyout is registered under
+ */
+export const PRINT_MENU = "file-print"
+
+/**
+ * the panel's own heading, which the recents list comes back under
+ */
+export const RECENT_TITLE_KEY = "filemenu.recent.title"

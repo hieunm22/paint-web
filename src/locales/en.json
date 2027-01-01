@@ -36,6 +36,7 @@
 			"rotate-right": "Rotate right 90°",
 			"rotate-left": "Rotate left 90°",
 			"rotate-180": "Rotate 180°",
+			"flip": "Flip",
 			"flip-vertical": "Flip vertical",
 			"flip-horizontal": "Flip horizontal"
 		},
@@ -104,7 +105,10 @@
 		"size": {
 			"label": "Size",
 			"value": "{0}px",
-			"tooltip": "Size ({0}px) - {1} / {2}"
+			"tooltip": "Size ({0}px) - {1} / {2}",
+			"level-value": "Size level {0}",
+			"shape-tooltip": "Line width {0}px - {1} / {2}",
+			"shape-value": "{0}px"
 		},
 		"colors": {
 			"label": "Colors",
@@ -274,7 +278,7 @@
 		},
 		"about": {
 			"title": "About Paint web",
-			"app-name": "Paint web 0.1.0",
+			"app-name": "Paint web 2.0.0",
 			"body": "An independent browser-based drawing app for learning and experimentation. It runs entirely on your device.",
 			"disclaimer": "Paint web is an independent personal project. It is not affiliated with, endorsed by, or sponsored by Microsoft. Microsoft and Paint are trademarks of Microsoft Corporation. No Microsoft code, artwork, icons, sounds, or other proprietary assets are used.",
 			"intro-link": "Read the public introduction"
@@ -380,6 +384,15 @@
 			"hint-gif": "GIF is quantised to 256 colors with 1-bit alpha.",
 			"hint-webp": "WEBP keeps alpha; Safari 16 and later.",
 			"hint-ico": "ICO holds one PNG of at most 256 pixels a side: a larger picture is scaled down to fit."
+		},
+		"settings": {
+			"language-hint": "Changes apply immediately and are remembered on this device.",
+			"theme-hint": "Choose light, dark, or follow your system settings.",
+			"ui-style-label": "App interface",
+			"ui-style-hint": "Switch interfaces without losing your current work.",
+			"ui-style-error": "Could not change the interface. Please try again.",
+			"ui-style-win-10": "Windows 10",
+			"ui-style-win-11": "Windows 11"
 		}
 	},
 	"document": {
@@ -454,6 +467,84 @@
 			"canvas": "Canvas size",
 			"monochrome": "Black and white",
 			"text": "Text"
+		}
+	},
+	"shell": {
+		"menu": {
+			"label": "Application menu",
+			"edit": "Edit",
+			"settings": "Settings"
+		},
+		"theme": {
+			"label": "App theme",
+			"light": "Light",
+			"dark": "Dark",
+			"system": "System setting"
+		},
+		"window": {
+			"minimize": "Minimize (unavailable)"
+		},
+		"toolbar": {
+			"label": "Command bar",
+			"quick-actions": "Quick actions",
+			"show": "Show toolbar",
+			"pin": "Pin toolbar",
+			"auto-hide": "Automatically hide toolbar",
+			"always-show": "Always show toolbar"
+		},
+		"history": {
+			"undo": "Undo history",
+			"redo": "Redo history"
+		},
+		"feature": {
+			"unavailable": "Not supported yet",
+			"account": "Account",
+			"copilot": "Copilot",
+			"cocreator": "Cocreator",
+			"image-creator": "Image Creator",
+			"remove-background": "Remove background",
+			"sticker-generator": "Sticker generator",
+			"stickers": "Stickers",
+			"recent": "Recent",
+			"collection": "Collection",
+			"layers": "Layers",
+			"object-select": "Object select",
+			"opacity": "Opacity"
+		},
+		"file": {
+			"import": "Import to canvas",
+			"back": "Back to File menu",
+			"from-file": "From file",
+			"project": "Save as project",
+			"wallpaper": "Set as desktop background"
+		},
+		"selection": {
+			"label": "Selection"
+		},
+		"size": {
+			"label": "Size level"
+		},
+		"zoom": {
+			"custom": "Custom zoom (unavailable)",
+			"fit": "Fit to window",
+			"presets": "Zoom percentage"
+		},
+		"text": {
+			"alignment": "Text alignment",
+			"alignLeft": "Align left",
+			"alignCenter": "Align center",
+			"alignRight": "Align right"
+		},
+		"layers": {
+			"current": "Current image",
+			"unavailable": "Layers are not supported yet",
+			"add": "Add layer",
+			"delete": "Delete layer",
+			"reorder": "Reorder layers",
+			"visibility": "Show or hide layer",
+			"duplicate": "Duplicate layer",
+			"merge": "Merge layers",
+			"background": "Background"
 		}
 	}
 }

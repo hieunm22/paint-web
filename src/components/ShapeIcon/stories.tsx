@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { useTranslation } from "react-i18next"
 import { SHAPE_LABEL_KEYS, SHAPE_ORDER } from "common/constant"
 import { ShapeIcon } from "components/ShapeIcon"
+import { translate as t } from "locales/translate"
 
 const meta = {
 	title: "Components/ShapeIcon",
@@ -22,7 +22,7 @@ export const Default: StoryObj<typeof meta> = {}
  */
 export const Disabled: StoryObj<typeof meta> = {
 	render: args => (
-		<span style={{ color: "#a0a0a0" }}>
+		<span className="sb__disabled">
 			<ShapeIcon {...args} />
 		</span>
 	),
@@ -36,17 +36,13 @@ export const Gallery: StoryObj<typeof meta> = {
 	render: () => <ShapeGallery />,
 }
 
-function ShapeGallery() {
-	const { t } = useTranslation()
-
-	return (
-		<div className="sb__grid">
-			{SHAPE_ORDER.map(kind => (
-				<div key={kind} className="sb__cell">
-					<ShapeIcon kind={kind} size={32} />
-					<span>{t(SHAPE_LABEL_KEYS[kind])}</span>
-				</div>
-			))}
-		</div>
-	)
-}
+const ShapeGallery = () => (
+	<div className="sb__grid">
+		{SHAPE_ORDER.map(kind => (
+			<div key={kind} className="sb__cell">
+				<ShapeIcon kind={kind} size={32} />
+				<span>{t(SHAPE_LABEL_KEYS[kind])}</span>
+			</div>
+		))}
+	</div>
+)

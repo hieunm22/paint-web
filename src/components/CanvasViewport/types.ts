@@ -12,7 +12,7 @@ export type HandlePosition = "e" | "s" | "se"
 export type RulerOrientation = "h" | "v"
 
 /**
- * the four corners of the thumbnail a drag may take hold of
+ * the 4 corners of the thumbnail a drag may take hold of
  */
 export type ThumbnailCorner = "ne" | "nw" | "se" | "sw"
 

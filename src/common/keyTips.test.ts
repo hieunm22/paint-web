@@ -10,7 +10,7 @@ const RIBBON = { left: 0, top: 0, right: 800, bottom: 90 }
 
 describe("keyTipLetters", () => {
 	it("drops marks, spaces and punctuation", () => {
-		expect(keyTipLetters("Xoay phải 90°")).toBe("XOAYPHAI90")
+		expect(keyTipLetters("Xoay phải 90\u00b0")).toBe("XOAYPHAI90")
 		expect(keyTipLetters("Đảo vùng chọn")).toBe("DAOVUNGCHON")
 		expect(keyTipLetters("Paste from...")).toBe("PASTEFROM")
 	})

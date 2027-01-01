@@ -1,26 +1,20 @@
 import classnames from "classnames"
-import { useTranslation } from "react-i18next"
+import { BRUSH_SIZES } from "common/constant"
 import Menu from "components/Menu"
 import { MenuAnchor } from "components/Menu/components"
 import { LargeButton } from "components/RibbonButton/components"
 import { RibbonGroup } from "components/RibbonGroup"
 import { shortcutText } from "locales/common"
 import { useAppDispatch, useAppSelector } from "store/hooks"
+import { translate as t } from "locales/translate"
 import { setSize } from "store/slices/toolSlice"
 import { toggleMenu } from "store/slices/uiSlice"
-import type { BrushSize } from "types/store.types"
-
-/**
- * Paint offers only these four sizes
- */
-const SIZES: BrushSize[] = [1, 3, 5, 8]
 
 /**
  * Size has no action of its own, every click opens the menu. the menu renders
  * real 1, 3, 5 and 8 px rules
  */
 export function SizeGroup() {
-	const { t } = useTranslation()
 	const dispatch = useAppDispatch()
 	const size = useAppSelector(s => s.tool.size)
 	const open = useAppSelector(s => s.ui.openMenu) === "size"
@@ -40,12 +34,8 @@ export function SizeGroup() {
 					keyTip="SZ"
 					iconNode={
 						<div className="size-preview">
-							{SIZES.map(s => (
-								<div
-									key={s}
-									className="size-line"
-									style={{ height: s, width: 28 }}
-								/>
+							{BRUSH_SIZES.map(s => (
+								<div key={s} className="size-line" style={{ height: s }} />
 							))}
 						</div>
 					}
@@ -53,7 +43,7 @@ export function SizeGroup() {
 				/>
 				{open && (
 					<Menu width={96}>
-						{SIZES.map(s => {
+						{BRUSH_SIZES.map(s => {
 							const cls = classnames("size-menu__item", {
 								"size-menu__item--selected": size === s,
 							})
@@ -68,7 +58,7 @@ export function SizeGroup() {
 									aria-checked={size === s}
 									onClick={() => dispatch(setSize(s))}
 								>
-									<div className="size-line" style={{ height: s, width: 70 }} />
+									<div className="size-line" style={{ height: s }} />
 								</button>
 							)
 						})}

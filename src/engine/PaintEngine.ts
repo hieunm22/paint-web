@@ -1,4 +1,4 @@
-import { MAX_DIMENSION } from "common/constant"
+import { EMPTY_SIZE, MAX_DIMENSION } from "common/constant"
 import { TOOLS } from "engine/tools/registry"
 import { announce } from "engine/announce"
 import { fitsCanvas } from "engine/canvasLimit"
@@ -15,7 +15,6 @@ import {
 	transformedSize,
 	transformImage,
 } from "engine/transform"
-import { translate } from "locales/translate"
 import { store } from "store"
 import { historyChanged } from "store/actions"
 import { setDirty, setDocSize, setMonochrome } from "store/slices/docSlice"
@@ -24,6 +23,7 @@ import { setTool } from "store/slices/toolSlice"
 import { showToast } from "store/slices/uiSlice"
 import type {
 	FlipAxis,
+	HistoryLabel,
 	ImageRecipe,
 	Modifiers,
 	Size,
@@ -34,8 +34,6 @@ import type {
 	TransformSpec,
 } from "types/engine.types"
 import type { Point, Rect } from "types/store.types"
-
-const EMPTY: Size = { width: 0, height: 0 }
 
 /**
  * a paste lands in the top left corner of the paper, whatever is in view
@@ -96,8 +94,8 @@ class PaintEngine {
 	/**
 	 * names the step a held object will push, where the tool's name is wrong
 	 */
-	private heldLabel: string | null = null
-	private docSize: Size = EMPTY
+	private heldLabel: HistoryLabel | null = null
+	private docSize: Size = EMPTY_SIZE
 	private secondary = false
 	private overlayPainted = false
 	private busy = false
@@ -111,17 +109,17 @@ class PaintEngine {
 		return this.active !== null
 	}
 
-	attach(layers: SurfaceLayers): void {
+	attach(layers: SurfaceLayers) {
 		this.surface.attach(layers)
 	}
 
-	detach(): void {
+	detach() {
 		this.cancel()
 		this.discardHeld()
 		this.surface.detach()
 	}
 
-	resizeDocument(size: Size): void {
+	resizeDocument(size: Size) {
 		this.surface.resizeDocument(size)
 		const same =
 			size.width === this.docSize.width && size.height === this.docSize.height
@@ -136,7 +134,7 @@ class PaintEngine {
 	 * replaces the document with a decoded file. the tile grid and every step
 	 * on the stack belong to the picture that just went away
 	 */
-	loadImage(bitmap: ImageBitmap): void {
+	loadImage(bitmap: ImageBitmap) {
 		const size = { width: bitmap.width, height: bitmap.height }
 		this.cancel()
 		this.discardHeld()
@@ -150,7 +148,7 @@ class PaintEngine {
 	/**
 	 * blank paper at the given size, which is what New leaves behind
 	 */
-	newDocument(size: Size): void {
+	newDocument(size: Size) {
 		this.cancel()
 		this.discardHeld()
 		this.surface.resizeDocument(size)
@@ -162,7 +160,7 @@ class PaintEngine {
 	/**
 	 * a pasted picture arrives as a floating selection, ready to be moved
 	 */
-	pasteBitmap(bitmap: ImageBitmap): void {
+	pasteBitmap(bitmap: ImageBitmap) {
 		const tool = TOOLS["select-rect"]
 		if (!tool) return
 
@@ -174,7 +172,7 @@ class PaintEngine {
 
 		store.dispatch(setTool("select-rect"))
 		this.hold(tool)
-		this.heldLabel = translate("history.label.paste")
+		this.heldLabel = { key: "history.label.paste" }
 		this.selection.adopt(ctx, bitmap, PASTE_CORNER)
 		reportSelectionBox(this.selection.bounds, this.selection.lasso)
 		this.syncSelection()
@@ -183,7 +181,7 @@ class PaintEngine {
 	/**
 	 * the picture becomes whatever the selection box holds
 	 */
-	crop(): void {
+	crop() {
 		const ctx = this.context()
 		if (!ctx || !this.selection.isActive) return
 
@@ -192,24 +190,22 @@ class PaintEngine {
 		if (!cropped) return
 
 		this.commitHeld()
-		this.replaceDocument(cropped, translate("history.label.crop"))
+		this.replaceDocument(cropped, { key: "history.label.crop" })
 	}
 
 	/**
 	 * quarter turns clockwise, on the selection when one is up
 	 */
-	rotate(turns: number): void {
-		this.recompose(
-			source => rotateImage(source, turns),
-			translate("history.label.rotate"),
-		)
+	rotate(turns: number) {
+		this.recompose(source => rotateImage(source, turns), {
+			key: "history.label.rotate",
+		})
 	}
 
-	flip(axis: FlipAxis): void {
-		this.recompose(
-			source => flipImage(source, axis),
-			translate("history.label.flip"),
-		)
+	flip(axis: FlipAxis) {
+		this.recompose(source => flipImage(source, axis), {
+			key: "history.label.flip",
+		})
 	}
 
 	resizeCanvas(size: Size): boolean {
@@ -223,32 +219,30 @@ class PaintEngine {
 		const source = this.surface.snapshot()
 		if (!source) return false
 
-		this.replaceDocument(
-			padImage(source, size),
-			translate("history.label.canvas"),
-		)
+		this.replaceDocument(padImage(source, size), {
+			key: "history.label.canvas",
+		})
 		return true
 	}
 
 	/**
 	 * the whole picture, selection baked
 	 */
-	toBlackAndWhite(): void {
+	toBlackAndWhite() {
 		this.commitHeld()
 		const source = this.surface.snapshot()
 		if (!source) return
 
-		this.replaceDocument(
-			monochromeImage(source),
-			translate("history.label.monochrome"),
-		)
+		this.replaceDocument(monochromeImage(source), {
+			key: "history.label.monochrome",
+		})
 		store.dispatch(setMonochrome(true))
 	}
 
 	/**
 	 * Resize and Skew, on the selection when one is up
 	 */
-	transform(spec: TransformSpec): void {
+	transform(spec: TransformSpec) {
 		// stretching the whole picture is what can outgrow the browser's canvas
 		if (
 			!this.selection.isActive &&
@@ -257,30 +251,29 @@ class PaintEngine {
 			return
 		}
 
-		this.recompose(
-			source => transformImage(source, spec),
-			translate("history.label.resize"),
-		)
+		this.recompose(source => transformImage(source, spec), {
+			key: "history.label.resize",
+		})
 	}
 
 	/**
 	 * what the textarea over the canvas is holding, ready to be baked
 	 */
-	setTextValue(value: string): void {
+	setTextValue(value: string) {
 		this.textTool?.setValue(value)
 	}
 
 	/**
 	 * the textarea outgrew its box and the box follows it down
 	 */
-	growTextBox(height: number): void {
+	growTextBox(height: number) {
 		this.textTool?.growTo(height)
 	}
 
 	/**
 	 * drags the open text box to a new corner, kept on the paper
 	 */
-	moveTextBox(x: number, y: number): void {
+	moveTextBox(x: number, y: number) {
 		const tool = this.textTool
 		const box = tool?.bounds
 		if (!tool || !box) return
@@ -296,13 +289,18 @@ class PaintEngine {
 	 */
 	readDocument(): ImageData | null {
 		this.commitHeld()
+		return this.readCommittedDocument()
+	}
+
+	// reads the bitmap for passive UI estimates without committing an active edit
+	readCommittedDocument(): ImageData | null {
 		const { height, width } = this.surface.documentSize
 		if (!width || !height) return null
 
 		return this.surface.readRegion({ x: 0, y: 0, w: width, h: height })
 	}
 
-	begin(pt: StrokePoint, mods: Modifiers): void {
+	begin(pt: StrokePoint, mods: Modifiers) {
 		if (this.busy) return
 		this.cancel()
 
@@ -322,7 +320,7 @@ class PaintEngine {
 		this.surface.flush()
 	}
 
-	update(pts: StrokePoint[], mods: Modifiers): void {
+	update(pts: StrokePoint[], mods: Modifiers) {
 		const ctx = this.context()
 		if (!this.active || !ctx || !pts.length) return
 
@@ -331,7 +329,7 @@ class PaintEngine {
 		this.surface.flush()
 	}
 
-	end(pt: StrokePoint, mods: Modifiers): void {
+	end(pt: StrokePoint, mods: Modifiers) {
 		const tool = this.active
 		const ctx = this.context()
 		if (!tool || !ctx) return
@@ -369,7 +367,7 @@ class PaintEngine {
 	 * the pointer moved over the canvas without drawing. `screen` is in overlay
 	 * css pixels; passing null clears whatever guidance was on show
 	 */
-	hover(image: Point | null, screen: Point | null): void {
+	hover(image: Point | null, screen: Point | null) {
 		const tool = TOOLS[store.getState().tool.active]
 		const ctx = this.context()
 		if (!tool || !ctx || !image || !screen) {
@@ -390,7 +388,7 @@ class PaintEngine {
 		this.overlayPainted = true
 	}
 
-	clearOverlay(): void {
+	clearOverlay() {
 		this.surface.clearOverlay()
 		this.surface.setCursor("")
 		this.overlayPainted = false
@@ -413,7 +411,7 @@ class PaintEngine {
 	/**
 	 * drops a gesture in progress, for a tool change or a lost pointer
 	 */
-	cancel(): void {
+	cancel() {
 		const tool = this.active
 		if (!tool) return
 
@@ -436,7 +434,7 @@ class PaintEngine {
 	/**
 	 * bakes the held shape or selection, which Enter and a click away do
 	 */
-	commitHeld(): void {
+	commitHeld() {
 		const tool = this.held
 		if (!tool) return
 
@@ -455,7 +453,7 @@ class PaintEngine {
 	/**
 	 * the held object goes away and the pixels it lifted come back
 	 */
-	discardHeld(): void {
+	discardHeld() {
 		const tool = this.held
 		if (!tool) return
 
@@ -488,7 +486,7 @@ class PaintEngine {
 		return true
 	}
 
-	selectAll(): void {
+	selectAll() {
 		const tool = TOOLS["select-rect"]
 		const { height, width } = this.surface.documentSize
 		if (!tool || !width || !height) return
@@ -503,7 +501,7 @@ class PaintEngine {
 	/**
 	 * swaps what is picked for what is not, which needs a free-form mask
 	 */
-	invertSelection(): void {
+	invertSelection() {
 		const ctx = this.context()
 		if (!ctx || !this.selection.isActive) return
 		if (this.selection.isFloating) this.commitHeld()
@@ -531,7 +529,7 @@ class PaintEngine {
 	/**
 	 * the region goes back to color 2
 	 */
-	deleteSelection(): void {
+	deleteSelection() {
 		const ctx = this.context()
 		if (!ctx || !this.selection.isActive) return
 
@@ -541,7 +539,7 @@ class PaintEngine {
 		this.selection.clear()
 		this.surface.clearPreview()
 		reportSelectionBox(null)
-		if (this.history.commitStroke(translate("history.label.delete"))) {
+		if (this.history.commitStroke({ key: "history.label.delete" })) {
 			this.markUnsaved()
 		}
 		this.syncSelection()
@@ -550,29 +548,29 @@ class PaintEngine {
 	/**
 	 * the pixels come up on the first nudge, as in Paint
 	 */
-	nudgeSelection(dx: number, dy: number): void {
+	nudgeSelection(dx: number, dy: number) {
 		const tool = this.held ?? TOOLS["select-rect"]
 		const ctx = this.context()
 		if (!tool || !ctx || !this.selection.isActive) return
 
 		this.hold(tool)
 		if (!this.heldLabel)
-			this.heldLabel = translate("history.label.move-selection")
+			this.heldLabel = { key: "history.label.move-selection" }
 		if (!this.selection.isFloating) this.selection.lift(ctx, true)
 		this.selection.moveBy(ctx, dx, dy)
 		reportSelectionBox(this.selection.bounds, this.selection.lasso)
 		this.commitSelection()
 	}
 
-	get undoLabels(): string[] {
+	get undoLabels(): HistoryLabel[] {
 		return this.history.undoLabels
 	}
 
-	get redoLabels(): string[] {
+	get redoLabels(): HistoryLabel[] {
 		return this.history.redoLabels
 	}
 
-	undo(steps = 1): void {
+	undo(steps = 1) {
 		// the held object is the newest thing on screen; Ctrl+Z drops that first
 		if (this.held) {
 			this.discardHeld()
@@ -585,7 +583,7 @@ class PaintEngine {
 		}
 	}
 
-	redo(steps = 1): void {
+	redo(steps = 1) {
 		for (let step = 0; step < steps; step++) {
 			if (!this.history.redo()) return
 			this.markUnsaved()
@@ -601,7 +599,7 @@ class PaintEngine {
 	 * over the floating pixels when a selection is up,
 	 * over the whole picture when none is
 	 */
-	private recompose(make: ImageRecipe, label: string): void {
+	private recompose(make: ImageRecipe, label: HistoryLabel) {
 		const ctx = this.context()
 		if (!ctx) return
 
@@ -642,7 +640,10 @@ class PaintEngine {
 	 * swaps the whole picture for another one of any size.
 	 * a tile id means nothing once the grid is recut
 	 */
-	private replaceDocument(source: HTMLCanvasElement, label: string): void {
+	private replaceDocument(
+		source: HTMLCanvasElement,
+		label: HistoryLabel,
+	) {
 		const { height, width } = this.surface.documentSize
 		const before = this.surface.readRegion({ x: 0, y: 0, w: width, h: height })
 		const wasMonochrome = store.getState().doc.monochrome
@@ -674,7 +675,7 @@ class PaintEngine {
 	 * starts holding `tool`, opening an undo step unless one is already open
 	 * for it. everything a held object writes belongs to that one step
 	 */
-	private hold(tool: Tool): void {
+	private hold(tool: Tool) {
 		if (this.held !== tool) {
 			this.commitHeld()
 			this.history.beginStroke()
@@ -686,9 +687,7 @@ class PaintEngine {
 	/**
 	 * bakes floating selection pixels while leaving their boundary active
 	 */
-	private commitSelection(
-		label = this.heldLabel ?? this.held?.label,
-	): void {
+	private commitSelection(label = this.heldLabel ?? this.held?.label) {
 		const ctx = this.context()
 		if (!ctx || !this.selection.isFloating) return
 
@@ -704,7 +703,7 @@ class PaintEngine {
 	 * a tool change bakes what is held; a color, size or style change redraws
 	 * it, which is what makes a dropped shape still editable
 	 */
-	private onStoreChanged(): void {
+	private onStoreChanged() {
 		const next = watched()
 		const prev = this.settings
 		this.settings = next
@@ -733,7 +732,7 @@ class PaintEngine {
 	/**
 	 * the store learns about the selection at rest; the ants do not wait
 	 */
-	private syncSelection(): void {
+	private syncSelection() {
 		const { bounds, kind } = this.selection
 		const current = store.getState().selection
 
@@ -762,7 +761,7 @@ class PaintEngine {
 	 * a tool handed back work that finishes after the gesture.
 	 * the tool marks its own pixels dirty first
 	 */
-	private deferStep(label: string, work: Promise<void>): void {
+	private deferStep(label: HistoryLabel, work: Promise<void>) {
 		this.busy = true
 		work
 			.catch(() => undefined)
@@ -782,11 +781,11 @@ class PaintEngine {
 		return false
 	}
 
-	private markUnsaved(): void {
+	private markUnsaved() {
 		if (!store.getState().doc.isDirty) store.dispatch(setDirty(true))
 	}
 
-	private publishHistory(): void {
+	private publishHistory() {
 		store.dispatch(
 			historyChanged({
 				canUndo: this.history.canUndo,

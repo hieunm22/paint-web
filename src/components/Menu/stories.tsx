@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { useEffect, useState } from "react"
-import { useTranslation } from "react-i18next"
-import { screen, expect, waitFor } from "storybook/test"
+import { expect, screen, waitFor } from "storybook/test"
 import Menu from "components/Menu"
 import {
 	MenuAnchor,
@@ -11,6 +10,7 @@ import {
 } from "components/Menu/components"
 import { SmallButton } from "components/RibbonButton/components"
 import { shortcutText } from "locales/common"
+import { translate as t } from "locales/translate"
 
 const meta = {
 	title: "Components/Menu",
@@ -42,7 +42,6 @@ export const Default: StoryObj<typeof meta> = {
 export const Marks: StoryObj<typeof meta> = { render: () => <ViewMenu /> }
 
 function SelectionMenu() {
-	const { t } = useTranslation()
 	const open = useOpenAfterMount()
 
 	return (
@@ -74,7 +73,6 @@ function SelectionMenu() {
 }
 
 function ViewMenu() {
-	const { t } = useTranslation()
 	const open = useOpenAfterMount()
 
 	return (

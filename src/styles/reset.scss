@@ -15,7 +15,7 @@ body,
 body {
 	font-family: var(--font-ui);
 	font-size: var(--font-ui-size);
-	color: #000;
+	color: var(--text-body);
 	background: var(--rb-bg);
 	overflow: hidden;
 	-webkit-font-smoothing: antialiased;
@@ -34,16 +34,17 @@ button {
 }
 
 button:disabled {
-	color: #a0a0a0;
+	color: var(--text-disabled);
 }
 button:focus-visible {
-	outline: 1px dotted #000;
+	outline: 1px dotted var(--text-body);
 	outline-offset: -3px;
 }
 
 input,
 select {
 	font: inherit;
+	color: inherit;
 }
 
 ul,
@@ -60,12 +61,34 @@ svg {
 ::-webkit-scrollbar {
 	width: 16px;
 	height: 16px;
-	background: #f0f0f0;
+	background: var(--scroll-track);
 }
 ::-webkit-scrollbar-thumb {
-	background: #cdcdcd;
-	border: 3px solid #f0f0f0;
+	background: var(--scroll-thumb);
+	border: 3px solid var(--scroll-track);
 }
 ::-webkit-scrollbar-thumb:hover {
-	background: #a6a6a6;
+	background: var(--scroll-thumb-hover);
+}
+
+:where(html[data-ui-style="windows-11"]) {
+	button:focus-visible {
+		outline: 2px solid var(--accent);
+	}
+	[aria-disabled="true"],
+	input:disabled,
+	select:disabled {
+		color: var(--rb-ink-disabled);
+	}
+	textarea {
+		color: inherit;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		*,
+		*::before,
+		*::after {
+			animation: none !important;
+			transition: none !important;
+		}
+	}
 }

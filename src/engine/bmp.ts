@@ -4,7 +4,7 @@
 const HEADER = 54
 
 /**
- * every row is padded out to a multiple of four bytes
+ * every row is padded out to a multiple of 4 bytes
  */
 function rowStride(width: number): number {
 	return (width * 3 + 3) & ~3

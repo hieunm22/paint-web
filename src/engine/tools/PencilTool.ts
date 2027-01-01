@@ -1,10 +1,11 @@
 import { faPencil } from "@fortawesome/free-solid-svg-icons"
+import { ORIGIN } from "common/constant"
 import { constrainToAxis } from "engine/geometry"
 import { stampSegment } from "engine/tools/common"
 import { drawCursor } from "engine/tools/cursorArt"
-import { translate } from "locales/translate"
 import type {
 	CursorArt,
+	HistoryLabel,
 	Modifiers,
 	Tool,
 	ToolContext,
@@ -18,27 +19,25 @@ const PENCIL_CURSOR: CursorArt = {
 	hotY: 0.95,
 }
 
-const ORIGIN: Point = { x: 0, y: 0 }
-
 /**
  * one pixel wide at size 1, no antialiasing at any size
  */
 export class PencilTool implements Tool {
 	readonly id = "pencil"
 
-	get label(): string {
-		return translate("history.label.pencil")
+	get label(): HistoryLabel {
+		return { key: "history.label.pencil" }
 	}
 	private origin: Point = ORIGIN
 	private last: Point = ORIGIN
 
-	begin(pt: Point, mods: Modifiers, ctx: ToolContext): void {
+	begin(pt: Point, mods: Modifiers, ctx: ToolContext) {
 		this.origin = pt
 		this.last = pt
 		stampSegment(ctx, pt, pt, colorFor(mods, ctx))
 	}
 
-	update(pts: Point[], mods: Modifiers, ctx: ToolContext): void {
+	update(pts: Point[], mods: Modifiers, ctx: ToolContext) {
 		const color = colorFor(mods, ctx)
 
 		for (const raw of pts) {
@@ -48,7 +47,7 @@ export class PencilTool implements Tool {
 		}
 	}
 
-	paintOverlay(screen: Point, ctx: ToolContext): void {
+	paintOverlay(screen: Point, ctx: ToolContext) {
 		drawCursor(ctx.overlay, PENCIL_CURSOR, screen)
 	}
 }

@@ -36,6 +36,7 @@
 			"rotate-right": "Xoay phải 90°",
 			"rotate-left": "Xoay trái 90°",
 			"rotate-180": "Xoay 180°",
+			"flip": "Lật",
 			"flip-vertical": "Lật dọc",
 			"flip-horizontal": "Lật ngang"
 		},
@@ -104,7 +105,10 @@
 		"size": {
 			"label": "Cỡ nét",
 			"value": "{0}px",
-			"tooltip": "Cỡ nét ({0}px) - {1} / {2}"
+			"tooltip": "Cỡ nét ({0}px) - {1} / {2}",
+			"level-value": "Mức kích thước {0}",
+			"shape-tooltip": "Độ dày nét {0}px - {1} / {2}",
+			"shape-value": "{0}px"
 		},
 		"colors": {
 			"label": "Màu",
@@ -274,7 +278,7 @@
 		},
 		"about": {
 			"title": "Giới thiệu Paint web",
-			"app-name": "Paint web 0.1.0",
+			"app-name": "Paint web 2.0.0",
 			"body": "Ứng dụng vẽ độc lập trên trình duyệt, phục vụ việc học tập và thử nghiệm. Ứng dụng chạy hoàn toàn trên thiết bị của bạn.",
 			"disclaimer": "Paint web là dự án cá nhân độc lập. Dự án không liên kết, được chứng thực hoặc được tài trợ bởi Microsoft. Microsoft và Paint là các nhãn hiệu của Microsoft Corporation. Dự án không sử dụng mã nguồn, hình ảnh, biểu tượng, âm thanh hoặc tài sản độc quyền nào của Microsoft.",
 			"intro-link": "Đọc trang giới thiệu công khai"
@@ -380,6 +384,15 @@
 			"hint-gif": "GIF lượng tử hoá về 256 màu, alpha 1-bit.",
 			"hint-webp": "WEBP giữ alpha; Safari 16 trở lên.",
 			"hint-ico": "ICO chứa một ảnh PNG tối đa 256 điểm ảnh mỗi chiều: ảnh lớn hơn sẽ được thu nhỏ cho vừa."
+		},
+		"settings": {
+			"language-hint": "Thay đổi áp dụng ngay và được ghi nhớ trên thiết bị này.",
+			"theme-hint": "Chọn giao diện sáng, tối hoặc theo cài đặt hệ thống.",
+			"ui-style-label": "Giao diện ứng dụng",
+			"ui-style-hint": "Đổi giao diện mà vẫn giữ nguyên nội dung đang sửa.",
+			"ui-style-error": "Không thể đổi giao diện. Vui lòng thử lại.",
+			"ui-style-win-10": "Windows 10",
+			"ui-style-win-11": "Windows 11"
 		}
 	},
 	"document": {
@@ -454,6 +467,84 @@
 			"canvas": "Cỡ trang vẽ",
 			"monochrome": "Đen trắng",
 			"text": "Văn bản"
+		}
+	},
+	"shell": {
+		"menu": {
+			"label": "Menu ứng dụng",
+			"edit": "Chỉnh sửa",
+			"settings": "Cài đặt"
+		},
+		"theme": {
+			"label": "Giao diện",
+			"light": "Sáng",
+			"dark": "Tối",
+			"system": "Theo hệ thống"
+		},
+		"window": {
+			"minimize": "Thu nhỏ (chưa hỗ trợ)"
+		},
+		"toolbar": {
+			"label": "Thanh công cụ",
+			"quick-actions": "Truy cập nhanh",
+			"show": "Hiện công cụ",
+			"pin": "Ghim thanh công cụ",
+			"auto-hide": "Tự động ẩn thanh công cụ",
+			"always-show": "Luôn hiện thanh công cụ"
+		},
+		"history": {
+			"undo": "Lịch sử hoàn tác",
+			"redo": "Lịch sử làm lại"
+		},
+		"feature": {
+			"unavailable": "Chưa được hỗ trợ",
+			"account": "Tài khoản",
+			"copilot": "Copilot",
+			"cocreator": "Đồng sáng tạo",
+			"image-creator": "Tạo ảnh",
+			"remove-background": "Xóa nền",
+			"sticker-generator": "Tạo nhãn dán",
+			"stickers": "Nhãn dán",
+			"recent": "Gần đây",
+			"collection": "Bộ sưu tập",
+			"layers": "Lớp",
+			"object-select": "Chọn đối tượng",
+			"opacity": "Độ đậm"
+		},
+		"file": {
+			"import": "Chèn vào trang vẽ",
+			"back": "Trở lại menu Tệp",
+			"from-file": "Từ tệp",
+			"project": "Lưu dự án",
+			"wallpaper": "Đặt làm nền màn hình"
+		},
+		"selection": {
+			"label": "Vùng chọn"
+		},
+		"size": {
+			"label": "Mức kích thước"
+		},
+		"zoom": {
+			"custom": "Tỷ lệ tùy chỉnh (chưa hỗ trợ)",
+			"fit": "Vừa cửa sổ",
+			"presets": "Tỷ lệ thu phóng"
+		},
+		"text": {
+			"alignment": "Căn chữ",
+			"alignLeft": "Căn trái",
+			"alignCenter": "Căn giữa",
+			"alignRight": "Căn phải"
+		},
+		"layers": {
+			"current": "Ảnh hiện tại",
+			"unavailable": "Chưa hỗ trợ chỉnh sửa lớp",
+			"add": "Thêm lớp",
+			"delete": "Xóa lớp",
+			"reorder": "Sắp xếp lớp",
+			"visibility": "Hiện hoặc ẩn lớp",
+			"duplicate": "Nhân bản lớp",
+			"merge": "Gộp lớp",
+			"background": "Nền"
 		}
 	}
 }

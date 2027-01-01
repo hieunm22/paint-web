@@ -13,9 +13,11 @@ import {
 import type { Size } from "types/engine.types"
 import type { Language } from "types/locales.types"
 import type {
+	AppTheme,
 	ImageFormat,
 	QatItemId,
 	Settings,
+	UiStyle,
 	ViewToggles,
 } from "types/store.types"
 
@@ -34,17 +36,22 @@ export function readSettings(): Settings {
 /**
  * one field at a time. the rest is read back and written out as it stands
  */
-export function writeSettings(change: Partial<Settings>): void {
+export function writeSettings(change: Partial<Settings>): boolean {
 	try {
 		const next = JSON.stringify({ ...readSettings(), ...change })
 		localStorage.setItem(SETTINGS_STORAGE_KEY, next)
-	} catch {}
+		return true
+	} catch {
+		return false
+	}
 }
 
 export function parseSettings(saved: unknown): Settings {
 	const stored = saved as Partial<Settings> | null
 
 	return {
+		uiStyle: parseUiStyle(stored?.uiStyle),
+		theme: parseTheme(stored?.theme),
 		language: parseLanguage(stored?.language),
 		qat: parseQat(stored?.qat),
 		pageSize: parsePageSize(stored?.pageSize),
@@ -104,4 +111,16 @@ function usableSide(value: unknown): number {
 	if (typeof value !== "number" || !Number.isInteger(value)) return 0
 
 	return value >= 1 && value <= MAX_DIMENSION ? value : 0
+}
+
+export function parseTheme(saved: unknown): AppTheme {
+	return saved === "light" || saved === "dark" || saved === "system"
+		? saved
+		: SETTINGS_DEFAULT.theme
+}
+
+export function parseUiStyle(saved: unknown): UiStyle {
+	return saved === "windows-10" || saved === "windows-11"
+		? saved
+		: SETTINGS_DEFAULT.uiStyle
 }

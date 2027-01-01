@@ -10,7 +10,7 @@ function place(p: Point, rect: Rect): Point {
 	return at(rect.x + p.x * rect.w, rect.y + p.y * rect.h)
 }
 
-function addSubpath(path: Path2D, subpath: ShapeSubpath, rect: Rect): void {
+function addSubpath(path: Path2D, subpath: ShapeSubpath, rect: Rect) {
 	const start = place(subpath.start, rect)
 	path.moveTo(start.x, start.y)
 

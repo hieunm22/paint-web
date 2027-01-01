@@ -280,7 +280,7 @@ export function thumbToImage(at: Point, doc: Size, fit: Rect): Point {
 	}
 }
 
-export function discardFrame(held: PointerBatch): void {
+export function discardFrame(held: PointerBatch) {
 	if (held.frame !== null) cancelAnimationFrame(held.frame)
 	held.frame = null
 }
@@ -293,7 +293,7 @@ export function drawThumbnail(
 	scroller: HTMLDivElement,
 	zoom: number,
 	box: Size,
-): void {
+) {
 	const doc = paint.surface.documentSize
 	const fit = fittedBox(doc, box)
 	target.clearRect(0, 0, box.width, box.height)

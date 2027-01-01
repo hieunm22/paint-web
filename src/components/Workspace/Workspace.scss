@@ -1,0 +1,43 @@
+.workspace {
+	position: relative;
+	display: flex;
+	flex: 1;
+	min-width: 0;
+	min-height: 0;
+	background: var(--cv-backdrop);
+
+	&--classic {
+		display: contents;
+	}
+
+	&__sizes {
+		width: 68px;
+		flex: 0 0 auto;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 12px;
+		padding: 20px 6px;
+		font-size: 11px;
+		text-align: center;
+		background: var(--rb-bg);
+
+		input {
+			writing-mode: vertical-lr;
+			direction: rtl;
+			height: 112px;
+			width: 24px;
+			accent-color: var(--accent);
+		}
+
+		label {
+			display: block;
+		}
+	}
+
+	@media (max-width: 768px) {
+		&__sizes {
+			width: 48px;
+		}
+	}
+}

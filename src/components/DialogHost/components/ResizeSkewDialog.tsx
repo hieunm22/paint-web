@@ -1,16 +1,15 @@
-import { useTranslation } from "react-i18next"
 import { NO_AUTOFILL } from "common/constant"
 import { Icon } from "components/Icon"
 import { Dialog } from "./Dialog"
 import { useAppDispatch, useAppSelector } from "store/hooks"
 import { useResizeSkewForm } from "../hooks"
+import { translate as t } from "locales/translate"
 import { closeDialog } from "store/slices/uiSlice"
 
 /**
  * Resize and Skew (Ctrl+W), over the selection when one is up
  */
 export function ResizeSkewDialog() {
-	const { t } = useTranslation()
 	const dispatch = useAppDispatch()
 	const width = useAppSelector(s => s.doc.width)
 	const height = useAppSelector(s => s.doc.height)

@@ -1,6 +1,5 @@
 import classnames from "classnames"
 import { useMemo, useState, type RefObject } from "react"
-import { useTranslation } from "react-i18next"
 import {
 	NO_AUTOFILL,
 	POINT_TO_PIXEL,
@@ -19,19 +18,16 @@ import { useDialogDrag } from "components/DialogHost/hooks"
 import {
 	useDocumentResize,
 	usePaneSize,
-	useRulerMarker,
+	useRulerAlignment,
 	useTextBox,
 	useTextBoxDrag,
 	useThumbnail,
 	useThumbnailResize,
 } from "./hooks"
+import { translate as t } from "locales/translate"
 import type { Size } from "types/engine.types"
 import type { Rect } from "types/store.types"
-import type {
-	HandlePosition,
-	RulerOrientation,
-	ThumbnailCorner,
-} from "./types"
+import type { HandlePosition, RulerOrientation, ThumbnailCorner } from "./types"
 
 /**
  * the picture is anchored top left, and a top or left handle would have to carry
@@ -114,11 +110,12 @@ export function Ruler({ length, orientation, zoom }: RulerProps) {
 		"canvas__ruler-marker",
 		`canvas__ruler-marker--${orientation}`,
 	)
-	const markerRef = useRulerMarker(orientation, zoom)
+	const { markerRef, scaleRef } = useRulerAlignment(orientation, zoom)
 
 	return (
 		<div className={cls} aria-hidden>
 			<svg
+				ref={scaleRef}
 				width={horizontal ? px + 40 : RULER_SIZE}
 				height={horizontal ? RULER_SIZE : px + 40}
 				shapeRendering="crispEdges"
@@ -131,7 +128,7 @@ export function Ruler({ length, orientation, zoom }: RulerProps) {
 							y1={RULER_SIZE - tick.size}
 							x2={tick.pos}
 							y2={RULER_SIZE}
-							stroke="#6a7383"
+							stroke="var(--ruler-tick)"
 							strokeWidth={1}
 						/>
 					) : (
@@ -141,7 +138,7 @@ export function Ruler({ length, orientation, zoom }: RulerProps) {
 							y1={tick.pos}
 							x2={RULER_SIZE}
 							y2={tick.pos}
-							stroke="#6a7383"
+							stroke="var(--ruler-tick)"
 							strokeWidth={1}
 						/>
 					),
@@ -155,7 +152,7 @@ export function Ruler({ length, orientation, zoom }: RulerProps) {
 								x={tick.pos + 2}
 								y={9}
 								fontSize={8}
-								fill="#4a4a4a"
+								fill="var(--ruler-ink)"
 							>
 								{tick.label}
 							</text>
@@ -165,7 +162,7 @@ export function Ruler({ length, orientation, zoom }: RulerProps) {
 								x={7}
 								y={tick.pos + 2}
 								fontSize={8}
-								fill="#4a4a4a"
+								fill="var(--ruler-ink)"
 								transform={`rotate(-90 7 ${tick.pos + 2})`}
 							>
 								{tick.label}
@@ -179,7 +176,11 @@ export function Ruler({ length, orientation, zoom }: RulerProps) {
 }
 
 export function ResizeHandles({ doc, zoom }: ResizeHandlesProps) {
-	const { previewRef, handleProps } = useDocumentResize(doc, zoom)
+	const {
+		previewRef,
+
+		handleProps,
+	} = useDocumentResize(doc, zoom)
 
 	return (
 		<>
@@ -194,11 +195,15 @@ export function ResizeHandles({ doc, zoom }: ResizeHandlesProps) {
 }
 
 export function TextBox({ box, zoom }: TextBoxProps) {
-	const { t } = useTranslation()
 	const options = useAppSelector(s => s.tool.text)
 	const color1 = useAppSelector(s => s.colors.color1)
 	const color2 = useAppSelector(s => s.colors.color2)
-	const { ref, value, onChange } = useTextBox(zoom)
+	const {
+		ref,
+		value,
+
+		onChange,
+	} = useTextBox(zoom)
 	const dragProps = useTextBoxDrag(box, zoom)
 	const em = options.fontSize * POINT_TO_PIXEL * zoom
 	const linePx = options.fontSize * POINT_TO_PIXEL * TEXT_LINE_HEIGHT
@@ -235,7 +240,6 @@ export function TextBox({ box, zoom }: TextBoxProps) {
 }
 
 export function Thumbnail({ doc, scrollRef, zoom }: ThumbnailProps) {
-	const { t } = useTranslation()
 	const [width, setWidth] = useState(
 		() => readSettings().thumbnailWidth ?? THUMBNAIL_WIDTH,
 	)
@@ -255,11 +259,12 @@ export function Thumbnail({ doc, scrollRef, zoom }: ThumbnailProps) {
 		() => thumbnailBox(doc, width, max),
 		[doc.width, doc.height, width, max],
 	)
-	const { ref, onPointerDown, onPointerMove } = useThumbnail(
-		zoom,
-		scrollRef,
-		box,
-	)
+	const {
+		ref,
+
+		onPointerDown,
+		onPointerMove,
+	} = useThumbnail(zoom, scrollRef, box)
 	const reach = { width: box.width, doc, max, onResize: setWidth }
 	const grips = {
 		nw: useThumbnailResize({ corner: "nw", ...reach }),

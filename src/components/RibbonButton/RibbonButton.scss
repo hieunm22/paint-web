@@ -3,7 +3,7 @@
 .ribbon-btn {
 	display: flex;
 	border-radius: 2px;
-	color: #1a1a1a;
+	color: var(--text-control);
 
 	&:hover:not(:disabled) {
 		@include m.rb-hover;
@@ -100,7 +100,7 @@
 		justify-content: center;
 		border: 1px solid transparent;
 		border-radius: 2px;
-		color: #1a1a1a;
+		color: var(--text-control);
 
 		&:hover:not(:disabled) {
 			@include m.rb-hover;

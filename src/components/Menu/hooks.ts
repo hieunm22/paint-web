@@ -4,13 +4,13 @@ import {
 	useContext,
 	useLayoutEffect,
 	useState,
-
+	type KeyboardEvent,
 	type MouseEvent,
 	type RefObject,
 } from "react"
 import { placeMenu } from "./common"
 import { useAppDispatch } from "store/hooks"
-import { closeMenu } from "store/slices/uiSlice"
+import { closeBackstage, closeMenu, closeShellMenu } from "store/slices/uiSlice"
 import type { MenuPosition } from "./types"
 
 export const MenuAnchorContext = createContext<RefObject<HTMLElement> | null>(
@@ -52,11 +52,16 @@ export function useMenuPlacement(
 		}
 
 		place()
+		const observer =
+			typeof ResizeObserver === "undefined" ? null : new ResizeObserver(place)
+		observer?.observe(menu)
+		observer?.observe(anchor)
 		window.addEventListener("resize", place)
 		// capture phase lets the menu follow any scrolling ancestor, not just the window
 		window.addEventListener("scroll", place, true)
 
 		return () => {
+			observer?.disconnect()
 			window.removeEventListener("resize", place)
 			window.removeEventListener("scroll", place, true)
 		}
@@ -75,8 +80,51 @@ export function useMenuDismiss() {
 	return useCallback(
 		(e: MouseEvent<HTMLDivElement>) => {
 			const target = e.target as HTMLElement
-			if (target.closest("button")) dispatch(closeMenu())
+			const button = target.closest("button")
+			if (
+				!button ||
+				button.disabled ||
+				button.getAttribute("aria-disabled") === "true"
+			)
+				return
+			dispatch(closeMenu())
+			dispatch(closeShellMenu())
+			dispatch(closeBackstage())
 		},
 		[dispatch],
 	)
+}
+
+/**
+ * Arrow keys stay inside the menu; Escape is handled by the shared dismissal hook.
+ */
+export function useMenuKeyboard(ref: RefObject<HTMLDivElement>) {
+	return (event: KeyboardEvent<HTMLDivElement>) => {
+		if (!(event.target instanceof HTMLElement)) return
+		if (event.target.matches("input, select, textarea")) return
+		if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+			event.preventDefault()
+			event.stopPropagation()
+			return
+		}
+		const keys = ["ArrowDown", "ArrowUp", "Home", "End"]
+		if (!keys.includes(event.key)) return
+		const items = ref.current?.querySelectorAll<HTMLElement>(
+			"button:not(:disabled):not([aria-disabled='true']), select:not(:disabled)",
+		)
+		const visible = [...(items ?? [])].filter(
+			item =>
+				item.getClientRects().length &&
+				getComputedStyle(item).visibility !== "hidden",
+		)
+		if (!visible.length) return
+		event.preventDefault()
+		event.stopPropagation()
+		const index = visible.indexOf(document.activeElement as HTMLElement)
+		const step = event.key === "ArrowUp" ? -1 : 1
+		let next = (index + step + visible.length) % visible.length
+		if (event.key === "Home") next = 0
+		if (event.key === "End") next = visible.length - 1
+		visible[next]?.focus()
+	}
 }

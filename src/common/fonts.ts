@@ -1,4 +1,16 @@
-import type { LocalFontWindow } from "types/common.types"
+/**
+ * one installed face, of which the font box reads only the family name
+ */
+interface LocalFontData {
+	family: string
+}
+
+/**
+ * Chromium alone will name the installed fonts, and only once allowed to
+ */
+interface LocalFontWindow {
+	queryLocalFonts: () => Promise<LocalFontData[]>
+}
 
 /**
  * wide and narrow letters together, where a substitution shows up clearly

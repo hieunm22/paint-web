@@ -1,8 +1,19 @@
 #!/usr/bin/env node
 
 import { createHash } from "node:crypto"
-import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
-import { dirname, join, relative, resolve, sep } from "node:path"
+import {
+	readdirSync,
+	readFileSync,
+	statSync,
+	writeFileSync,
+} from "node:fs"
+import {
+	dirname,
+	join,
+	relative,
+	resolve,
+	sep,
+} from "node:path"
 import { fileURLToPath } from "node:url"
 import { ON_DEMAND } from "./precache.config.mjs"
 

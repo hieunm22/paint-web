@@ -6,7 +6,7 @@ import { useFileCommands } from "hooks/useFileCommands"
 /**
  * reading the clipboard from a button is blocked in Firefox
  */
-export function useClipboard(): void {
+export function useClipboard() {
 	const commands = useFileCommands()
 
 	useEffect(() => {

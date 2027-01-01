@@ -13,7 +13,7 @@ export function ditherToMono(
 	pixels: Uint8ClampedArray,
 	width: number,
 	height: number,
-): void {
+) {
 	const gray = new Float32Array(width * height)
 	for (let i = 0; i < gray.length; i++) {
 		const o = i * 4

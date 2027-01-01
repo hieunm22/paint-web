@@ -1,11 +1,11 @@
 import { useEffect, useMemo } from "react"
-import { useTranslation } from "react-i18next"
 import { QAT_ORDER } from "common/constant"
 import { writeSettings } from "common/settings"
-import { tooltipWithShortcut } from "locales/common"
+import { historyText, tooltipWithShortcut } from "locales/common"
 import { paint } from "engine/PaintEngine"
 import { useFileCommands } from "hooks/useFileCommands"
 import { useAppDispatch, useAppSelector } from "store/hooks"
+import { currentLanguage } from "locales/i18n"
 import { openDialog } from "store/slices/uiSlice"
 import type { EmptyVoid } from "types/common.types"
 import type { IconName } from "types/components.types"
@@ -78,8 +78,10 @@ const QAT_ITEMS: Record<QatItemId, QatItemDef> = {
 /**
  * the customization outlives the session, which is what localStorage is for
  */
-export function useQatPersistence(items: QatItemId[]): void {
-	useEffect(() => writeSettings({ qat: items }), [items])
+export function useQatPersistence(items: QatItemId[]) {
+	useEffect(() => {
+		writeSettings({ qat: items })
+	}, [items])
 }
 
 /**
@@ -87,7 +89,7 @@ export function useQatPersistence(items: QatItemId[]): void {
  */
 export function useUndoLabels(): string[] {
 	useAppSelector(s => s.history.revision)
-	return paint.undoLabels
+	return paint.undoLabels.map(historyText)
 }
 
 /**
@@ -95,7 +97,7 @@ export function useUndoLabels(): string[] {
  */
 export function useRedoLabels(): string[] {
 	useAppSelector(s => s.history.revision)
-	return paint.redoLabels
+	return paint.redoLabels.map(historyText)
 }
 
 /**
@@ -103,7 +105,7 @@ export function useRedoLabels(): string[] {
  * the engine's stacks; the file commands are always available.
  */
 export function useQatItems(): QatItem[] {
-	const { i18n } = useTranslation()
+	const language = currentLanguage()
 	const dispatch = useAppDispatch()
 	const canUndo = useAppSelector(s => s.history.canUndo)
 	const canRedo = useAppSelector(s => s.history.canRedo)
@@ -138,5 +140,5 @@ export function useQatItems(): QatItem[] {
 			disabled: !enabled[id],
 			onClick: handlers[id],
 		}))
-	}, [canUndo, canRedo, i18n.language, files, dispatch])
+	}, [canUndo, canRedo, language, files, dispatch])
 }

@@ -5,9 +5,9 @@ import {
 import { brushSpread, brushWidth, paintSegment } from "engine/brushes"
 import { clampRect, segmentBounds } from "engine/geometry"
 import { pressureSpec } from "engine/pressure"
-import { translate } from "locales/translate"
 import type {
 	BrushSpec,
+	HistoryLabel,
 	Modifiers,
 	StrokePoint,
 	Tool,
@@ -41,16 +41,17 @@ export class BrushTool implements Tool {
 	readonly id = "brush"
 	private kind: BrushKind = "brush"
 
-	get label(): string {
-		return translate("history.label.brush-detail", {
-			0: translate(BRUSH_LABEL_KEYS[this.kind]),
-		})
+	get label(): HistoryLabel {
+		return {
+			key: "history.label.brush-detail",
+			detailKey: BRUSH_LABEL_KEYS[this.kind],
+		}
 	}
 	private last: StrokePoint = ORIGIN
 	private travelled = 0
 	private spraying: ReturnType<typeof setInterval> | null = null
 
-	begin(pt: StrokePoint, mods: Modifiers, ctx: ToolContext): void {
+	begin(pt: StrokePoint, mods: Modifiers, ctx: ToolContext) {
 		this.kind = ctx.brush
 		this.last = pt
 		this.travelled = 0
@@ -62,18 +63,18 @@ export class BrushTool implements Tool {
 		}, SPRAY_INTERVAL_MS)
 	}
 
-	update(pts: StrokePoint[], mods: Modifiers, ctx: ToolContext): void {
+	update(pts: StrokePoint[], mods: Modifiers, ctx: ToolContext) {
 		for (const pt of pts) {
 			this.paint(this.last, pt, mods, ctx)
 			this.last = pt
 		}
 	}
 
-	end(): void {
+	end() {
 		this.stopSpraying()
 	}
 
-	cancel(): void {
+	cancel() {
 		this.stopSpraying()
 	}
 
@@ -82,7 +83,7 @@ export class BrushTool implements Tool {
 		b: StrokePoint,
 		mods: Modifiers,
 		ctx: ToolContext,
-	): void {
+	) {
 		// the segment is painted as the pen was holding it when it arrived
 		const spec = pressureSpec(BRUSH_SPECS[ctx.brush], b)
 		const width = brushWidth(spec, ctx.size)
@@ -126,7 +127,7 @@ export class BrushTool implements Tool {
 		return fade
 	}
 
-	private stopSpraying(): void {
+	private stopSpraying() {
 		if (this.spraying === null) return
 
 		clearInterval(this.spraying)

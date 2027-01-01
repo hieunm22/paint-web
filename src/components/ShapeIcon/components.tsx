@@ -72,6 +72,4 @@ const SHAPE_PATHS: Record<ShapeKind, JSX.Element> = {
 	lightning: <path d="M13 2 L5 13 h5 l-2 9 l9 -12 h-5.5 l2.5 -8 z" />,
 }
 
-export function ShapePath({ kind }: ShapePathProps) {
-	return SHAPE_PATHS[kind]
-}
+export const ShapePath = ({ kind }: ShapePathProps) => SHAPE_PATHS[kind]

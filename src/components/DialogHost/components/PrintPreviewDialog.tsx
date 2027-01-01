@@ -1,9 +1,9 @@
-import { useTranslation } from "react-i18next"
 import { Dialog } from "./Dialog"
 import { sheetStyle, stampStyle } from "../common"
 import { useFileCommands } from "hooks/useFileCommands"
 import { useAppDispatch } from "store/hooks"
 import { usePrintPreview } from "../hooks"
+import { translate as t } from "locales/translate"
 import { closeDialog, openDialog } from "store/slices/uiSlice"
 
 /**
@@ -15,7 +15,6 @@ const SHEET_WIDTH = 288
  * the sheet Page setup describes, with the picture on it
  */
 export function PrintPreviewDialog() {
-	const { t } = useTranslation()
 	const dispatch = useAppDispatch()
 	const files = useFileCommands()
 	const { layout, src } = usePrintPreview()

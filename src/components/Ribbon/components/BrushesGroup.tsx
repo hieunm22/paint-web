@@ -1,11 +1,11 @@
 import classnames from "classnames"
-import { useTranslation } from "react-i18next"
 import { TOOLS as IMPLEMENTED } from "engine/tools/registry"
 import { Icon } from "components/Icon"
 import Menu from "components/Menu"
 import { SplitButton } from "components/RibbonButton/components"
 import { RibbonGroup } from "components/RibbonGroup"
 import { useAppDispatch, useAppSelector } from "store/hooks"
+import { translate as t } from "locales/translate"
 import { setBrush } from "store/slices/toolSlice"
 import { toggleMenu } from "store/slices/uiSlice"
 import type { IconName } from "types/components.types"
@@ -28,13 +28,13 @@ const BRUSHES: BrushDef[] = [
 	{ id: "brush", icon: "brush", labelKey: "ribbon.brushes.brush" },
 	{
 		id: "calligraphy1",
-		icon: "calligraphy1",
+		icon: "calligraphy",
 		labelKey: "ribbon.brushes.calligraphy1",
 		rotate: -45,
 	},
 	{
 		id: "calligraphy2",
-		icon: "calligraphy2",
+		icon: "calligraphy",
 		labelKey: "ribbon.brushes.calligraphy2",
 		rotate: 45,
 	},
@@ -44,7 +44,7 @@ const BRUSHES: BrushDef[] = [
 		labelKey: "ribbon.brushes.airbrush",
 	},
 	{ id: "oil", icon: "oil", labelKey: "ribbon.brushes.oil" },
-	{ id: "crayon", icon: "crayon", labelKey: "ribbon.brushes.crayon" },
+	{ id: "crayon", icon: "pencil", labelKey: "ribbon.brushes.crayon" },
 	{ id: "marker", icon: "marker", labelKey: "ribbon.brushes.marker" },
 	{
 		id: "natural-pencil",
@@ -62,7 +62,6 @@ const BRUSHES: BrushDef[] = [
  * the button keeps the selected brush icon; the menu opens the 9-brush gallery
  */
 export function BrushesGroup() {
-	const { t } = useTranslation()
 	const dispatch = useAppDispatch()
 	const { active, brush } = useAppSelector(s => s.tool)
 	const open = useAppSelector(s => s.ui.openMenu) === "brushes"

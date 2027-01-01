@@ -1,14 +1,10 @@
+import { EDGE_GAP } from "common/constant"
 import type { MenuPosition } from "./types"
 
 interface Viewport {
 	width: number
 	height: number
 }
-
-/**
- * gap kept between the menu and the viewport edge
- */
-const EDGE_GAP = 4
 
 /**
  * places a menu under its anchor, flipping or shifting it to stay on screen.

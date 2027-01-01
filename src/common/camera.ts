@@ -30,7 +30,7 @@ export function openCamera(): Promise<MediaStream> {
 /**
  * the light beside the lens stays on until every track is stopped
  */
-export function stopCamera(stream: MediaStream | null): void {
+export function stopCamera(stream: MediaStream | null) {
 	for (const track of stream?.getTracks() ?? []) track.stop()
 }
 

@@ -1,0 +1,195 @@
+// tokens must be readable and editable in devtools at runtime for pixel work
+
+:root[data-ui-style="windows-11"] {
+	--accent: #0078d4;
+	--z-shell-menu: 65;
+	// Ribbon
+	--rb-bg: #f3f3f3;
+	--rb-tab-active: #fafafa;
+	--rb-tab-hover: #e8e8e8;
+	--rb-border: #dadada;
+	--rb-group-label: #6d6d6d;
+	--rb-btn-hover-bg: #eeeeee;
+	--rb-btn-hover-bd: #dedede;
+	--rb-btn-active-bg: #e1e1e1;
+	--rb-btn-active-bd: #d0d0d0;
+	--rb-ink: #4a4a4a;
+	--rb-ink-disabled: #a0a0a0;
+	--rb-selected-bg: #e1effa;
+	--rb-selected-bd: #0078d4;
+
+	// Title bar
+	--tb-bg: #f3f3f3;
+	--tb-text: #000000;
+	--tb-close-hover: #e81123;
+
+	// Canvas area
+	--cv-border: #a0a0a0;
+	--cv-handle-bd: #000000;
+	--cv-handle-bg: #ffffff;
+	--cv-ruler-marker: #d00000;
+
+	// Backstage (File tab)
+	--bs-bg: #fafafa;
+	--bs-item-hover: #eeeeee;
+	--bs-text: #202020;
+
+	// Menu / popup
+	--menu-bg: #fafafa;
+	--menu-bd: #dddddd;
+	--menu-hover-bg: #eeeeee;
+	--menu-hover-bd: #e1e1e1;
+
+	// Alt key tips
+	--kt-bg: linear-gradient(#ffffff, #ebebeb);
+	--kt-bd: #767676;
+	--kt-text: #262626;
+
+	// Stacking. one scale for everything that floats over the app shell
+	--z-ribbon-peek: 50;
+	--z-backstage: 60;
+	--z-menu: 70;
+	--z-toast: 80;
+	--z-keytip: 90;
+	--z-dialog: 100;
+	--z-full-screen: 120;
+	--z-drop: 130;
+
+	// Metrics
+	--rb-height: 112px;
+	--tab-height: 34px;
+	--title-height: 32px;
+	--status-height: 28px;
+	--ruler-size: 20px;
+	--font-ui: "Segoe UI", "Selawik", "Inter", system-ui, sans-serif;
+	--font-ui-size: 12px;
+}
+
+@media (pointer: coarse) {
+	:root[data-ui-style="windows-11"] {
+		--tab-height: 40px;
+	}
+}
+
+:root[data-ui-style="windows-11"] {
+	color-scheme: light;
+	--ruler-tick: #6a7383;
+	--chrome-button-bg: linear-gradient(#fff, #efefef);
+	--scroll-thumb: #cdcdcd;
+	--scroll-thumb-hover: #a6a6a6;
+	--chrome-highlight: #ffffff;
+	--chrome-selected-highlight: rgba(255, 255, 255, 0.6);
+	--ui-button-bg: linear-gradient(#fdfdfd, #ececec);
+	--ui-button-hover: linear-gradient(#f4faff, #dcecfb);
+	--text-body: #000;
+	--text-disabled: #a0a0a0;
+	--scroll-track: #f0f0f0;
+	--input-bg: #fff;
+	--button-border: #b6b6b6;
+	--group-border: #e4e4e4;
+	--toolbar-hover: #e8e8e8;
+	--title-ink: #3c3c3c;
+	--title-disabled: #b8b8b8;
+	--settings-input-bg: white;
+	--text-control: #1a1a1a;
+	--title-hover: #e5e5e5;
+	--window-disabled: #bdbdbd;
+	--status-border: #d5d5d5;
+	--status-ink: #303030;
+	--status-divider: #cfcfcf;
+	--text-muted: #6a6a6a;
+	--control-hover: #eeeeee;
+	--panel-bg: #fafafa;
+	--font-input-border: #abadb3;
+	--menu-muted: #707070;
+	--menu-divider: #d8d8d8;
+	--menu-secondary: #555;
+	--file-muted: #767676;
+	--file-selected-bg: #eaf3fb;
+	--file-selected-border: #cfe3f5;
+	--thumbnail-border: #c8c8c8;
+	--ruler-bg: #eef0f4;
+	--ruler-border: #9aa3b2;
+	--ruler-ink: #4a4a4a;
+	--settings-muted: #666666;
+	--dialog-divider: #e2e2e2;
+	--dialog-button-border: #adadad;
+	--dialog-group-border: #d4d4d4;
+	--link-ink: #0b5cab;
+	--dialog-title-bg: #f3f3f3;
+}
+
+:root[data-ui-style="windows-11"][data-theme="dark"] {
+	color-scheme: dark;
+	--ruler-tick: #b0b0b0;
+	--chrome-button-bg: #333333;
+	--scroll-thumb: #606060;
+	--scroll-thumb-hover: #808080;
+	--chrome-highlight: #484848;
+	--chrome-selected-highlight: #484848;
+	--accent: #60cdff;
+	--rb-bg: #202020;
+	--rb-tab-active: #2b2b2b;
+	--rb-tab-hover: #383838;
+	--rb-border: #484848;
+	--rb-group-label: #b0b0b0;
+	--rb-btn-hover-bg: #383838;
+	--rb-btn-hover-bd: #505050;
+	--rb-btn-active-bg: #454545;
+	--rb-btn-active-bd: #606060;
+	--rb-ink: #dddddd;
+	--rb-ink-disabled: #808080;
+	--rb-selected-bg: #163d57;
+	--rb-selected-bd: #60cdff;
+	--tb-bg: #202020;
+	--tb-text: #eeeeee;
+	--cv-border: #606060;
+	--bs-bg: #2b2b2b;
+	--bs-item-hover: #383838;
+	--bs-text: #eeeeee;
+	--menu-bg: #2b2b2b;
+	--menu-bd: #484848;
+	--menu-hover-bg: #383838;
+	--menu-hover-bd: #505050;
+	--kt-bg: #383838;
+	--kt-bd: #808080;
+	--kt-text: #eeeeee;
+	--ui-button-bg: #333333;
+	--ui-button-hover: #3d3d3d;
+	--text-body: #eeeeee;
+	--text-disabled: #808080;
+	--scroll-track: #202020;
+	--input-bg: #303030;
+	--button-border: #606060;
+	--group-border: #383838;
+	--toolbar-hover: #383838;
+	--title-ink: #d0d0d0;
+	--title-disabled: #808080;
+	--settings-input-bg: #303030;
+	--text-control: #eeeeee;
+	--title-hover: #383838;
+	--window-disabled: #808080;
+	--status-border: #484848;
+	--status-ink: #d0d0d0;
+	--status-divider: #484848;
+	--text-muted: #b0b0b0;
+	--control-hover: #383838;
+	--panel-bg: #2b2b2b;
+	--font-input-border: #606060;
+	--menu-muted: #b0b0b0;
+	--menu-divider: #484848;
+	--menu-secondary: #b0b0b0;
+	--file-muted: #b0b0b0;
+	--file-selected-bg: #163d57;
+	--file-selected-border: #28638b;
+	--thumbnail-border: #606060;
+	--ruler-bg: #282828;
+	--ruler-border: #606060;
+	--ruler-ink: #dddddd;
+	--settings-muted: #b0b0b0;
+	--dialog-divider: #383838;
+	--dialog-button-border: #606060;
+	--dialog-group-border: #484848;
+	--link-ink: #75bdff;
+	--dialog-title-bg: #202020;
+}

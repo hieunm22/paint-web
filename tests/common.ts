@@ -3,7 +3,7 @@ import { expect, type Page } from "@playwright/test"
 /**
  * the language the app reads back on the next load
  */
-const LANGUAGE_KEY = "language"
+const LANGUAGE_KEY = "paint-web"
 
 /**
  * a hidden file input on the way in, a download on the way out
@@ -11,7 +11,11 @@ const LANGUAGE_KEY = "language"
 export async function openApp(page: Page, language = "en"): Promise<void> {
 	await page.addInitScript(
 		([key, value]) => {
-			window.localStorage.setItem(key, value)
+			const stored = JSON.parse(window.localStorage.getItem(key) ?? "{}")
+			window.localStorage.setItem(
+				key,
+				JSON.stringify({ ...stored, language: value }),
+			)
 			const host = window as unknown as Record<string, unknown>
 			delete host.showOpenFilePicker
 			delete host.showSaveFilePicker
@@ -53,6 +57,7 @@ export async function openPicture(
 	await page.keyboard.press(`${primary}+o`)
 	const picked = await chooser
 	await picked.setFiles({ name, mimeType: "image/png", buffer: file })
+	await expect(page).toHaveTitle(`${name} - Paint web`)
 }
 
 /**
@@ -90,4 +95,22 @@ export function pixelOf(
 		},
 		{ base64: file.toString("base64"), at: { x, y } },
 	)
+}
+
+export async function documentSnapshot(page: Page) {
+	return page.evaluate(() => ({
+		title: document.title,
+		pixels: document
+			.querySelector<HTMLCanvasElement>(".canvas__surface")
+			?.toDataURL(),
+	}))
+}
+
+export async function selectSetting(
+	page: Page,
+	id: string,
+	value: string,
+): Promise<void> {
+	await page.locator(`#${id}`).click()
+	await page.locator(`#${id}-listbox [data-value="${value}"]`).click()
 }

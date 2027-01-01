@@ -2,10 +2,10 @@ import { faEyeDropper } from "@fortawesome/free-solid-svg-icons"
 import { rgbaToHex } from "engine/color"
 import { contains } from "engine/geometry"
 import { drawCursor } from "engine/tools/cursorArt"
-import { translate } from "locales/translate"
 import { pickerPicked } from "store/actions"
 import type {
 	CursorArt,
+	HistoryLabel,
 	Modifiers,
 	Tool,
 	ToolContext,
@@ -22,11 +22,11 @@ const PICKER_CURSOR: CursorArt = {
 export class PickerTool implements Tool {
 	readonly id = "picker"
 
-	get label(): string {
-		return translate("history.label.picker")
+	get label(): HistoryLabel {
+		return { key: "history.label.picker" }
 	}
 
-	begin(pt: Point, mods: Modifiers, ctx: ToolContext): void {
+	begin(pt: Point, mods: Modifiers, ctx: ToolContext) {
 		if (!contains(ctx.doc, pt)) return
 
 		const pixel = ctx.surface.readPixel(pt.x, pt.y)
@@ -38,7 +38,7 @@ export class PickerTool implements Tool {
 		)
 	}
 
-	paintOverlay(screen: Point, ctx: ToolContext): void {
+	paintOverlay(screen: Point, ctx: ToolContext) {
 		drawCursor(ctx.overlay, PICKER_CURSOR, screen)
 	}
 }

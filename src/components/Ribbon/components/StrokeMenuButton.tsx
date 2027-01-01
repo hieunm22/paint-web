@@ -1,15 +1,11 @@
-import { useTranslation } from "react-i18next"
+import { STROKE_STYLES } from "common/constant"
 import { Icon } from "components/Icon"
 import Menu from "components/Menu"
 import { MenuAnchor, MenuItem } from "components/Menu/components"
 import { strokeStyleKey } from "../common"
+import { translate as t } from "locales/translate"
 import type { EmptyVoid } from "types/common.types"
 import type { StrokeStyle } from "types/store.types"
-
-interface StrokeStyleDef {
-	id: StrokeStyle
-	labelKey: string
-}
 
 interface StrokeMenuButtonProps {
 	menuId: "outline" | "fill"
@@ -21,19 +17,6 @@ interface StrokeMenuButtonProps {
 	onToggle: EmptyVoid
 	onPick: (style: StrokeStyle) => void
 }
-
-/**
- * shared by the Outline and Fill menus
- */
-const STROKE_STYLES: StrokeStyleDef[] = [
-	{ id: "none", labelKey: "ribbon.stroke.none" },
-	{ id: "solid", labelKey: "ribbon.stroke.solid" },
-	{ id: "crayon", labelKey: "ribbon.stroke.crayon" },
-	{ id: "marker", labelKey: "ribbon.stroke.marker" },
-	{ id: "oil", labelKey: "ribbon.stroke.oil" },
-	{ id: "natural-pencil", labelKey: "ribbon.stroke.natural-pencil" },
-	{ id: "watercolor", labelKey: "ribbon.stroke.watercolor" },
-]
 
 /**
  * seven-item menu shared by Outline and Fill
@@ -49,7 +32,6 @@ export function StrokeMenuButton({
 	onPick,
 	onToggle,
 }: StrokeMenuButtonProps) {
-	const { t } = useTranslation()
 	const isFill = menuId === "fill"
 
 	return (

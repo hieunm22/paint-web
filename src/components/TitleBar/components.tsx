@@ -1,5 +1,4 @@
 import classnames from "classnames"
-import { useTranslation } from "react-i18next"
 import { Icon } from "components/Icon"
 import Menu from "components/Menu"
 import {
@@ -17,9 +16,16 @@ import {
 	useRedoLabels,
 	useUndoLabels,
 } from "./hooks"
-import { closeMenu, toggleMenu, toggleQat } from "store/slices/uiSlice"
+import { translate as t } from "locales/translate"
+import {
+	closeMenu,
+	openDialog,
+	toggleMenu,
+	toggleQat,
+} from "store/slices/uiSlice"
 import type { EmptyVoid } from "types/common.types"
 import type { IconName } from "types/components.types"
+import "./Actions.scss"
 
 type WindowButtonId = "minimize" | "maximize" | "close"
 
@@ -52,7 +58,6 @@ const WINDOW_BUTTONS: WindowButton[] = [
 ]
 
 export function QuickAccessToolbar() {
-	const { t } = useTranslation()
 	const dispatch = useAppDispatch()
 	const items = useQatItems()
 	const shown = useAppSelector(s => s.ui.qat)
@@ -166,7 +171,7 @@ export function QuickAccessToolbar() {
 }
 
 export function WindowButtons() {
-	const { t } = useTranslation()
+	const windows11 = useAppSelector(s => s.ui.uiStyle) === "windows-11"
 	const files = useFileCommands()
 
 	// minimize has no web equivalent; maximize is the tab going full screen
@@ -178,25 +183,55 @@ export function WindowButtons() {
 
 	return (
 		<div className="title-bar__window-btns">
-			{WINDOW_BUTTONS.map(btn => {
-				const cls = classnames(
-					"title-bar__window-btn",
-					`title-bar__window-btn--${btn.id}`,
-				)
+			{WINDOW_BUTTONS.filter(btn => windows11 || btn.id !== "minimize").map(
+				btn => {
+					const cls = classnames(
+						"title-bar__window-btn",
+						`title-bar__window-btn--${btn.id}`,
+					)
 
-				return (
-					<button
-						key={btn.id}
-						type="button"
-						className={cls}
-						title={t(btn.titleKey)}
-						disabled={btn.disabled}
-						onClick={handlers[btn.id] ?? undefined}
-					>
-						<Icon name={btn.icon} size={btn.size} />
-					</button>
-				)
-			})}
+					return (
+						<button
+							key={btn.id}
+							type="button"
+							className={cls}
+							aria-label={t(btn.titleKey)}
+							title={t(btn.titleKey)}
+							disabled={btn.disabled}
+							onClick={handlers[btn.id] ?? undefined}
+						>
+							<Icon name={btn.icon} size={btn.size} />
+						</button>
+					)
+				},
+			)}
+		</div>
+	)
+}
+
+export function TitleBarActions() {
+	const dispatch = useAppDispatch()
+
+	return (
+		<div className="title-bar__actions" data-keytip-layer="root">
+			{(["about", "settings"] as const).map(id => (
+				<button
+					key={id}
+					type="button"
+					className="title-bar__qat-btn"
+					title={t(
+						id === "about" ? "filemenu.item.about" : "shell.menu.settings",
+					)}
+					aria-label={t(
+						id === "about" ? "filemenu.item.about" : "shell.menu.settings",
+					)}
+					aria-haspopup="dialog"
+					data-keytip={id === "about" ? "AB" : "S"}
+					onClick={() => dispatch(openDialog(id))}
+				>
+					<Icon name={id} size={15} />
+				</button>
+			))}
 		</div>
 	)
 }

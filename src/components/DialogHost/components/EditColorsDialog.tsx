@@ -1,4 +1,3 @@
-import { useTranslation } from "react-i18next"
 import { NO_AUTOFILL } from "common/constant"
 import { HUE_MAX, LEVEL_MAX } from "../constant"
 import { Dialog } from "./Dialog"
@@ -6,6 +5,7 @@ import { parseLevel } from "../common"
 import { rgbaToHex, winHslToRgba } from "engine/color"
 import { useAppDispatch, useAppSelector } from "store/hooks"
 import { useEditColorsForm, useFieldPick } from "../hooks"
+import { translate as t } from "locales/translate"
 import { addCustomColor, applyColor } from "store/slices/colorsSlice"
 import { closeDialog } from "store/slices/uiSlice"
 
@@ -68,11 +68,10 @@ interface NumFieldProps {
 	label: string
 	value: number
 	max: number
-	onChange(value: number): void
+	onChange: (value: number) => void
 }
 
 export function EditColorsDialog() {
-	const { t } = useTranslation()
 	const dispatch = useAppDispatch()
 	const editing = useAppSelector(s => s.colors.editing)
 	const current = useAppSelector(s => s.colors[editing])
@@ -217,25 +216,23 @@ export function EditColorsDialog() {
 	)
 }
 
-function NumField({
+const NumField = ({
 	label,
 	max,
 	value,
 
 	onChange,
-}: NumFieldProps) {
-	return (
-		<div className="dialog__num-field">
-			<span className="dialog__num-field-label">{label}</span>
-			<input
-				className="dialog__num dialog__num--narrow"
-				type="number"
-				min={0}
-				max={max}
-				{...NO_AUTOFILL}
-				value={value}
-				onChange={e => onChange(parseLevel(e.target.value, value))}
-			/>
-		</div>
-	)
-}
+}: NumFieldProps) => (
+	<div className="dialog__num-field">
+		<span className="dialog__num-field-label">{label}</span>
+		<input
+			className="dialog__num dialog__num--narrow"
+			type="number"
+			min={0}
+			max={max}
+			{...NO_AUTOFILL}
+			value={value}
+			onChange={e => onChange(parseLevel(e.target.value, value))}
+		/>
+	</div>
+)

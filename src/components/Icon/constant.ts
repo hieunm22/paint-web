@@ -9,9 +9,19 @@ export const ICONS = {
 	caretDown: "fa-solid fa-caret-down",
 	caretRight: "fa-solid fa-caret-right",
 	caretUp: "fa-solid fa-caret-up",
-	minimize: "fa-solid fa-window-minimize",
 	maximize: "fa-solid fa-window-maximize",
 	close: "fa-solid fa-xmark",
+
+	// Windows 11 shell
+	settings: "fa-solid fa-gear",
+	sun: "fa-solid fa-sun",
+	moon: "fa-solid fa-moon",
+	desktop: "fa-solid fa-desktop",
+	copilot: "fa-solid fa-wand-magic-sparkles",
+	alignLeft: "fa-solid fa-align-left",
+	alignCenter: "fa-solid fa-align-center",
+	alignRight: "fa-solid fa-align-right",
+	pin: "fa-solid fa-thumbtack",
 
 	// Clipboard
 	paste: "fa-solid fa-paste",
@@ -31,16 +41,11 @@ export const ICONS = {
 	resize: "fa-solid fa-up-right-and-down-left-from-center",
 	rotate: "fa-solid fa-rotate",
 
-	// Image, rotate menu
-	flipVertical: "fa-solid fa-arrows-up-down",
-	flipHorizontal: "fa-solid fa-arrows-left-right",
-
 	// Text tab
 	bold: "fa-solid fa-bold",
 	italic: "fa-solid fa-italic",
 	underline: "fa-solid fa-underline",
 	strikethrough: "fa-solid fa-strikethrough",
-	backgroundTransparent: "fa-regular fa-square",
 	backgroundOpaque: "fa-solid fa-square",
 
 	// Tools
@@ -53,11 +58,9 @@ export const ICONS = {
 
 	// Brushes
 	brush: "fa-solid fa-paintbrush",
-	calligraphy1: "fa-solid fa-pen-nib",
-	calligraphy2: "fa-solid fa-pen-nib",
+	calligraphy: "fa-solid fa-pen-nib",
 	airbrush: "fa-solid fa-spray-can",
 	oil: "fa-solid fa-brush",
-	crayon: "fa-solid fa-pencil",
 	marker: "fa-solid fa-highlighter",
 	"natural-pencil": "fa-solid fa-pen-fancy",
 	watercolor: "fa-solid fa-droplet",
@@ -71,13 +74,11 @@ export const ICONS = {
 
 	// regular keeps the empty box an outline, a solid faSquare reads as checked
 	checked: "fa-regular fa-square-check",
-	unchecked: "fa-regular fa-square",
+	emptySquare: "fa-regular fa-square",
 
 	// View tab
-	zoom100: "fa-solid fa-magnifying-glass",
 	rulers: "fa-solid fa-ruler-combined",
 	gridlines: "fa-solid fa-border-all",
-	statusBar: "fa-solid fa-window-minimize",
 	fullScreen: "fa-solid fa-expand",
 	thumbnail: "fa-solid fa-image",
 
@@ -101,6 +102,8 @@ export const ICONS = {
  */
 export const SVG_ICON_WIDTHS = {
 	select: 20,
+	shapes: 20,
+	shapeSize: 16,
 	zoomIn: 16,
 	zoomOut: 16,
 	printPreview: 16,

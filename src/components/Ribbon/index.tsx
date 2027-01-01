@@ -1,5 +1,4 @@
 import classnames from "classnames"
-import { useTranslation } from "react-i18next"
 import { Icon } from "components/Icon"
 import { BrushesGroup } from "./components/BrushesGroup"
 import { ClipboardGroup } from "./components/ClipboardGroup"
@@ -12,6 +11,7 @@ import { ToolsGroup } from "./components/ToolsGroup"
 import { ViewTabGroups } from "./components/ViewGroups"
 import { useAppDispatch, useAppSelector } from "store/hooks"
 import { useRovingFocus } from "./hooks"
+import { translate as t } from "locales/translate"
 import {
 	closeBackstage,
 	collapseRibbon,
@@ -35,7 +35,6 @@ const RIBBON_TABS: RibbonTabDef[] = [
 ]
 
 export function Ribbon() {
-	const { t } = useTranslation()
 	const dispatch = useAppDispatch()
 	const tab = useAppSelector(s => s.ui.tab)
 	const textTab = useAppSelector(s => s.ui.textTab)

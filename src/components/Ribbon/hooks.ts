@@ -5,14 +5,10 @@ import {
 	useMemo,
 	useRef,
 	useState,
-
 	type KeyboardEvent,
 	type RefObject,
 } from "react"
-import {
-	SHAPE_GALLERY_COLS,
-	SHAPE_GALLERY_VISIBLE_ROWS,
-} from "./constant"
+import { ARROW_STEPS } from "common/constant"
 import {
 	availableFonts,
 	localFontFamilies,
@@ -22,15 +18,15 @@ import { maxGalleryRow } from "./common"
 import { useAppDispatch, useAppSelector } from "store/hooks"
 import { setTextOptions } from "store/slices/toolSlice"
 import type { EmptyVoid } from "types/common.types"
+import type { FontStyleId } from "types/components.types"
 import type { TextOptions } from "types/store.types"
-import type { FontStyleId } from "./types"
 
 /**
  * what the toolbar container needs to keep one button in the tab order
  */
 interface RovingFocus {
 	ref: RefObject<HTMLDivElement>
-	onKeyDown(e: KeyboardEvent<HTMLDivElement>): void
+	onKeyDown: (e: KeyboardEvent<HTMLDivElement>) => void
 	onFocus: EmptyVoid
 }
 
@@ -42,7 +38,7 @@ interface FontFamilyList {
 	/**
 	 * opening the box is the gesture the permission prompt needs behind it
 	 */
-	load(): void
+	load: () => void
 }
 
 /**
@@ -50,10 +46,10 @@ interface FontFamilyList {
  */
 interface TextRibbonState {
 	options: TextOptions
-	setFamily(family: string): void
-	setSize(size: number): void
-	toggleStyle(id: FontStyleId): void
-	setBackground(background: TextOptions["background"]): void
+	setFamily: (family: string) => void
+	setSize: (size: number) => void
+	toggleStyle: (id: FontStyleId) => void
+	setBackground: (background: TextOptions["background"]) => void
 }
 
 /**
@@ -66,12 +62,10 @@ interface GalleryBox {
 }
 
 /**
- * which way each arrow walks the toolbar; every other key is left alone
+ * 3 rows of 7 on show, scrolling one row at a time
  */
-const ARROW_STEPS: Record<string, number | undefined> = {
-	ArrowRight: 1,
-	ArrowLeft: -1,
-}
+const SHAPE_GALLERY_COLS = 7
+const SHAPE_GALLERY_VISIBLE_ROWS = 3
 
 /**
  * the fallback list, for a browser that will not name the installed fonts.

@@ -2,9 +2,11 @@ import { createSlice, type PayloadAction } from "@reduxjs/toolkit"
 import { QAT_ORDER } from "common/constant"
 import { readSettings } from "common/settings"
 import type {
+	AppTheme,
 	DialogId,
 	QatItemId,
 	RibbonTabId,
+	UiStyle,
 } from "types/store.types"
 
 type RibbonView = "open" | "collapsed" | "peek"
@@ -18,6 +20,8 @@ type PendingFileAction = "new" | "load" | "exit"
  * pure UI shell state; not part of the document data model
  */
 interface UiState {
+	uiStyle: UiStyle
+	theme: AppTheme
 	tab: RibbonTabId
 	/**
 	 * true while the contextual Text tab is on the strip
@@ -28,6 +32,7 @@ interface UiState {
 	 */
 	priorTab: RibbonTabId
 	backstageOpen: boolean
+	shellMenu: string | null
 	/**
 	 * minimized, open, or standing over the canvas until the next outside click
 	 */
@@ -50,10 +55,13 @@ interface UiState {
 }
 
 const initialState: UiState = {
+	uiStyle: readSettings().uiStyle,
+	theme: readSettings().theme,
 	tab: "home",
 	textTab: false,
 	priorTab: "home",
 	backstageOpen: false,
+	shellMenu: null,
 	ribbon: "open",
 	openMenu: null,
 	dialog: null,
@@ -67,6 +75,27 @@ const uiSlice = createSlice({
 	name: "ui",
 	initialState,
 	reducers: {
+		setUiStyle(state, action: PayloadAction<UiStyle>) {
+			state.uiStyle = action.payload
+			state.openMenu = null
+			state.shellMenu = null
+			state.backstageOpen = false
+			if (state.dialog !== "settings") state.dialog = null
+			state.pending = null
+		},
+		setTheme(state, action: PayloadAction<AppTheme>) {
+			state.theme = action.payload
+		},
+		closeShellMenu(state) {
+			state.shellMenu = null
+			state.openMenu = null
+		},
+		toggleShellMenu(state, action: PayloadAction<string>) {
+			state.shellMenu =
+				state.shellMenu === action.payload ? null : action.payload
+			state.openMenu = null
+			state.backstageOpen = false
+		},
 		closeBackstage(state) {
 			state.backstageOpen = false
 		},
@@ -87,6 +116,7 @@ const uiSlice = createSlice({
 		 * asks about unsaved work, remembering what it is holding back
 		 */
 		confirmDiscard(state, action: PayloadAction<PendingFileAction>) {
+			state.shellMenu = null
 			state.dialog = "confirm-discard"
 			state.pending = action.payload
 			state.openMenu = null
@@ -108,10 +138,13 @@ const uiSlice = createSlice({
 		},
 		openBackstage(state) {
 			state.backstageOpen = true
+			state.shellMenu = null
 			state.openMenu = null
 		},
 		openDialog(state, action: PayloadAction<DialogId>) {
 			state.dialog = action.payload
+			state.shellMenu = null
+			if (state.ribbon === "peek") state.ribbon = "collapsed"
 			state.openMenu = null
 			state.backstageOpen = false
 		},
@@ -177,6 +210,7 @@ export const {
 	closeBackstage,
 	closeDialog,
 	closeMenu,
+	closeShellMenu,
 	collapseRibbon,
 	confirmDiscard,
 	dismissToast,
@@ -187,11 +221,14 @@ export const {
 	peekRibbon,
 	pinRibbon,
 	setTab,
+	setTheme,
+	setUiStyle,
 	showMenu,
 	showTextTab,
 	showToast,
 	startFileDrag,
 	toggleMenu,
 	toggleQat,
+	toggleShellMenu,
 } = uiSlice.actions
 export default uiSlice.reducer

@@ -1,4 +1,3 @@
-import { useTranslation } from "react-i18next"
 import {
 	ResizeHandles,
 	Ruler,
@@ -22,6 +21,7 @@ import {
 	useWheelZoom,
 	useZoomFocus,
 } from "./hooks"
+import { translate as t } from "locales/translate"
 import type { ToolId } from "types/store.types"
 import "./CanvasViewport.scss"
 
@@ -43,7 +43,6 @@ const TOOL_CURSORS: Record<ToolId, string> = {
 }
 
 export function CanvasViewport() {
-	const { t } = useTranslation()
 	const { height, width } = useAppSelector(s => s.doc)
 	const {
 		showGrid,

@@ -1,4 +1,3 @@
-import { useTranslation } from "react-i18next"
 import Menu from "components/Menu"
 import { MenuItem } from "components/Menu/components"
 import { SmallButton, SplitButton } from "components/RibbonButton/components"
@@ -7,13 +6,13 @@ import { ButtonStack } from "components/RibbonGroup/components"
 import { shortcutText, tooltipWithShortcut } from "locales/common"
 import { useFileCommands } from "hooks/useFileCommands"
 import { useAppDispatch, useAppSelector } from "store/hooks"
+import { translate as t } from "locales/translate"
 import { toggleMenu } from "store/slices/uiSlice"
 
 /**
  * Paste split button plus stacked Cut and Copy
  */
 export function ClipboardGroup() {
-	const { t } = useTranslation()
 	const dispatch = useAppDispatch()
 	const files = useFileCommands()
 	const open = useAppSelector(s => s.ui.openMenu) === "paste"

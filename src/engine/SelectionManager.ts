@@ -87,7 +87,7 @@ export class SelectionManager {
 		bounds: Rect,
 		mask: SelectionMask | null,
 		outline: Point[] | null = null,
-	): void {
+	) {
 		this.shape = kind
 		this.box = bounds
 		this.source = bounds
@@ -98,7 +98,7 @@ export class SelectionManager {
 		this.buffer = null
 	}
 
-	clear(): void {
+	clear() {
 		this.shape = "none"
 		this.box = null
 		this.source = null
@@ -133,7 +133,7 @@ export class SelectionManager {
 	 * picks the pixels up onto a buffer of their own. `erase` leaves color 2
 	 * behind, which is what a move and a cut do and a copy-drag does not.
 	 */
-	lift(ctx: ToolContext, erase: boolean): void {
+	lift(ctx: ToolContext, erase: boolean) {
 		const rect = this.box && clampRect(this.box, ctx.doc)
 		if (!rect || this.raw) return
 
@@ -147,7 +147,7 @@ export class SelectionManager {
 	/**
 	 * repaints the floating pixels at their current place on the preview
 	 */
-	draw(ctx: ToolContext): void {
+	draw(ctx: ToolContext) {
 		const { box, buffer } = this
 		ctx.surface.clearPreview()
 		if (!buffer || !box) return
@@ -158,7 +158,7 @@ export class SelectionManager {
 	/**
 	 * the knock-out is never baked
 	 */
-	refresh(ctx: ToolContext): void {
+	refresh(ctx: ToolContext) {
 		const pixels = this.pixels
 		if (!pixels) return
 
@@ -169,7 +169,7 @@ export class SelectionManager {
 	/**
 	 * scaling the scaled one softens a little more with every drag
 	 */
-	resizeTo(ctx: ToolContext, box: Rect): void {
+	resizeTo(ctx: ToolContext, box: Rect) {
 		const raw = this.raw
 		if (!raw || box.w < 1 || box.h < 1) return
 
@@ -189,7 +189,7 @@ export class SelectionManager {
 	/**
 	 * a traced outline no longer fits them
 	 */
-	reshape(ctx: ToolContext, make: ImageRecipe): void {
+	reshape(ctx: ToolContext, make: ImageRecipe) {
 		this.lift(ctx, true)
 		const box = this.box
 		const pixels = this.pixels
@@ -211,7 +211,7 @@ export class SelectionManager {
 		this.draw(ctx)
 	}
 
-	moveTo(ctx: ToolContext, x: number, y: number): void {
+	moveTo(ctx: ToolContext, x: number, y: number) {
 		const box = this.box
 		if (!box) return
 
@@ -226,7 +226,7 @@ export class SelectionManager {
 	/**
 	 * Shift-drag drops a copy at each step, which is Paint's stamp trail
 	 */
-	stamp(ctx: ToolContext): void {
+	stamp(ctx: ToolContext) {
 		const { box, buffer } = this
 		if (!buffer || !box) return
 
@@ -237,7 +237,7 @@ export class SelectionManager {
 		ctx.base.drawImage(buffer, box.x, box.y)
 	}
 
-	moveBy(ctx: ToolContext, dx: number, dy: number): void {
+	moveBy(ctx: ToolContext, dx: number, dy: number) {
 		if (!this.box) return
 
 		this.moveTo(ctx, this.box.x + dx, this.box.y + dy)
@@ -246,7 +246,7 @@ export class SelectionManager {
 	/**
 	 * the step has to cover both the hole they left and the place they land
 	 */
-	commit(ctx: ToolContext): void {
+	commit(ctx: ToolContext) {
 		const { box, buffer, source } = this
 		if (!buffer || !box) return
 
@@ -262,7 +262,7 @@ export class SelectionManager {
 	/**
 	 * paints color 2 over the region, which is Delete and half of Cut
 	 */
-	erase(ctx: ToolContext): void {
+	erase(ctx: ToolContext) {
 		const rect = this.box && clampRect(this.box, ctx.doc)
 		if (!rect) return
 
@@ -318,7 +318,7 @@ export class SelectionManager {
 	 * picks everything the region leaves out. the whole document plus the old
 	 * region, filled by the even-odd rule, is the hole it cuts.
 	 */
-	invert(ctx: ToolContext): void {
+	invert(ctx: ToolContext) {
 		const box = this.box
 		if (!box) return
 
@@ -338,7 +338,7 @@ export class SelectionManager {
 	/**
 	 * a pasted picture arrives already floating, at the corner it was given
 	 */
-	adopt(ctx: ToolContext, bitmap: ImageBitmap, at: Point): void {
+	adopt(ctx: ToolContext, bitmap: ImageBitmap, at: Point) {
 		const canvas = canvasOf(bitmap.width, bitmap.height)
 		canvas.getContext("2d")?.drawImage(bitmap, 0, 0)
 
@@ -401,7 +401,7 @@ function knockOut(
 	width: number,
 	height: number,
 	color: string,
-): void {
+) {
 	const image = target.getImageData(0, 0, width, height)
 	const { b, g, r } = hexToRgba(color)
 	const data = image.data

@@ -1,4 +1,4 @@
-import { devices, defineConfig } from "@playwright/test"
+import { defineConfig, devices } from "@playwright/test"
 
 const PORT = 3004
 
@@ -21,6 +21,7 @@ export default defineConfig({
 	reporter: process.env.CI ? "github" : "list",
 	use: {
 		baseURL: `http://localhost:${PORT}`,
+		channel: process.env.PLAYWRIGHT_CHANNEL,
 		viewport: { width: 1280, height: 800 },
 		deviceScaleFactor: 1,
 	},

@@ -28,6 +28,7 @@ ribbon.image.rotate;Rotate;Xoay
 ribbon.image.rotate-right;Rotate right 90°;Xoay phải 90°
 ribbon.image.rotate-left;Rotate left 90°;Xoay trái 90°
 ribbon.image.rotate-180;Rotate 180°;Xoay 180°
+ribbon.image.flip;Flip;Lật
 ribbon.image.flip-vertical;Flip vertical;Lật dọc
 ribbon.image.flip-horizontal;Flip horizontal;Lật ngang
 ribbon.tools.label;Tools;Công cụ
@@ -87,6 +88,9 @@ ribbon.stroke.watercolor;Watercolor;Màu nước
 ribbon.size.label;Size;Cỡ nét
 ribbon.size.value;{0}px;{0}px
 ribbon.size.tooltip;Size ({0}px) - {1} / {2};Cỡ nét ({0}px) - {1} / {2}
+ribbon.size.level-value;Size level {0};Mức kích thước {0}
+ribbon.size.shape-tooltip;Line width {0}px - {1} / {2};Độ dày nét {0}px - {1} / {2}
+ribbon.size.shape-value;{0}px;{0}px
 ribbon.colors.label;Colors;Màu
 ribbon.colors.color1;Color 1;Màu 1
 ribbon.colors.color2;Color 2;Màu 2
@@ -188,7 +192,7 @@ dialog.common.ok;OK;OK
 dialog.common.cancel;Cancel;Huỷ
 dialog.common.close;Close;Đóng
 dialog.about.title;About Paint web;Giới thiệu Paint web
-dialog.about.app-name;Paint web 0.1.0;Paint web 0.1.0
+dialog.about.app-name;Paint web 2.0.0;Paint web 2.0.0
 dialog.about.body;An independent browser-based drawing app for learning and experimentation. It runs entirely on your device.;Ứng dụng vẽ độc lập trên trình duyệt, phục vụ việc học tập và thử nghiệm. Ứng dụng chạy hoàn toàn trên thiết bị của bạn.
 dialog.about.disclaimer;Paint web is an independent personal project. It is not affiliated with, endorsed by, or sponsored by Microsoft. Microsoft and Paint are trademarks of Microsoft Corporation. No Microsoft code, artwork, icons, sounds, or other proprietary assets are used.;Paint web là dự án cá nhân độc lập. Dự án không liên kết, được chứng thực hoặc được tài trợ bởi Microsoft. Microsoft và Paint là các nhãn hiệu của Microsoft Corporation. Dự án không sử dụng mã nguồn, hình ảnh, biểu tượng, âm thanh hoặc tài sản độc quyền nào của Microsoft.
 dialog.about.intro-link;Read the public introduction;Đọc trang giới thiệu công khai
@@ -278,6 +282,13 @@ dialog.save-as.hint-bmp;BMP is written by a hand-rolled encoder, 24-bit uncompre
 dialog.save-as.hint-gif;GIF is quantised to 256 colors with 1-bit alpha.;GIF lượng tử hoá về 256 màu, alpha 1-bit.
 dialog.save-as.hint-webp;"WEBP keeps alpha; Safari 16 and later.";"WEBP giữ alpha; Safari 16 trở lên."
 dialog.save-as.hint-ico;ICO holds one PNG of at most 256 pixels a side: a larger picture is scaled down to fit.;ICO chứa một ảnh PNG tối đa 256 điểm ảnh mỗi chiều: ảnh lớn hơn sẽ được thu nhỏ cho vừa.
+dialog.settings.language-hint;Changes apply immediately and are remembered on this device.;Thay đổi áp dụng ngay và được ghi nhớ trên thiết bị này.
+dialog.settings.theme-hint;Choose light, dark, or follow your system settings.;Chọn giao diện sáng, tối hoặc theo cài đặt hệ thống.
+dialog.settings.ui-style-label;App interface;Giao diện ứng dụng
+dialog.settings.ui-style-hint;Switch interfaces without losing your current work.;Đổi giao diện mà vẫn giữ nguyên nội dung đang sửa.
+dialog.settings.ui-style-error;Could not change the interface. Please try again.;Không thể đổi giao diện. Vui lòng thử lại.
+dialog.settings.ui-style-win-10;Windows 10;Windows 10
+dialog.settings.ui-style-win-11;Windows 11;Windows 11
 document.name.untitled;Untitled;Chưa đặt tên
 document.name.camera;Camera;Máy ảnh
 drop.overlay.label;Drop a picture here to open it;Thả ảnh vào đây để mở
@@ -322,3 +333,55 @@ history.label.resize;Resize;Đổi cỡ
 history.label.canvas;Canvas size;Cỡ trang vẽ
 history.label.monochrome;Black and white;Đen trắng
 history.label.text;Text;Văn bản
+shell.menu.label;Application menu;Menu ứng dụng
+shell.menu.edit;Edit;Chỉnh sửa
+shell.menu.settings;Settings;Cài đặt
+shell.theme.label;App theme;Giao diện
+shell.theme.light;Light;Sáng
+shell.theme.dark;Dark;Tối
+shell.theme.system;System setting;Theo hệ thống
+shell.window.minimize;Minimize (unavailable);Thu nhỏ (chưa hỗ trợ)
+shell.toolbar.label;Command bar;Thanh công cụ
+shell.toolbar.quick-actions;Quick actions;Truy cập nhanh
+shell.toolbar.show;Show toolbar;Hiện công cụ
+shell.toolbar.pin;Pin toolbar;Ghim thanh công cụ
+shell.toolbar.auto-hide;Automatically hide toolbar;Tự động ẩn thanh công cụ
+shell.toolbar.always-show;Always show toolbar;Luôn hiện thanh công cụ
+shell.history.undo;Undo history;Lịch sử hoàn tác
+shell.history.redo;Redo history;Lịch sử làm lại
+shell.feature.unavailable;Not supported yet;Chưa được hỗ trợ
+shell.feature.account;Account;Tài khoản
+shell.feature.copilot;Copilot;Copilot
+shell.feature.cocreator;Cocreator;Đồng sáng tạo
+shell.feature.image-creator;Image Creator;Tạo ảnh
+shell.feature.remove-background;Remove background;Xóa nền
+shell.feature.sticker-generator;Sticker generator;Tạo nhãn dán
+shell.feature.stickers;Stickers;Nhãn dán
+shell.feature.recent;Recent;Gần đây
+shell.feature.collection;Collection;Bộ sưu tập
+shell.feature.layers;Layers;Lớp
+shell.feature.object-select;Object select;Chọn đối tượng
+shell.feature.opacity;Opacity;Độ đậm
+shell.file.import;Import to canvas;Chèn vào trang vẽ
+shell.file.back;Back to File menu;Trở lại menu Tệp
+shell.file.from-file;From file;Từ tệp
+shell.file.project;Save as project;Lưu dự án
+shell.file.wallpaper;Set as desktop background;Đặt làm nền màn hình
+shell.selection.label;Selection;Vùng chọn
+shell.size.label;Size level;Mức kích thước
+shell.zoom.custom;Custom zoom (unavailable);Tỷ lệ tùy chỉnh (chưa hỗ trợ)
+shell.zoom.fit;Fit to window;Vừa cửa sổ
+shell.zoom.presets;Zoom percentage;Tỷ lệ thu phóng
+shell.text.alignment;Text alignment;Căn chữ
+shell.text.alignLeft;Align left;Căn trái
+shell.text.alignCenter;Align center;Căn giữa
+shell.text.alignRight;Align right;Căn phải
+shell.layers.current;Current image;Ảnh hiện tại
+shell.layers.unavailable;Layers are not supported yet;Chưa hỗ trợ chỉnh sửa lớp
+shell.layers.add;Add layer;Thêm lớp
+shell.layers.delete;Delete layer;Xóa lớp
+shell.layers.reorder;Reorder layers;Sắp xếp lớp
+shell.layers.visibility;Show or hide layer;Hiện hoặc ẩn lớp
+shell.layers.duplicate;Duplicate layer;Nhân bản lớp
+shell.layers.merge;Merge layers;Gộp lớp
+shell.layers.background;Background;Nền

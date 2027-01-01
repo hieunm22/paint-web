@@ -45,7 +45,7 @@ export const Sizes: StoryObj<typeof meta> = {
  * the rotation the calligraphy brushes lean their glyph by
  */
 export const Rotated: StoryObj<typeof meta> = {
-	args: { name: "calligraphy1", rotate: 45 },
+	args: { name: "calligraphy", rotate: 45 },
 }
 
 export const Colored: StoryObj<typeof meta> = {

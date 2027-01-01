@@ -30,6 +30,10 @@
 		}
 	}
 
+	&__disabled {
+		color: var(--rb-ink-disabled);
+	}
+
 	&__row {
 		display: flex;
 		align-items: flex-start;

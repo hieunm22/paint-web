@@ -35,6 +35,8 @@ export const SaveAs: StoryObj<typeof meta> = dialog("save-as")
 
 export const ConfirmDiscard: StoryObj<typeof meta> = dialog("confirm-discard")
 
+export const Settings: StoryObj<typeof meta> = dialog("settings")
+
 export const About: StoryObj<typeof meta> = dialog("about")
 
 export const PageSetup: StoryObj<typeof meta> = dialog("page-setup")

@@ -1,4 +1,4 @@
-import { BRUSH_SPECS } from "common/constant"
+import { BRUSH_SPECS, DEG } from "common/constant"
 import { hexToRgba } from "engine/color"
 import type { BrushSpec } from "types/engine.types"
 import type {
@@ -36,8 +36,6 @@ const GRAIN_TILE = 24
 
 const GRAIN_DENSITY = 0.55
 
-const DEG = Math.PI / 180
-
 /**
  * one tile per color, kept for the life of the page
  */
@@ -73,7 +71,7 @@ export function brushSpread(spec: BrushSpec, width: number): number {
 /**
  * one straight piece of a free-hand stroke, in image pixels
  */
-export function paintSegment(paint: BrushPaint, a: Point, b: Point): void {
+export function paintSegment(paint: BrushPaint, a: Point, b: Point) {
 	const { spec } = paint
 
 	withPaint(paint, (dx, dy) => {
@@ -93,7 +91,7 @@ export function paintSegment(paint: BrushPaint, a: Point, b: Point): void {
 /**
  * a shape outline drawn in the texture the Outline menu picked
  */
-export function strokeStyledPath(paint: BrushPaint, path: Path2D): void {
+export function strokeStyledPath(paint: BrushPaint, path: Path2D) {
 	withPaint(paint, (dx, dy) => {
 		paint.target.translate(dx, dy)
 		paint.target.stroke(path)
@@ -103,7 +101,7 @@ export function strokeStyledPath(paint: BrushPaint, path: Path2D): void {
 /**
  * the interior of a shape, in the texture the Fill menu picked
  */
-export function fillStyledPath(paint: BrushPaint, path: Path2D): void {
+export function fillStyledPath(paint: BrushPaint, path: Path2D) {
 	withPaint(paint, (dx, dy) => {
 		paint.target.translate(dx, dy)
 		paint.target.fill(path)
@@ -117,7 +115,7 @@ export function fillStyledPath(paint: BrushPaint, path: Path2D): void {
 function withPaint(
 	paint: BrushPaint,
 	draw: (dx: number, dy: number) => void,
-): void {
+) {
 	const { spec, target } = paint
 	const grain = spec.grain ? grainPattern(target, paint.color) : null
 	const passes = spec.passes ?? 1
@@ -148,7 +146,7 @@ function strokeLine(
 	b: Point,
 	dx: number,
 	dy: number,
-): void {
+) {
 	const { target } = paint
 	if (a.x === b.x && a.y === b.y) {
 		target.beginPath()
@@ -173,7 +171,7 @@ function stampNib(
 	b: Point,
 	dx: number,
 	dy: number,
-): void {
+) {
 	const nib = paint.spec.nib
 	if (!nib) return
 
@@ -209,7 +207,7 @@ function sprayDots(
 	b: Point,
 	dx: number,
 	dy: number,
-): void {
+) {
 	const spray = paint.spec.spray
 	if (!spray) return
 

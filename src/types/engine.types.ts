@@ -188,8 +188,8 @@ export interface ToolContext {
 	/**
 	 * it snapshots them for undo
 	 */
-	markDirty(rect: Rect): void
-	defer(label: string, work: Promise<void>): void
+	markDirty: (rect: Rect) => void
+	defer: (label: HistoryLabel, work: Promise<void>) => void
 }
 
 /**
@@ -296,45 +296,56 @@ export interface EncodeResponse {
 	error: string | null
 }
 
+/**
+ * a history step keeps keys, which let the undo list follow a language change
+ */
+export interface HistoryLabel {
+	key: string
+	/**
+	 * the brush or shape named inside the label
+	 */
+	detailKey?: string
+}
+
 export interface Tool {
 	readonly id: ToolId
 	/**
-	 * history label for the step this tool pushes, already translated
+	 * history label for the step this tool pushes
 	 */
-	readonly label: string
-	begin(pt: StrokePoint, mods: Modifiers, ctx: ToolContext): void
-	update?(pts: StrokePoint[], mods: Modifiers, ctx: ToolContext): void
-	end?(pt: StrokePoint, mods: Modifiers, ctx: ToolContext): void
+	readonly label: HistoryLabel
+	begin: (pt: StrokePoint, mods: Modifiers, ctx: ToolContext) => void
+	update?: (pts: StrokePoint[], mods: Modifiers, ctx: ToolContext) => void
+	end?: (pt: StrokePoint, mods: Modifiers, ctx: ToolContext) => void
 	/**
 	 * the user switched tool mid-gesture
 	 */
-	cancel?(ctx: ToolContext): void
+	cancel?: (ctx: ToolContext) => void
 	/**
 	 * a shape waiting for Enter, a selection waiting to be dropped
 	 */
-	isPending?(ctx: ToolContext): boolean
+	isPending?: (ctx: ToolContext) => boolean
 	/**
 	 * does the point land on what the tool is holding?
 	 */
-	hitTest?(pt: Point, ctx: ToolContext): boolean
+	hitTest?: (pt: Point, ctx: ToolContext) => boolean
 	/**
 	 * bakes the held object; the engine snapshots and flattens around it
 	 */
-	commit?(ctx: ToolContext): void
+	commit?: (ctx: ToolContext) => void
 	/**
 	 * redraws the held object after a color, size or style change
 	 */
-	repaint?(ctx: ToolContext): void
+	repaint?: (ctx: ToolContext) => void
 	/**
 	 * css cursor for the pixel under the pointer, or null for the tool's own.
 	 * a resize arrow says which way a handle drags, which no drawn glyph can.
 	 */
-	cursorAt?(pt: Point, ctx: ToolContext): string | null
+	cursorAt?: (pt: Point, ctx: ToolContext) => string | null
 	/**
 	 * draws hover guidance on the overlay, in css pixels relative to the pane.
 	 * a tool that declares it gets called on every pointer move.
 	 */
-	paintOverlay?(screen: Point, ctx: ToolContext): void
+	paintOverlay?: (screen: Point, ctx: ToolContext) => void
 }
 
 /**

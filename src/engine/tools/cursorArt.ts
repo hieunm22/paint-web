@@ -38,7 +38,7 @@ export function drawCursor(
 	paint: CanvasRenderingContext2D,
 	art: CursorArt,
 	at: Point,
-): void {
+) {
 	const glyph = glyphFor(art.icon)
 	if (!glyph) return
 
@@ -67,7 +67,7 @@ export function drawSquareCursor(
 	paint: CanvasRenderingContext2D,
 	at: Point,
 	side: number,
-): void {
+) {
 	const x = Math.round(at.x - side / 2)
 	const y = Math.round(at.y - side / 2)
 

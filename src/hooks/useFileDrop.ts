@@ -3,7 +3,13 @@ import { isImageFile } from "common/format"
 import { useFileCommands } from "hooks/useFileCommands"
 import { useAppDispatch } from "store/hooks"
 import { endFileDrag, showToast, startFileDrag } from "store/slices/uiSlice"
-import type { DroppedItem } from "types/common.types"
+
+/**
+ * Chrome hands a real handle over with a dropped item; nothing else does
+ */
+interface DroppedItem {
+	getAsFileSystemHandle?: () => Promise<FileSystemHandle | null>
+}
 
 /**
  * Chrome alone resolves a dropped item to a handle, which makes Save overwrite
@@ -32,7 +38,7 @@ function carriesFile(event: DragEvent): boolean {
 /**
  * dropping a picture anywhere on the window opens it
  */
-export function useFileDrop(): void {
+export function useFileDrop() {
 	const commands = useFileCommands()
 	const dispatch = useAppDispatch()
 	const depth = useRef(0)
@@ -71,6 +77,13 @@ export function useFileDrop(): void {
 			// the drop is ours whatever the file turns out to be
 			e.preventDefault()
 			settle()
+
+			const target = e.target
+			if (
+				target instanceof Element &&
+				target.closest("[data-drop-blocked], :disabled")
+			)
+				return
 
 			const files = e.dataTransfer?.files
 			const file = files?.[0]

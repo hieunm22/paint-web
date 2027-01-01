@@ -39,7 +39,7 @@ describe("encodeBmp24", () => {
 		expect([...bytes.slice(58, 61)]).toEqual([0, 0, 255])
 	})
 
-	it("pads every row out to a multiple of four bytes", async () => {
+	it("pads every row out to a multiple of 4 bytes", async () => {
 		const bytes = await bytesOf(sheet(3, 1, [[9, 9, 9]]))
 
 		// 3 px of 3 bytes is 9, padded to 12

@@ -7,7 +7,12 @@ import {
 	topKeyTipMenu,
 } from "common/keyTips"
 import { useAppDispatch, useAppStore } from "store/hooks"
-import { closeBackstage, closeMenu, collapseRibbon } from "store/slices/uiSlice"
+import {
+	closeBackstage,
+	closeMenu,
+	closeShellMenu,
+	collapseRibbon,
+} from "store/slices/uiSlice"
 import type { EmptyVoid, KeyTipBase, KeyTipTarget } from "types/common.types"
 
 /**
@@ -100,10 +105,16 @@ export function useKeyTips(): KeyTipTarget[] {
 		}
 
 		const back = () => {
-			const { backstageOpen, openMenu, ribbon } = store.getState().ui
+			const {
+				backstageOpen,
+				openMenu,
+				ribbon,
+				shellMenu,
+			} = store.getState().ui
 
 			if (topKeyTipMenu()) {
 				if (openMenu) dispatch(closeMenu())
+				else if (shellMenu) dispatch(closeShellMenu())
 				else if (backstageOpen) dispatch(closeBackstage())
 				afterRender(show)
 				return

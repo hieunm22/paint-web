@@ -1,0 +1,222 @@
+:where(html[data-ui-style="windows-11"]) {
+	.file-menu {
+		position: absolute;
+		top: calc(var(--title-height) + var(--tab-height));
+		left: 8px;
+		display: flex;
+		width: 242px;
+		max-width: calc(100% - 16px);
+		max-height: calc(100% - var(--title-height) - var(--tab-height) - 12px);
+		background: var(--menu-bg);
+		border: 1px solid var(--menu-bd);
+		border-radius: 8px;
+		box-shadow: 0 8px 24px #00000026;
+		z-index: var(--z-backstage);
+		overflow: hidden;
+		&:has(.file-menu__right) {
+			width: 522px;
+			padding-right: 280px;
+		}
+		&__left {
+			width: 240px;
+			flex: 0 0 auto;
+			padding: 5px;
+			min-height: 0;
+			overflow-y: auto;
+		}
+		&__item,
+		&__choice {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			width: 100%;
+			min-height: 31px;
+			padding: 5px 8px;
+			border-radius: 4px;
+			font-size: 12px;
+			text-align: left;
+			&:hover:not(:disabled) {
+				background: var(--menu-hover-bg);
+			}
+			&:disabled {
+				color: var(--rb-ink-disabled);
+			}
+			&--open {
+				background: var(--menu-hover-bg);
+			}
+		}
+		&__item-icon,
+		&__choice-icon {
+			width: 20px;
+			display: flex;
+			justify-content: center;
+		}
+		&__item-label,
+		&__choice-label {
+			flex: 1;
+		}
+		&__item-shortcut,
+		&__choice-shortcut {
+			font-size: 10px;
+			color: var(--file-muted);
+		}
+		&__sep,
+		&__choice-sep {
+			height: 1px;
+			background: var(--title-hover);
+			margin: 4px;
+		}
+		&__right {
+			position: absolute;
+			top: 0;
+			bottom: 0;
+			left: 240px;
+			right: 0;
+			padding: 12px;
+			border-left: 1px solid var(--rb-border);
+			display: flex;
+			flex-direction: column;
+			min-height: 0;
+			overflow: hidden;
+			background: var(--menu-bg);
+		}
+		&__right-heading {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			flex: 0 0 auto;
+			margin-bottom: 10px;
+		}
+		&__right-title {
+			color: var(--file-muted);
+			font-size: 12px;
+		}
+		&__panel-body {
+			min-height: 0;
+			overflow-y: auto;
+			overscroll-behavior: contain;
+			flex: 1;
+		}
+		&__back {
+			display: none;
+			min-height: 30px;
+			min-width: 30px;
+			border-radius: 4px;
+		}
+		&__language {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			padding: 10px;
+		}
+		&__language-btn {
+			padding: 5px;
+			border-radius: 4px;
+		}
+		&__language-btn--active {
+			background: var(--rb-selected-bg);
+			color: var(--accent);
+		}
+		@media (max-width: 600px) {
+			&:has(.file-menu__right) {
+				width: 242px;
+				padding-right: 0;
+			}
+			&:has(.file-menu__right) &__left {
+				visibility: hidden;
+			}
+			&__right {
+				left: 0;
+				border-left: 0;
+			}
+			&__back {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+			}
+		}
+		&__recent-list {
+			display: flex;
+			flex-direction: column;
+			gap: 2px;
+			max-width: 420px;
+		}
+
+		&__recent-item {
+			--recent-forget: 0;
+			display: flex;
+			align-items: center;
+			border: 1px solid transparent;
+			width: 100%;
+			cursor: pointer;
+
+			&:hover,
+			&:focus-within {
+				--recent-forget: 1;
+				background: var(--file-selected-bg);
+				border-color: var(--file-selected-border);
+			}
+		}
+
+		&__recent-open {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			padding: 5px 8px;
+			text-align: left;
+			flex: 1;
+			min-width: 0;
+		}
+
+		&__recent-forget {
+			opacity: var(--recent-forget);
+			flex: 0 0 auto;
+			padding: 6px 8px;
+			color: var(--menu-muted);
+
+			&:hover {
+				color: #c42b1c;
+			}
+
+			&:focus-visible {
+				opacity: 1;
+			}
+		}
+
+		&__thumb {
+			width: 56px;
+			height: 56px;
+			border: 1px solid var(--thumbnail-border);
+			background: repeating-conic-gradient(#f4f4f4 0 25%, #fff 0 50%) 0 0 / 12px
+				12px;
+			object-fit: contain;
+			flex: 0 0 auto;
+		}
+
+		&__recent-empty {
+			max-width: 420px;
+			color: var(--menu-muted);
+			font-size: 12px;
+		}
+
+		&__recent-text {
+			flex: 1;
+			min-width: 0;
+		}
+
+		&__recent-name {
+			font-size: 12px;
+			overflow: hidden;
+			white-space: nowrap;
+			text-overflow: ellipsis;
+		}
+
+		&__recent-meta {
+			font-size: 11px;
+			color: var(--menu-muted);
+			overflow: hidden;
+			white-space: nowrap;
+			text-overflow: ellipsis;
+		}
+	}
+}

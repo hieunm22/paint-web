@@ -5,7 +5,6 @@ import type { store } from "store"
 import type { Size } from "types/engine.types"
 import type { Language } from "types/locales.types"
 
-export type AppStore = typeof store
 export type AppDispatch = typeof store.dispatch
 export type RootState = ReturnType<typeof store.getState>
 
@@ -143,7 +142,13 @@ export type ViewToggles = Pick<
  * everything that outlives a visit, held in localStorage as one value. a field
  * added here needs a default and a reader before it can be stored.
  */
+export type AppTheme = "light" | "dark" | "system"
+
+export type UiStyle = "windows-10" | "windows-11"
+
 export interface Settings {
+	uiStyle: UiStyle
+	theme: AppTheme
 	language: Language
 	qat: QatItemId[]
 	pageSize: Size
@@ -162,7 +167,7 @@ export type PaperSize = "a4" | "letter"
 export type PageOrientation = "portrait" | "landscape"
 
 /**
- * the four page margins, in millimeters
+ * the 4 page margins, in millimeters
  */
 export interface PrintMargins {
 	top: number
@@ -200,6 +205,7 @@ export type DialogId =
 	| "save-as"
 	| "confirm-discard"
 	| "about"
+	| "settings"
 	| "page-setup"
 	| "print-preview"
 	| "from-camera"

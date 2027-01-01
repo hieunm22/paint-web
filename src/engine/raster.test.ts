@@ -22,7 +22,7 @@ function sheet(width: number, height: number, fill: RGBA): ImageData {
 	return { data, width, height } as ImageData
 }
 
-function put(img: ImageData, x: number, y: number, c: RGBA): void {
+function put(img: ImageData, x: number, y: number, c: RGBA) {
 	img.data.set([c.r, c.g, c.b, c.a], (y * img.width + x) * 4)
 }
 
