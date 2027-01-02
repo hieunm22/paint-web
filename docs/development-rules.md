@@ -176,12 +176,15 @@ src/components/ rendering.
   `Icon/components.tsx`.
 - **Class names are generated from the packages, never hand-typed.** `faVectorSquare` resolves
   to `fa-draw-square`, and aliases like that are why.
-- **`main.tsx` imports only the styles in use** (`solid`, `regular`). Each extra style is another
+- **`main.tsx` imports only the styles in use** (`solid`, `regular`, `light`). Each extra style is another
   ~300 kB font file; check whether a `solid` glyph will do first.
+- **Font Awesome uses Solid (`fas`) by default.** Only Windows 11 Quick Access Toolbar glyphs use
+  Regular (`far`) through the `regular` prop on `Icon`. Select uses Light (`fal`).
 - **`Icon` sizes a glyph with `font-size`, never `width`.** A fixed `width` does not scale a
   webfont glyph. Color and rotation may be set too.
-- **Every glyph must exist in Font Awesome Free.** A Pro-only name renders as a blank box.
-- **A canvas cursor takes path data** from `@fortawesome/free-solid-svg-icons`, and only the
+- **Every glyph must exist in the installed Font Awesome Pro package and loaded style.**
+  A missing glyph or an unloaded style renders as a blank box.
+- **A canvas cursor takes path data** from `@fortawesome/pro-solid-svg-icons`, and only the
   solid style of that package is installed.
 - **Hand-written SVG is for outlines that must be exact**: the gallery shapes, the app icons and
   the `SvgGlyph` drawings for glyphs the font lacks.

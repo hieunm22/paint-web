@@ -1,4 +1,4 @@
-import { faPencil } from "@fortawesome/free-solid-svg-icons"
+import { faPencil } from "@fortawesome/pro-solid-svg-icons"
 import { ORIGIN } from "common/constant"
 import { constrainToAxis } from "engine/geometry"
 import { stampSegment } from "engine/tools/common"

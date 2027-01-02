@@ -1,4 +1,4 @@
-import { faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons"
+import { faMagnifyingGlass } from "@fortawesome/pro-solid-svg-icons"
 import { drawCursor } from "engine/tools/cursorArt"
 import { zoomAt } from "store/slices/viewSlice"
 import type {

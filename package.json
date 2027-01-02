@@ -24,17 +24,17 @@
     "lang": "./src/locales/generate-language.sh"
   },
   "dependencies": {
-    "@fortawesome/fontawesome-free": "^7.3.1",
-    "@fortawesome/free-solid-svg-icons": "^7.3.1",
-    "@reduxjs/toolkit": "^2.12.0",
+    "@fortawesome/fontawesome-pro": "^7.3.1",
+    "@fortawesome/pro-solid-svg-icons": "^7.3.1",
+    "@reduxjs/toolkit": "^2.17.0",
     "classnames": "^2.5.1",
     "gifenc": "^1.0.3",
-    "i18next": "^26.4.2",
-    "libheif-js": "^1.23.2",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "react-i18next": "^17.0.14",
-    "react-redux": "^9.3.0"
+    "i18next": "^27.2.17",
+    "libheif-js": "^1.23.7",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-i18next": "^18.0.6",
+    "react-redux": "^9.3.3"
   },
   "devDependencies": {
     "@ianvs/prettier-plugin-sort-imports": "^4.7.1",

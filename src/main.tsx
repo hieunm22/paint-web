@@ -8,10 +8,11 @@ import App from "./App"
 import { store } from "store"
 import "./styles/reset.scss"
 import "./styles/tokens.scss"
-// only the two styles the registry uses; all.css would pull every Pro family.
-import "@fortawesome/fontawesome-free/css/fontawesome.css"
-import "@fortawesome/fontawesome-free/css/solid.css"
-import "@fortawesome/fontawesome-free/css/regular.css"
+// only the styles the registry uses; all.css would pull every Pro family.
+import "@fortawesome/fontawesome-pro/css/fontawesome.css"
+import "@fortawesome/fontawesome-pro/css/solid.css"
+import "@fortawesome/fontawesome-pro/css/regular.css"
+import "@fortawesome/fontawesome-pro/css/light.css"
 
 document.documentElement.dataset.uiStyle = readSettings().uiStyle
 

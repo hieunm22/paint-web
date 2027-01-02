@@ -58,6 +58,7 @@ const WINDOW_BUTTONS: WindowButton[] = [
 ]
 
 export function QuickAccessToolbar() {
+	const windows11 = useAppSelector(s => s.ui.uiStyle) === "windows-11"
 	const dispatch = useAppDispatch()
 	const items = useQatItems()
 	const shown = useAppSelector(s => s.ui.qat)
@@ -98,7 +99,7 @@ export function QuickAccessToolbar() {
 									data-keytip={keyTip}
 									onClick={runOne}
 								>
-									<Icon name={item.icon} size={14} />
+									<Icon name={item.icon} size={14} regular={windows11} />
 								</button>
 								<button
 									type="button"
@@ -110,7 +111,7 @@ export function QuickAccessToolbar() {
 									disabled={item.disabled}
 									onClick={() => dispatch(toggleMenu(item.id))}
 								>
-									<Icon name="caretDown" size={9} />
+									<Icon name="caretDown" size={9} regular={windows11} />
 								</button>
 								{historyOpen && (
 									<Menu width={220}>
@@ -137,7 +138,7 @@ export function QuickAccessToolbar() {
 							data-keytip={keyTip}
 							onClick={item.onClick}
 						>
-							<Icon name={item.icon} size={14} />
+							<Icon name={item.icon} size={14} regular={windows11} />
 						</button>
 					)
 				})}
@@ -149,7 +150,7 @@ export function QuickAccessToolbar() {
 					aria-expanded={open}
 					onClick={() => dispatch(toggleMenu("qat"))}
 				>
-					<Icon name="caretDown" size={9} />
+					<Icon name="caretDown" size={9} regular={windows11} />
 				</button>
 				{open && (
 					<Menu width={QAT_MENU_WIDTH} sticky>

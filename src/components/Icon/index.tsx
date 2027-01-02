@@ -6,6 +6,7 @@ import type { SvgIconName } from "./types"
 
 interface IconProps {
 	name: IconName
+	regular?: boolean
 	/**
 	 * 16 for small buttons, 24 for the tools grid, 32 for large
 	 */
@@ -26,6 +27,7 @@ export function Icon({
 	className,
 	color,
 	name,
+	regular = false,
 	rotate,
 	size = 16,
 }: IconProps) {
@@ -53,9 +55,12 @@ export function Icon({
 		)
 	}
 
+	const iconClass = ICONS[name as keyof typeof ICONS]
+	const glyphClass = regular ? iconClass.replace(/^fas /, "far ") : iconClass
+
 	return (
 		<i
-			className={classnames(ICONS[name as keyof typeof ICONS], className)}
+			className={classnames(glyphClass, className)}
 			style={style}
 			aria-hidden
 		/>

@@ -60,6 +60,8 @@ export const QAT_ORDER: QatItemId[] = [
 
 export const QAT_DEFAULT: QatItemId[] = ["save", "undo", "redo"]
 
+export const SELECT_ICON_SIZE = 45
+
 /**
  * same order as Paint's gallery
  */

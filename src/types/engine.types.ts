@@ -1,4 +1,4 @@
-import type { IconDefinition } from "@fortawesome/free-solid-svg-icons"
+import type { IconDefinition } from "@fortawesome/pro-solid-svg-icons"
 import type { SelectionManager } from "engine/SelectionManager"
 import type { Surface } from "engine/Surface"
 import type {

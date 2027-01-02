@@ -1,4 +1,4 @@
-import type { IconDefinition } from "@fortawesome/free-solid-svg-icons"
+import type { IconDefinition } from "@fortawesome/pro-solid-svg-icons"
 import type { CursorArt } from "types/engine.types"
 import type { Point } from "types/store.types"
 

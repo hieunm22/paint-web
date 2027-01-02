@@ -1,3 +1,4 @@
+import { SELECT_ICON_SIZE } from "common/constant"
 import { Icon } from "components/Icon"
 import Menu from "components/Menu"
 import {
@@ -17,11 +18,6 @@ import { translate as t } from "locales/translate"
 import { toggleTransparent } from "store/slices/selectionSlice"
 import { setTool } from "store/slices/toolSlice"
 import { openDialog, toggleMenu } from "store/slices/uiSlice"
-
-/**
- * the marquee runs out to the edges of the button, as it does in paint
- */
-const SELECT_ICON_SIZE = 44
 
 /**
  * Select split button, Crop, Resize and Rotate

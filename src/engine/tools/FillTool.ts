@@ -1,4 +1,4 @@
-import { faFillDrip } from "@fortawesome/free-solid-svg-icons"
+import { faFillDrip } from "@fortawesome/pro-solid-svg-icons"
 import { hexToRgba } from "engine/color"
 import { floodFillOffThread } from "engine/fillWorker"
 import { contains } from "engine/geometry"

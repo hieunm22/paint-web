@@ -1,4 +1,4 @@
-import { faEyeDropper } from "@fortawesome/free-solid-svg-icons"
+import { faEyeDropper } from "@fortawesome/pro-solid-svg-icons"
 import { rgbaToHex } from "engine/color"
 import { contains } from "engine/geometry"
 import { drawCursor } from "engine/tools/cursorArt"
