@@ -56,7 +56,9 @@ export const MenuItem = ({
 }: MenuItemProps) => (
 	<button
 		type="button"
-		className="menu__item"
+		className={
+			radio && icon ? "menu__item menu__item--radio-icon" : "menu__item"
+		}
 		role={menuItemRole(checked, radio)}
 		disabled={disabled}
 		aria-disabled={disabled || undefined}
@@ -66,13 +68,17 @@ export const MenuItem = ({
 		onClick={onClick}
 	>
 		<span className="menu__item-icon">
-			{checked !== undefined
-				? checked && (
-						<span className="menu__check">
-							<Icon name="check" size={11} />
-						</span>
-					)
-				: icon && <Icon name={icon} size={14} />}
+			{radio && icon ? (
+				<Icon name={icon} size={14} />
+			) : checked !== undefined ? (
+				checked && (
+					<span className="menu__check">
+						<Icon name="check" size={11} />
+					</span>
+				)
+			) : (
+				icon && <Icon name={icon} size={14} />
+			)}
 		</span>
 		<span className="menu__item-label">{label}</span>
 		{shortcut && <span className="menu__item-shortcut">{shortcut}</span>}

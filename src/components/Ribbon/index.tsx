@@ -58,10 +58,8 @@ export function Ribbon() {
 	}
 
 	const toggleBackstage = () => {
-		if (backstageOpen)
-			dispatch(closeBackstage())
-		else
-			dispatch(openBackstage())
+		if (backstageOpen) dispatch(closeBackstage())
+		else dispatch(openBackstage())
 	}
 
 	return (

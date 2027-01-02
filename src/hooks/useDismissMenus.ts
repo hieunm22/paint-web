@@ -79,12 +79,13 @@ export function useDismissMenus() {
 
 		const onPointerDown = (e: Event) => {
 			const target = e.target as HTMLElement
-			if (target.closest(".file-menu, .ribbon__tab--file")) return
+			if (target.closest(".file-menu, .file-menu__right, .ribbon__tab--file"))
+				return
 
 			dispatch(closeBackstage())
 		}
 		const onKeyDown = (e: KeyboardEvent) => {
-			if (e.defaultPrevented || e.key !== "Escape") return
+			if (e.defaultPrevented || e.key !== "Escape" || openMenu) return
 			e.preventDefault()
 
 			e.stopPropagation()
@@ -99,7 +100,7 @@ export function useDismissMenus() {
 			document.removeEventListener("focusin", onPointerDown)
 			document.removeEventListener("keydown", onKeyDown)
 		}
-	}, [backstageOpen, dispatch])
+	}, [backstageOpen, openMenu, dispatch])
 
 	// a ribbon standing over the canvas goes back down on the next click past it
 	useEffect(() => {

@@ -1,6 +1,8 @@
+import { ResizeSkewDialog as ResizeSkewDialogW11 } from "components/ResizeSkewDialogW11"
 import { AboutDialog } from "./components/AboutDialog"
 import { CameraDialog } from "./components/CameraDialog"
 import { ConfirmDiscardDialog } from "./components/ConfirmDiscardDialog"
+import { CustomZoomDialog } from "./components/CustomZoomDialog"
 import { EditColorsDialog } from "./components/EditColorsDialog"
 import { ImagePropertiesDialog } from "./components/ImagePropertiesDialog"
 import { PageSetupDialog } from "./components/PageSetupDialog"
@@ -13,10 +15,17 @@ import "./DialogHost.scss"
 
 export function DialogHost() {
 	const dialog = useAppSelector(s => s.ui.dialog)
+	const uiStyle = useAppSelector(s => s.ui.uiStyle)
 
 	switch (dialog) {
+		case "custom-zoom":
+			return <CustomZoomDialog />
 		case "resize-skew":
-			return <ResizeSkewDialog />
+			return uiStyle === "windows-11" ? (
+				<ResizeSkewDialogW11 />
+			) : (
+				<ResizeSkewDialog />
+			)
 		case "edit-colors":
 			return <EditColorsDialog />
 		case "image-properties":

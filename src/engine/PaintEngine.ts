@@ -640,10 +640,7 @@ class PaintEngine {
 	 * swaps the whole picture for another one of any size.
 	 * a tile id means nothing once the grid is recut
 	 */
-	private replaceDocument(
-		source: HTMLCanvasElement,
-		label: HistoryLabel,
-	) {
+	private replaceDocument(source: HTMLCanvasElement, label: HistoryLabel) {
 		const { height, width } = this.surface.documentSize
 		const before = this.surface.readRegion({ x: 0, y: 0, w: width, h: height })
 		const wasMonochrome = store.getState().doc.monochrome
@@ -811,6 +808,11 @@ class PaintEngine {
 			color1: state.colors.color1,
 			color2: state.colors.color2,
 			size: state.tool.size,
+			opacity:
+				state.tool.active === "pencil" ||
+				(state.ui.uiStyle === "windows-11" && state.tool.active === "brush")
+					? state.tool.opacity / 100
+					: 1,
 			zoom: state.view.zoom,
 			shape: state.tool.shape,
 			brush: state.tool.brush,

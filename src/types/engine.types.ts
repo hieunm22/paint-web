@@ -160,6 +160,7 @@ export interface ToolContext {
 	color1: string
 	color2: string
 	size: number
+	opacity: number
 	/**
 	 * current view zoom, which only the magnifier steps through
 	 */

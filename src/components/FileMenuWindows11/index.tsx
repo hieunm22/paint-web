@@ -1,7 +1,8 @@
 import { useLayoutEffect, useRef } from "react"
 import { FileMenuList } from "./components/FileMenuList"
-import { FileMenuPanel } from "./components/FileMenuPanel"
+import { RecentPanel } from "./components/RecentPanel"
 import { useMenuKeyboard } from "components/Menu/hooks"
+import { useAppSelector } from "store/hooks"
 import { translate as t } from "locales/translate"
 import "./FileMenu.scss"
 
@@ -9,6 +10,7 @@ import "./FileMenu.scss"
  * the panel the File tab drops down, closed by a click anywhere outside it
  */
 export function FileMenu() {
+	const recentOpen = useAppSelector(s => s.ui.openMenu) === "file-recent"
 	const ref = useRef<HTMLDivElement>(null)
 	const onKeyDown = useMenuKeyboard(ref)
 	useLayoutEffect(() => {
@@ -21,7 +23,7 @@ export function FileMenu() {
 
 	return (
 		<div
-			className="file-menu"
+			className={recentOpen ? "file-menu file-menu--recent" : "file-menu"}
 			ref={ref}
 			onKeyDown={onKeyDown}
 			role="menu"
@@ -32,8 +34,7 @@ export function FileMenu() {
 			<div className="file-menu__left">
 				<FileMenuList />
 			</div>
-
-			<FileMenuPanel />
+			{recentOpen && <RecentPanel />}
 		</div>
 	)
 }

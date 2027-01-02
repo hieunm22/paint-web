@@ -4,6 +4,7 @@ import Menu from "components/Menu"
 import { MenuAnchor } from "components/Menu/components"
 import { LargeButton } from "components/RibbonButton/components"
 import { RibbonGroup } from "components/RibbonGroup"
+import { OpacityControl } from "./OpacityControl"
 import { shortcutText } from "locales/common"
 import { useAppDispatch, useAppSelector } from "store/hooks"
 import { translate as t } from "locales/translate"
@@ -16,11 +17,13 @@ import { toggleMenu } from "store/slices/uiSlice"
  */
 export function SizeGroup() {
 	const dispatch = useAppDispatch()
+	const pencil = useAppSelector(s => s.tool.active) === "pencil"
+	const groupLabel = pencil ? "ribbon.size.stroke-label" : "ribbon.size.label"
 	const size = useAppSelector(s => s.tool.size)
 	const open = useAppSelector(s => s.ui.openMenu) === "size"
 
 	return (
-		<RibbonGroup label={t("ribbon.size.label")}>
+		<RibbonGroup label={t(groupLabel)}>
 			<MenuAnchor>
 				<LargeButton
 					label={t("ribbon.size.label")}
@@ -65,6 +68,7 @@ export function SizeGroup() {
 					</Menu>
 				)}
 			</MenuAnchor>
+			<OpacityControl />
 		</RibbonGroup>
 	)
 }

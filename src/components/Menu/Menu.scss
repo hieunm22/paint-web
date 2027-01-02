@@ -101,6 +101,25 @@
 			}
 		}
 
+		&__item--radio-icon {
+			position: relative;
+
+			&[aria-checked="true"] {
+				background: var(--menu-hover-bg);
+
+				&::before {
+					content: "";
+					position: absolute;
+					left: 0;
+					top: 7px;
+					bottom: 7px;
+					width: 3px;
+					border-radius: 2px;
+					background: var(--accent);
+				}
+			}
+		}
+
 		&__item-icon {
 			width: 16px;
 			display: flex;

@@ -49,6 +49,39 @@ const SVG_GLYPHS: Record<SvgIconName, JSX.Element> = {
 			strokeDashoffset="1"
 		/>
 	),
+	selectFree: (
+		<path
+			d="M7 1.5 C3 -0.5 0.5 4 1.5 8 C-0.5 12 4 15.5 8 14
+				C13 16 16 12 14 8 C14 5 10 6 10 3 C10 1 8 1 7 1.5 Z"
+			fill="none"
+			stroke="currentColor"
+			strokeWidth="1"
+			strokeDasharray="2 1.5"
+			strokeLinecap="round"
+		/>
+	),
+	selectAll: (
+		<g fill="none" stroke="currentColor" strokeWidth="1">
+			<rect x="1" y="1" width="14" height="14" rx="2" strokeDasharray="2 1.5" />
+			<path d="M4 4 H7 V7 H4 Z M9 4 H12 V7 H9 Z M4 9 H7 V12 H4 Z M9 9 H12 V12 H9 Z" />
+		</g>
+	),
+	invertSelection: (
+		<g stroke="currentColor" strokeWidth="1">
+			<rect
+				x="1"
+				y="1"
+				width="14"
+				height="14"
+				rx="2"
+				fill="none"
+				strokeDasharray="2 1.5"
+			/>
+			<path d="M4 4 H7 V7 H4 Z M9 9 H12 V12 H9 Z" fill="currentColor" />
+			<path d="M9 4 H12 V7 H9 Z M4 9 H7 V12 H4 Z" fill="none" />
+		</g>
+	),
+
 	zoomIn: (
 		<g {...LENS_STROKE}>
 			<circle cx="6.5" cy="6.5" r="5" />

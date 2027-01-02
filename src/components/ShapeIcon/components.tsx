@@ -8,17 +8,17 @@ interface ShapePathProps {
  * the 23 gallery shapes, drawn in a 0 0 24 24 viewBox.
  */
 const SHAPE_PATHS: Record<ShapeKind, JSX.Element> = {
-	line: <path d="M4 20 L20 4" />,
-	curve: <path d="M4 18 C8 4, 16 4, 20 18" />,
+	line: <path d="M4 4 L20 20" />,
+	curve: <path d="M3 19 C5 1, 9 3, 12 12 S19 24, 21 3" />,
 	oval: <ellipse cx="12" cy="12" rx="9" ry="6.5" />,
 	rect: <rect x="3" y="6" width="18" height="12" />,
 	"rounded-rect": <rect x="3" y="6" width="18" height="12" rx="3.5" />,
-	polygon: <path d="M4 14 L9 5 L17 7 L20 15 L12 20 Z" />,
+	polygon: <path d="M4 20 L12 4 L19 4 L13 14 L20 14 L20 20 Z" />,
 	"right-triangle": <path d="M5 4 L5 20 L20 20 Z" />,
 	triangle: <path d="M12 4 L21 20 L3 20 Z" />,
 	diamond: <path d="M12 3 L21 12 L12 21 L3 12 Z" />,
 	pentagon: <path d="M12 3 L21 10 L17.5 20.5 L6.5 20.5 L3 10 Z" />,
-	hexagon: <path d="M8 4 L16 4 L21 12 L16 20 L8 20 L3 12 Z" />,
+	hexagon: <path d="M12 2 L21 7 L21 17 L12 22 L3 17 L3 7 Z" />,
 	"arrow-right": <path d="M3 9 L13 9 L13 4 L21 12 L13 20 L13 15 L3 15 Z" />,
 	"arrow-left": <path d="M21 9 L11 9 L11 4 L3 12 L11 20 L11 15 L21 15 Z" />,
 	"arrow-up": <path d="M9 21 L9 11 L4 11 L12 3 L20 11 L15 11 L15 21 Z" />,
@@ -69,7 +69,7 @@ const SHAPE_PATHS: Record<ShapeKind, JSX.Element> = {
 				C13.7 5.3, 17.7 5, 19.7 8 C22 11.5, 20 15.5, 12 21 Z"
 		/>
 	),
-	lightning: <path d="M13 2 L5 13 h5 l-2 9 l9 -12 h-5.5 l2.5 -8 z" />,
+	lightning: <path d="M3 3 L12 7 L10 10 L21 21 L9 15 L12 12 L3 3 Z" />,
 }
 
 export const ShapePath = ({ kind }: ShapePathProps) => SHAPE_PATHS[kind]

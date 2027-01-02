@@ -13,8 +13,9 @@ export function formatFileSize(bytes: number): string {
 		: translate("statusbar.cell.file-size-kb", { 0: kb })
 }
 
-export function formatZoomPercent(zoom: number): string {
-	return translate("statusbar.zoom.percent", { 0: Math.round(zoom * 100) })
+export function formatZoomPercent(zoom: number, precision = 0): string {
+	const percent = Number((zoom * 100).toFixed(precision))
+	return translate("statusbar.zoom.percent", { 0: percent })
 }
 
 /**

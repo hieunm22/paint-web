@@ -14,7 +14,7 @@ import { setFill, setOutline, setShape } from "store/slices/toolSlice"
 import { closeMenu, toggleMenu } from "store/slices/uiSlice"
 import type { ShapeKind } from "types/store.types"
 
-const SHAPE_GALLERY_ROW_HEIGHT = 23
+const SHAPE_GALLERY_ROW_HEIGHT = 18
 
 /**
  * 23-shape gallery that scrolls by row, plus the Outline and Fill menus

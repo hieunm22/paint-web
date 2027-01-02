@@ -1,7 +1,4 @@
-import {
-	BRUSH_SPECS,
-	SPRAY_INTERVAL_MS,
-} from "common/constant"
+import { BRUSH_SPECS, SPRAY_INTERVAL_MS } from "common/constant"
 import { brushSpread, brushWidth, paintSegment } from "engine/brushes"
 import { clampRect, segmentBounds } from "engine/geometry"
 import { pressureSpec } from "engine/pressure"
@@ -84,6 +81,8 @@ export class BrushTool implements Tool {
 		mods: Modifiers,
 		ctx: ToolContext,
 	) {
+		if (ctx.opacity === 0) return
+
 		// the segment is painted as the pen was holding it when it arrived
 		const spec = pressureSpec(BRUSH_SPECS[ctx.brush], b)
 		const width = brushWidth(spec, ctx.size)
@@ -101,7 +100,7 @@ export class BrushTool implements Tool {
 				spec,
 				color: mods.secondary ? ctx.color2 : ctx.color1,
 				width,
-				fade: this.fade(spec, gap),
+				fade: this.fade(spec, gap) * ctx.opacity,
 			},
 			a,
 			b,

@@ -1,9 +1,10 @@
-import type { ReactNode } from "react"
+import type { ChangeEvent, ReactNode } from "react"
 import { ZOOM_STEPS } from "common/constant"
 import { Icon } from "components/Icon"
 import { formatZoomPercent } from "./common"
-import { useAppSelector } from "store/hooks"
+import { useAppDispatch, useAppSelector } from "store/hooks"
 import { translate as t } from "locales/translate"
+import { openDialog } from "store/slices/uiSlice"
 import type { EmptyVoid } from "types/common.types"
 import type { IconName } from "types/components.types"
 
@@ -41,15 +42,28 @@ export function ZoomControl({
 	onZoomIn,
 	onZoomOut,
 }: ZoomControlProps) {
-	const windows11 = useAppSelector(s => s.ui.uiStyle) === "windows-11"
+	const dispatch = useAppDispatch()
+	const fitted = useAppSelector(s => s.view.zoomFitted)
+	const fitLabel = t(fitted ? "shell.zoom.actual" : "shell.zoom.fit")
+
+	const chooseZoom = (event: ChangeEvent<HTMLSelectElement>) => {
+		if (event.target.value === "custom") {
+			event.currentTarget.focus()
+			event.target.value = String(ZOOM_STEPS.includes(zoom) ? stepIndex : -1)
+			dispatch(openDialog("custom-zoom"))
+			return
+		}
+		onStep(Number(event.target.value))
+	}
 
 	return (
 		<div className="status-bar__zoom">
 			<button
 				className="status-bar__zoom-btn"
 				type="button"
-				aria-label={t("shell.zoom.fit")}
-				title={t("shell.zoom.fit")}
+				aria-label={fitLabel}
+				title={fitLabel}
+				aria-pressed={fitted}
 				onClick={onFit}
 			>
 				<Icon name="fullScreen" size={13} />
@@ -58,19 +72,19 @@ export function ZoomControl({
 				className="status-bar__zoom-label"
 				aria-label={t("shell.zoom.presets")}
 				value={ZOOM_STEPS.includes(zoom) ? stepIndex : -1}
-				onChange={e => onStep(Number(e.target.value))}
+				onChange={chooseZoom}
 			>
 				{ZOOM_STEPS.map((value, i) => (
 					<option key={value} value={i}>
-						{formatZoomPercent(value)}
+						{formatZoomPercent(value, 2)}
 					</option>
 				))}
 				{!ZOOM_STEPS.includes(zoom) && (
 					<option value={-1} disabled>
-						{formatZoomPercent(zoom)}
+						{formatZoomPercent(zoom, fitted ? 0 : 2)}
 					</option>
 				)}
-				{windows11 && <option disabled>{t("shell.zoom.custom")}</option>}
+				<option value="custom">{t("shell.zoom.custom")}</option>
 			</select>
 			<button
 				type="button"

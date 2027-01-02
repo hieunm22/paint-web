@@ -114,3 +114,25 @@ export async function selectSetting(
 	await page.locator(`#${id}`).click()
 	await page.locator(`#${id}-listbox [data-value="${value}"]`).click()
 }
+
+export async function seedRecents(page: Page, count: number) {
+	await page.evaluate(async count => {
+		const modulePath = "/src/common/recents.ts"
+		const { rememberRecent } = await import(modulePath)
+		const canvas = document.createElement("canvas")
+		canvas.width = 64
+		canvas.height = 64
+		const context = canvas.getContext("2d")!
+		context.fillStyle = "#0078d4"
+		context.fillRect(0, 0, 64, 64)
+		for (let index = 0; index < count; index++) {
+			await rememberRecent({
+				name: `picture-${index + 1}.png`,
+				format: "png",
+				openedAt: Date.UTC(2020, 0, 10, 12) - index * 86400000,
+				thumbnail: canvas.toDataURL(),
+				handle: null,
+			})
+		}
+	}, count)
+}

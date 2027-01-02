@@ -11,6 +11,7 @@ interface MenuProps {
 	 */
 	sticky?: boolean
 	shell?: boolean
+	side?: boolean
 }
 
 /**
@@ -20,11 +21,12 @@ interface MenuProps {
 export default function Menu({
 	children,
 	shell,
+	side,
 	sticky,
 	width,
 }: MenuProps) {
 	const ref = useRef<HTMLDivElement>(null)
-	const position = useMenuPlacement(ref)
+	const position = useMenuPlacement(ref, side)
 	const dismiss = useMenuDismiss()
 	const keyboard = useMenuKeyboard(ref)
 

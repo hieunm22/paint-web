@@ -1,49 +1,26 @@
+import { createPortal } from "react-dom"
 import { FONT_SIZES, FONT_STYLES } from "common/constant"
-import { ClipboardGroup } from "components/Ribbon/components/ClipboardGroup"
-import { IconButton, SmallButton } from "components/RibbonButton/components"
-import { RibbonGroup } from "components/RibbonGroup"
-import { ButtonStack } from "components/RibbonGroup/components"
-import { ColorsGroup } from "./ColorsGroup"
+import { Icon } from "components/Icon"
+import { IconButton } from "components/RibbonButton/components"
 import { useFontFamilies, useTextRibbon } from "components/Ribbon/hooks"
+import { useFloatingTextToolbar } from "../hooks"
 import { translate as t } from "locales/translate"
+import "./Text.scss"
 
-/**
- * it exists only while a text box is open on the canvas
- */
-export const TextTabGroups = () => (
-	<>
-		<ClipboardGroup />
-		<FontGroup />
-		<BackgroundGroup />
-		<ColorsGroup />
-		<RibbonGroup label={t("shell.text.alignment")}>
-			<TextAlignment />
-		</RibbonGroup>
-	</>
-)
-
-/**
- * family and size boxes over the 4 character styles, as Paint stacks them
- */
-function FontGroup() {
+function FontControls() {
 	const {
 		options,
-
 		setFamily,
 		setSize,
 		toggleStyle,
 	} = useTextRibbon()
-	const {
-		families,
-
-		load,
-	} = useFontFamilies(options.fontFamily)
+	const { families, load } = useFontFamilies(options.fontFamily)
 
 	return (
-		<RibbonGroup label={t("ribbon.font.label")}>
-			<div className="font-grid">
+		<>
+			<div className="text-toolbar__dropdown">
 				<select
-					className="font-grid__box font-grid__box--family"
+					className="text-toolbar__select text-toolbar__select--family"
 					aria-label={t("ribbon.font.family")}
 					data-keytip="FF"
 					value={options.fontFamily}
@@ -56,9 +33,11 @@ function FontGroup() {
 						</option>
 					))}
 				</select>
-
+				<Icon name="caretDown" size={10} className="text-toolbar__caret" />
+			</div>
+			<div className="text-toolbar__dropdown">
 				<select
-					className="font-grid__box font-grid__box--size"
+					className="text-toolbar__select text-toolbar__select--size"
 					aria-label={t("ribbon.font.size")}
 					data-keytip="FS"
 					value={options.fontSize}
@@ -70,65 +49,64 @@ function FontGroup() {
 						</option>
 					))}
 				</select>
-
-				<div className="font-grid__styles">
-					{FONT_STYLES.map(style => (
-						<IconButton
-							key={style.id}
-							label={t(style.labelKey)}
-							icon={style.icon}
-							selected={options[style.id]}
-							keyTip={style.keyTip}
-							onClick={() => toggleStyle(style.id)}
-						/>
-					))}
-				</div>
+				<Icon name="caretDown" size={10} className="text-toolbar__caret" />
 			</div>
-		</RibbonGroup>
+			<div
+				className="text-toolbar__section"
+				role="group"
+				aria-label={t("ribbon.font.label")}
+			>
+				{FONT_STYLES.map(style => (
+					<IconButton
+						key={style.id}
+						label={t(style.labelKey)}
+						icon={style.icon}
+						selected={options[style.id]}
+						keyTip={style.keyTip}
+						onClick={() => toggleStyle(style.id)}
+					/>
+				))}
+			</div>
+		</>
 	)
 }
 
-/**
- * whether the box carries color 2 behind the glyphs or lets the picture through
- */
-function BackgroundGroup() {
-	const {
-		options,
+export function TextTabGroups() {
+	const { options, setBackground } = useTextRibbon()
+	const { ref, position, handleProps } = useFloatingTextToolbar()
 
-		setBackground,
-	} = useTextRibbon()
-
-	return (
-		<RibbonGroup label={t("ribbon.background.label")}>
-			<ButtonStack>
-				<SmallButton
-					label={t("ribbon.background.transparent")}
-					icon="emptySquare"
-					selected={options.background === "transparent"}
-					keyTip="T"
-					onClick={() => setBackground("transparent")}
+	return createPortal(
+		<div
+			className="text-toolbar"
+			role="toolbar"
+			ref={ref}
+			aria-label={t("ribbon.tab.text")}
+			data-positioned={position !== null}
+			data-keytip-layer="root"
+			style={{ left: position?.x, top: position?.y }}
+		>
+			<button
+				type="button"
+				className="text-toolbar__drag"
+				aria-label={t("shell.text.move-toolbar")}
+				title={t("shell.text.move-toolbar")}
+				{...handleProps}
+			>
+				<Icon name="dragHandle" size={14} />
+			</button>
+			<FontControls />
+			<label className="text-toolbar__background">
+				<input
+					type="checkbox"
+					checked={options.background === "opaque"}
+					data-keytip="O"
+					onChange={e =>
+						setBackground(e.target.checked ? "opaque" : "transparent")
+					}
 				/>
-				<SmallButton
-					label={t("ribbon.background.opaque")}
-					icon="backgroundOpaque"
-					selected={options.background === "opaque"}
-					keyTip="O"
-					onClick={() => setBackground("opaque")}
-				/>
-			</ButtonStack>
-		</RibbonGroup>
+				{t("shell.text.background-fill")}
+			</label>
+		</div>,
+		document.body,
 	)
 }
-
-const TextAlignment = () => (
-	<div data-drop-blocked title={t("shell.feature.unavailable")}>
-		{(["alignLeft", "alignCenter", "alignRight"] as const).map(icon => (
-			<IconButton
-				key={icon}
-				label={t(`shell.text.${icon}`)}
-				icon={icon}
-				disabled
-			/>
-		))}
-	</div>
-)

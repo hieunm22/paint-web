@@ -45,11 +45,7 @@ import {
 	confirmDiscard,
 	showToast,
 } from "store/slices/uiSlice"
-import type {
-	EmptyVoid,
-	PickedFile,
-	RecentEntry,
-} from "types/common.types"
+import type { EmptyVoid, PickedFile, RecentEntry } from "types/common.types"
 import type { ImageFormat } from "types/store.types"
 
 interface SaveOptions {
@@ -320,7 +316,10 @@ export function useFileCommands(): FileCommands {
 			save,
 			saveAs,
 
-			copyImage: () => writeClipboard(snapshot()),
+			copyImage: () => {
+				dispatch(closeBackstage())
+				return writeClipboard(snapshot())
+			},
 
 			print: async () => {
 				const { fileName, height, width } = store.getState().doc

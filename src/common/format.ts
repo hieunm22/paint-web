@@ -90,7 +90,12 @@ function isToday(date: Date): boolean {
  */
 export function stampLabel(stamp: number, locale: string): string {
 	const date = new Date(stamp)
-	if (isToday(date)) return date.toLocaleTimeString(locale)
+	if (isToday(date))
+		return date.toLocaleTimeString([], {
+			hour: "numeric",
+			minute: "2-digit",
+			hour12: false,
+		})
 
 	return date.toLocaleDateString(locale)
 }

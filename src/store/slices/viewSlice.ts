@@ -25,6 +25,7 @@ const settings = readSettings()
 
 const initialState: ViewState = {
 	zoom: 1,
+	zoomFitted: false,
 	focus: null,
 	...settings.view,
 	showThumbnail: false,
@@ -47,7 +48,12 @@ const viewSlice = createSlice({
 	name: "view",
 	initialState,
 	reducers: {
+		toggleFitZoom(state, action: PayloadAction<number>) {
+			state.zoom = state.zoomFitted ? 1 : action.payload
+			state.zoomFitted = !state.zoomFitted
+		},
 		setZoom(state, action: PayloadAction<number>) {
+			state.zoomFitted = false
 			state.zoom = action.payload
 		},
 		toggleView(state, action: PayloadAction<ToggleKey>) {
@@ -61,6 +67,7 @@ const viewSlice = createSlice({
 			const zoom = steppedZoom(state.zoom, direction)
 			if (zoom === state.zoom) return
 
+			state.zoomFitted = false
 			state.zoom = zoom
 			state.focus = { x: at.x, y: at.y, zoom, anchor }
 		},
@@ -69,13 +76,16 @@ const viewSlice = createSlice({
 		 */
 		zoomAt(state, action: PayloadAction<ZoomAtPayload>) {
 			const { at, zoom } = action.payload
+			state.zoomFitted = false
 			state.zoom = zoom
 			state.focus = { x: at.x, y: at.y, zoom, anchor: null }
 		},
 		zoomIn(state) {
+			state.zoomFitted = false
 			state.zoom = steppedZoom(state.zoom, "in")
 		},
 		zoomOut(state) {
+			state.zoomFitted = false
 			state.zoom = steppedZoom(state.zoom, "out")
 		},
 	},
@@ -83,11 +93,11 @@ const viewSlice = createSlice({
 
 export const {
 	setZoom,
+	toggleFitZoom,
 	toggleView,
 	zoomAround,
 	zoomAt,
 	zoomIn,
 	zoomOut,
-} =
-	viewSlice.actions
+} = viewSlice.actions
 export default viewSlice.reducer

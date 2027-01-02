@@ -135,12 +135,7 @@ function harness(
 		strokeRect(x: number, y: number, w: number, h: number) {
 			strokes.push({ x, y, w, h, style: this.strokeStyle })
 		},
-		putImageData(
-			_image: ImageData,
-			_x: number,
-			_y: number,
-			...area: number[]
-		) {
+		putImageData(_image: ImageData, _x: number, _y: number, ...area: number[]) {
 			const [
 				x,
 				y,
@@ -192,6 +187,7 @@ function harness(
 		color1: BLACK,
 		color2: WHITE,
 		size,
+		opacity: 1,
 		zoom,
 		shape: "rect",
 		brush: "brush",

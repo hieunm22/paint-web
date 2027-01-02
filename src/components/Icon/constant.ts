@@ -18,10 +18,12 @@ export const ICONS = {
 	moon: "fa-solid fa-moon",
 	desktop: "fa-solid fa-desktop",
 	copilot: "fa-solid fa-wand-magic-sparkles",
-	alignLeft: "fa-solid fa-align-left",
-	alignCenter: "fa-solid fa-align-center",
-	alignRight: "fa-solid fa-align-right",
-	pin: "fa-solid fa-thumbtack",
+	showToolbar: "fa-regular fa-eye",
+	hideToolbar: "fa-regular fa-eye-slash",
+	toolbarOptions: "fa-solid fa-chevron-down",
+	dragHandle: "fa-solid fa-grip-vertical",
+
+	opacity: "fa-solid fa-circle-half-stroke",
 
 	// Clipboard
 	paste: "fa-solid fa-paste",
@@ -37,8 +39,10 @@ export const ICONS = {
 	arrowsV: "fa-solid fa-arrows-up-down",
 
 	// Image
+	delete: "fa-solid fa-trash-can",
 	crop: "fa-solid fa-crop-simple",
 	resize: "fa-solid fa-up-right-and-down-left-from-center",
+	aspectRatio: "fa-solid fa-link",
 	rotate: "fa-solid fa-rotate",
 
 	// Text tab
@@ -94,6 +98,8 @@ export const ICONS = {
 	about: "fa-solid fa-circle-question",
 	exit: "fa-solid fa-right-from-bracket",
 	recent: "fa-solid fa-images",
+	recentFiles: "fa-regular fa-clock",
+	importFile: "fa-solid fa-file-import",
 } satisfies Record<string, string>
 
 /**
@@ -102,6 +108,9 @@ export const ICONS = {
  */
 export const SVG_ICON_WIDTHS = {
 	select: 20,
+	selectFree: 16,
+	selectAll: 16,
+	invertSelection: 16,
 	shapes: 20,
 	shapeSize: 16,
 	zoomIn: 16,

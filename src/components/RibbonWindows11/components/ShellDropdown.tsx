@@ -10,6 +10,7 @@ import type { IconName } from "types/components.types"
 interface ShellDropdownProps {
 	id: string
 	labelKey: string
+	iconOnly?: boolean
 	icon?: IconName
 	keyTip: string
 	compact?: boolean
@@ -21,6 +22,7 @@ export function ShellDropdown({
 	children,
 	compact,
 	icon,
+	iconOnly,
 	id,
 	keyTip,
 	labelKey,
@@ -64,7 +66,7 @@ export function ShellDropdown({
 				onClick={() => dispatch(toggleShellMenu(id))}
 			>
 				{icon && <Icon name={icon} size={compact ? 15 : 23} />}
-				<span>{t(labelKey)}</span>
+				{!iconOnly && <span>{t(labelKey)}</span>}
 				{!compact && <Icon name="caretDown" size={9} />}
 			</button>
 			{expanded && (

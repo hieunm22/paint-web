@@ -1,0 +1,47 @@
+:where(html[data-ui-style="windows-11"]) {
+	.brush-list {
+		display: flex;
+		flex-direction: column;
+
+		&__item {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 16px;
+			width: 100%;
+			min-height: 44px;
+			padding: 6px 12px;
+			border-radius: 4px;
+			text-align: left;
+			font-size: 12px;
+			position: relative;
+
+			&:hover,
+			&[aria-checked="true"] {
+				background: var(--menu-hover-bg);
+			}
+
+			&[aria-checked="true"]::before {
+				content: "";
+				position: absolute;
+				left: 0;
+				top: 12px;
+				bottom: 12px;
+				width: 3px;
+				border-radius: 2px;
+				background: var(--accent);
+			}
+		}
+
+		&__label {
+			flex: 1;
+		}
+
+		&__sample {
+			width: 112px;
+			height: 32px;
+			flex: 0 0 auto;
+			color: var(--rb-ink);
+		}
+	}
+}

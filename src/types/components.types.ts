@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 import type { ICONS, SVG_ICON_WIDTHS } from "components/Icon/constant"
-import type { DialogId } from "types/store.types"
+import type { BrushKind, DialogId } from "types/store.types"
 
 export interface ChildrenProps {
 	children: ReactNode
@@ -28,4 +28,11 @@ export interface SettingsSelectOption {
 	labelKey: string
 	icon?: IconName
 	image?: string
+}
+
+export interface BrushDefinition {
+	id: BrushKind
+	icon: IconName
+	labelKey: string
+	rotate?: number
 }

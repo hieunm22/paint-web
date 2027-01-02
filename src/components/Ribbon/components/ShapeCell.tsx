@@ -35,7 +35,7 @@ export function ShapeCell({
 			disabled={disabled}
 			onClick={() => onPick(kind)}
 		>
-			<ShapeIcon kind={kind} size={18} />
+			<ShapeIcon kind={kind} size={15} />
 		</button>
 	)
 }

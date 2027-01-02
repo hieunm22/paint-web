@@ -104,6 +104,7 @@
 		},
 		"size": {
 			"label": "Size",
+			"stroke-label": "Stroke",
 			"value": "{0}px",
 			"tooltip": "Size ({0}px) - {1} / {2}",
 			"level-value": "Size level {0}",
@@ -488,13 +489,9 @@
 			"label": "Command bar",
 			"quick-actions": "Quick actions",
 			"show": "Show toolbar",
-			"pin": "Pin toolbar",
+			"hide": "Hide toolbar",
 			"auto-hide": "Automatically hide toolbar",
 			"always-show": "Always show toolbar"
-		},
-		"history": {
-			"undo": "Undo history",
-			"redo": "Redo history"
 		},
 		"feature": {
 			"unavailable": "Not supported yet",
@@ -508,28 +505,32 @@
 			"recent": "Recent",
 			"collection": "Collection",
 			"layers": "Layers",
-			"object-select": "Object select",
 			"opacity": "Opacity"
 		},
 		"file": {
+			"image-format": "{0} picture",
 			"import": "Import to canvas",
-			"back": "Back to File menu",
 			"from-file": "From file",
-			"project": "Save as project",
-			"wallpaper": "Set as desktop background"
+			"properties": "Image properties"
 		},
 		"selection": {
+			"free-form": "Free-form",
+			"rectangle": "Rectangle",
 			"label": "Selection"
 		},
 		"size": {
 			"label": "Size level"
 		},
 		"zoom": {
-			"custom": "Custom zoom (unavailable)",
+			"custom": "Custom zoom",
+			"range": "Enter a percentage from {0}% to {1}%.",
+			"actual": "Actual size",
 			"fit": "Fit to window",
 			"presets": "Zoom percentage"
 		},
 		"text": {
+			"background-fill": "Background fill",
+			"move-toolbar": "Move text toolbar",
 			"alignment": "Text alignment",
 			"alignLeft": "Align left",
 			"alignCenter": "Align center",

@@ -68,12 +68,13 @@ for (const uiStyle of ["windows-10", "windows-11"]) {
 			await page.keyboard.press("Tab")
 			await expect(layout).toBeFocused()
 			await layout.click()
-			await expect(
-				page.locator("#settings-ui-style-listbox .fa-window-maximize"),
-			).toBeVisible()
-			await expect(
-				page.locator("#settings-ui-style-listbox .fa-border-all"),
-			).toBeVisible()
+			for (const version of ["windows-10", "windows-11"]) {
+				await expect(
+					page.locator(
+						`#settings-ui-style-listbox img[src="/windows/${version}.svg"]`,
+					),
+				).toBeVisible()
+			}
 			await page.locator(".settings__heading").click()
 			await expect(page.getByRole("listbox")).toHaveCount(0)
 			await languageControl.focus()

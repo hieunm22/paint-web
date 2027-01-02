@@ -1,0 +1,50 @@
+:where(html[data-ui-style="windows-10"]) {
+	.opacity-control {
+		&__panel {
+			padding: 12px;
+			font-size: 12px;
+			color: var(--rb-ink);
+
+			input {
+				width: 100%;
+				margin: 10px 0 4px;
+				accent-color: var(--accent);
+			}
+		}
+
+		&__heading,
+		&__bounds {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+		}
+
+		&__heading output {
+			font-variant-numeric: tabular-nums;
+			font-weight: 600;
+		}
+
+		&__bounds {
+			font-size: 11px;
+			color: var(--menu-muted);
+		}
+
+		&__preview {
+			margin-top: 12px;
+			padding: 16px 10px;
+			border: 1px solid var(--menu-bd);
+			background: conic-gradient(
+				#f4f4f4 25%,
+				#fff 0 50%,
+				#f4f4f4 0 75%,
+				#fff 0
+			);
+			background-size: 12px 12px;
+
+			span {
+				display: block;
+				height: 3px;
+			}
+		}
+	}
+}

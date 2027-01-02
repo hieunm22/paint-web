@@ -28,14 +28,6 @@
 		&__spacer {
 			flex: 1;
 		}
-		&__quick-button {
-			min-width: 30px;
-			min-height: 28px;
-			border-radius: 4px;
-			&:hover:not(:disabled) {
-				background: var(--toolbar-hover);
-			}
-		}
 		&__content {
 			display: flex;
 			align-items: stretch;
@@ -76,24 +68,9 @@
 			}
 		}
 		&__view-options {
-			display: flex;
-			flex-direction: column;
-			.ribbon-group__body {
-				flex-wrap: wrap;
-			}
-			.ribbon-group {
-				padding: 6px;
-				border: 0;
-			}
-		}
-		&__text-tools {
-			display: flex;
-			background: var(--panel-bg);
-			padding: 6px;
-			border-bottom: 1px solid var(--rb-border);
-			overflow-x: auto;
-			.ribbon-group {
-				flex-shrink: 0;
+			min-width: 264px;
+			.menu__item {
+				min-height: 28px;
 			}
 		}
 		@media (max-width: 600px) {
@@ -119,61 +96,6 @@
 		grid-auto-rows: 26px;
 		gap: 1px;
 		padding: 4px 2px;
-	}
-
-	.font-grid {
-		display: grid;
-		grid-template-columns: 54px auto;
-		grid-template-rows: auto auto;
-		justify-content: start;
-		gap: 3px;
-		padding: 4px 2px;
-
-		&__box {
-			height: 21px;
-			font-size: 12px;
-			font-family: var(--font-ui);
-			border: 1px solid var(--font-input-border);
-			background: var(--input-bg);
-			padding: 0 2px;
-		}
-
-		// the family box runs the width of the size box and the 4 buttons
-		&__box--family {
-			grid-column: 1 / -1;
-		}
-
-		&__styles {
-			display: flex;
-			gap: 1px;
-		}
-	}
-
-	// 9-cell gallery
-	.brush-gallery {
-		display: grid;
-		grid-template-columns: repeat(3, 30px);
-		gap: 1px;
-		padding: 1px;
-
-		&__cell {
-			width: 30px;
-			height: 30px;
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			border: 1px solid transparent;
-			border-radius: 2px;
-
-			&:hover {
-				@include m.rb-hover;
-			}
-
-			&--selected,
-			&--selected:hover {
-				@include m.rb-selected;
-			}
-		}
 	}
 
 	// Colors
@@ -311,7 +233,6 @@
 
 	@media (pointer: coarse) {
 		.ribbon__tab,
-		.ribbon__quick-button,
 		.ribbon-btn--icon-only,
 		.title-bar__qat-btn {
 			min-width: 36px;
@@ -377,6 +298,18 @@
 			&[aria-expanded="true"] {
 				@include m.rb-hover;
 			}
+		}
+	}
+}
+
+:where(html[data-ui-style="windows-11"]) {
+	.ribbon__toolbar-options {
+		margin-left: auto;
+		align-self: flex-end;
+		flex: 0 0 auto;
+		.ribbon__tab {
+			padding: 4px 8px;
+			min-height: 22px;
 		}
 	}
 }

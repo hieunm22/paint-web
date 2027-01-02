@@ -18,6 +18,7 @@ interface ToolState {
 	prevTool: ToolId
 	brush: BrushKind
 	shape: ShapeKind
+	opacity: number
 	size: BrushSize
 	outline: StrokeStyle
 	fill: StrokeStyle
@@ -29,6 +30,7 @@ const initialState: ToolState = {
 	prevTool: "pencil",
 	brush: "brush",
 	shape: "line",
+	opacity: 100,
 	size: 3,
 	outline: "solid",
 	fill: "none",
@@ -53,6 +55,11 @@ const toolSlice = createSlice({
 		},
 		setFill(state, action: PayloadAction<StrokeStyle>) {
 			state.fill = action.payload
+		},
+		setOpacity(state, action: PayloadAction<number>) {
+			if (!Number.isFinite(action.payload)) return
+			const rounded = Math.round(action.payload)
+			state.opacity = Math.max(0, Math.min(100, rounded))
 		},
 		setOutline(state, action: PayloadAction<StrokeStyle>) {
 			state.outline = action.payload
@@ -91,6 +98,7 @@ const toolSlice = createSlice({
 export const {
 	setBrush,
 	setFill,
+	setOpacity,
 	setOutline,
 	setShape,
 	setSize,

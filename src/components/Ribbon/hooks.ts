@@ -62,10 +62,10 @@ interface GalleryBox {
 }
 
 /**
- * 3 rows of 7 on show, scrolling one row at a time
+ * 4 rows of 7 on show, scrolling one row at a time
  */
 const SHAPE_GALLERY_COLS = 7
-const SHAPE_GALLERY_VISIBLE_ROWS = 3
+const SHAPE_GALLERY_VISIBLE_ROWS = 4
 
 /**
  * the fallback list, for a browser that will not name the installed fonts.

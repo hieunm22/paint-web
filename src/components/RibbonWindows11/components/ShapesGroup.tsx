@@ -13,9 +13,9 @@ import type { ShapeKind } from "types/store.types"
 import "../Shapes.scss"
 
 /**
- * the compact Shapes flyout shows all 23 shapes in three rows
+ * the inline gallery follows the 7-column Paint layout
  */
-const SHAPE_GALLERY_COLS = 8
+const SHAPE_GALLERY_COLS = 7
 
 /**
  * Inline Paint gallery with Outline, Fill and Size arranged beside the shapes.

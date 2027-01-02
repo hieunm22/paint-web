@@ -86,6 +86,7 @@ ribbon.stroke.oil;Oil;Sơn dầu
 ribbon.stroke.natural-pencil;Natural pencil;Bút chì tự nhiên
 ribbon.stroke.watercolor;Watercolor;Màu nước
 ribbon.size.label;Size;Cỡ nét
+ribbon.size.stroke-label;Stroke;Nét vẽ
 ribbon.size.value;{0}px;{0}px
 ribbon.size.tooltip;Size ({0}px) - {1} / {2};Cỡ nét ({0}px) - {1} / {2}
 ribbon.size.level-value;Size level {0};Mức kích thước {0}
@@ -344,11 +345,9 @@ shell.window.minimize;Minimize (unavailable);Thu nhỏ (chưa hỗ trợ)
 shell.toolbar.label;Command bar;Thanh công cụ
 shell.toolbar.quick-actions;Quick actions;Truy cập nhanh
 shell.toolbar.show;Show toolbar;Hiện công cụ
-shell.toolbar.pin;Pin toolbar;Ghim thanh công cụ
+shell.toolbar.hide;Hide toolbar;Ẩn công cụ
 shell.toolbar.auto-hide;Automatically hide toolbar;Tự động ẩn thanh công cụ
 shell.toolbar.always-show;Always show toolbar;Luôn hiện thanh công cụ
-shell.history.undo;Undo history;Lịch sử hoàn tác
-shell.history.redo;Redo history;Lịch sử làm lại
 shell.feature.unavailable;Not supported yet;Chưa được hỗ trợ
 shell.feature.account;Account;Tài khoản
 shell.feature.copilot;Copilot;Copilot
@@ -360,18 +359,22 @@ shell.feature.stickers;Stickers;Nhãn dán
 shell.feature.recent;Recent;Gần đây
 shell.feature.collection;Collection;Bộ sưu tập
 shell.feature.layers;Layers;Lớp
-shell.feature.object-select;Object select;Chọn đối tượng
 shell.feature.opacity;Opacity;Độ đậm
+shell.file.image-format;{0} picture;Ảnh {0}
 shell.file.import;Import to canvas;Chèn vào trang vẽ
-shell.file.back;Back to File menu;Trở lại menu Tệp
 shell.file.from-file;From file;Từ tệp
-shell.file.project;Save as project;Lưu dự án
-shell.file.wallpaper;Set as desktop background;Đặt làm nền màn hình
+shell.file.properties;Image properties;Thuộc tính ảnh
+shell.selection.free-form;Free-form;Tự do
+shell.selection.rectangle;Rectangle;Hình chữ nhật
 shell.selection.label;Selection;Vùng chọn
 shell.size.label;Size level;Mức kích thước
-shell.zoom.custom;Custom zoom (unavailable);Tỷ lệ tùy chỉnh (chưa hỗ trợ)
+shell.zoom.custom;Custom zoom;Tỷ lệ tùy chỉnh
+shell.zoom.range;Enter a percentage from {0}% to {1}%.;Nhập tỷ lệ từ {0}% đến {1}%.
+shell.zoom.actual;Actual size;Kích thước thực
 shell.zoom.fit;Fit to window;Vừa cửa sổ
 shell.zoom.presets;Zoom percentage;Tỷ lệ thu phóng
+shell.text.background-fill;Background fill;Tô nền
+shell.text.move-toolbar;Move text toolbar;Di chuyển thanh định dạng chữ
 shell.text.alignment;Text alignment;Căn chữ
 shell.text.alignLeft;Align left;Căn trái
 shell.text.alignCenter;Align center;Căn giữa

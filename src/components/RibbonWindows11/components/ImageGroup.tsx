@@ -1,11 +1,7 @@
 import { TOOLS as IMPLEMENTED } from "engine/tools/registry"
 import { Icon } from "components/Icon"
 import Menu from "components/Menu"
-import {
-	MenuItem,
-	MenuSectionLabel,
-	MenuSeparator,
-} from "components/Menu/components"
+import { MenuItem } from "components/Menu/components"
 import { IconButton, SplitButton } from "components/RibbonButton/components"
 import { RibbonGroup } from "components/RibbonGroup"
 import { ImageTransformMenu } from "./ImageTransformMenu"
@@ -53,48 +49,44 @@ export function SelectionGroup() {
 				onToggleMenu={() => dispatch(toggleMenu("select"))}
 				menu={
 					<Menu width={196}>
-						<MenuSectionLabel>
-							{t("ribbon.image.selection-shapes")}
-						</MenuSectionLabel>
 						<MenuItem
-							label={t("ribbon.image.select-rect")}
+							label={t("shell.selection.rectangle")}
+							icon="select"
 							radio
 							checked={activeTool === "select-rect"}
 							onClick={() => dispatch(setTool("select-rect"))}
 						/>
 						<MenuItem
-							label={t("ribbon.image.select-free")}
+							label={t("shell.selection.free-form")}
+							icon="selectFree"
 							radio
 							checked={activeTool === "select-free"}
 							onClick={() => dispatch(setTool("select-free"))}
 						/>
-						<MenuItem label={t("shell.feature.object-select")} disabled />
-						<MenuSeparator />
-						<MenuSectionLabel>
-							{t("ribbon.image.selection-options")}
-						</MenuSectionLabel>
 						<MenuItem
 							label={t("ribbon.image.select-all")}
+							icon="selectAll"
 							shortcut={shortcutText("shortcut.image.select-all")}
 							disabled={!canSelect}
 							onClick={() => paint.selectAll()}
 						/>
 						<MenuItem
 							label={t("ribbon.image.invert-selection")}
-							shortcut={shortcutText("shortcut.image.invert-selection")}
+							icon="invertSelection"
 							disabled={!hasSelection}
 							onClick={() => paint.invertSelection()}
-						/>
-						<MenuItem
-							label={t("ribbon.image.delete")}
-							shortcut={shortcutText("shortcut.image.delete")}
-							disabled={!hasSelection}
-							onClick={() => paint.deleteSelection()}
 						/>
 						<MenuItem
 							label={t("ribbon.image.transparent-selection")}
 							checked={selection.transparent}
 							onClick={() => dispatch(toggleTransparent())}
+						/>
+						<MenuItem
+							label={t("ribbon.image.delete")}
+							icon="delete"
+							shortcut={shortcutText("shortcut.image.delete")}
+							disabled={!hasSelection}
+							onClick={() => paint.deleteSelection()}
 						/>
 					</Menu>
 				}

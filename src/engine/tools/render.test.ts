@@ -72,6 +72,7 @@ function harness(size: number) {
 		color1: RED,
 		color2: BLUE,
 		size,
+		opacity: 1,
 		zoom: 1,
 		shape: "rect",
 		brush: "brush",

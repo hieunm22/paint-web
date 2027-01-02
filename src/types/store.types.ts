@@ -122,6 +122,7 @@ export type ZoomDirection = "in" | "out"
 
 export interface ViewState {
 	zoom: number
+	zoomFitted: boolean
 	focus: ZoomFocus | null
 	showRuler: boolean
 	showGrid: boolean
@@ -199,6 +200,7 @@ export type QatItemId =
 	"new" | "open" | "save" | "undo" | "redo" | "print" | "print-preview"
 
 export type DialogId =
+	| "custom-zoom"
 	| "resize-skew"
 	| "edit-colors"
 	| "image-properties"

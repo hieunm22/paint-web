@@ -39,3 +39,20 @@ export function menuItemRole(checked?: boolean, radio?: boolean): string {
 
 	return radio ? "menuitemradio" : "menuitemcheckbox"
 }
+
+/**
+ * a submenu opens beside its row and flips left when the right edge is too close
+ */
+export function placeSubmenu(
+	anchor: Pick<DOMRect, "top" | "left" | "right">,
+	menu: Pick<DOMRect, "width" | "height">,
+	viewport: Viewport,
+): MenuPosition {
+	const right = viewport.width - menu.width - EDGE_GAP
+	const bottom = viewport.height - menu.height - EDGE_GAP
+	const left = anchor.right <= right ? anchor.right : anchor.left - menu.width
+	return {
+		top: Math.max(EDGE_GAP, Math.min(anchor.top, bottom)),
+		left: Math.max(EDGE_GAP, Math.min(left, right)),
+	}
+}

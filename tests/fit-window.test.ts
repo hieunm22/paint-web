@@ -13,10 +13,11 @@ for (const language of ["en", "vi"]) {
 				)
 			}, showRuler)
 			await openApp(page, language)
-			const fit = page.getByRole("button", {
-				name: language === "en" ? "Fit to window" : "Vừa cửa sổ",
-				exact: true,
-			})
+			const fit = page.locator(".status-bar__zoom-btn").first()
+			const fitLabel = language === "en" ? "Fit to window" : "Vừa cửa sổ"
+			const actualLabel = language === "en" ? "Actual size" : "Kích thước thực"
+			await expect(fit).toHaveAttribute("title", fitLabel)
+			await expect(fit).toHaveAttribute("aria-pressed", "false")
 			await expect(fit).toBeEnabled()
 
 			for (const size of [
@@ -34,12 +35,14 @@ for (const language of ["en", "vi"]) {
 				await openPicture(page, Buffer.from(base64, "base64"), "fit.png")
 				await page
 					.locator(".status-bar__zoom-label")
-					.selectOption({ label: "800%" })
+					.selectOption({ label: "400%" })
 				await page.locator(".canvas__viewport").evaluate(el => {
 					el.scrollLeft = 1000
 					el.scrollTop = 1000
 				})
 				await fit.click()
+				await expect(fit).toHaveAttribute("title", actualLabel)
+				await expect(fit).toHaveAttribute("aria-pressed", "true")
 				await expect
 					.poll(() =>
 						page.locator(".canvas__viewport").evaluate(el => {
@@ -69,13 +72,26 @@ for (const language of ["en", "vi"]) {
 					`${size.width} x ${size.height}px`,
 				)
 				await fit.click()
-				await expect
-					.poll(async () => {
-						const box = await page.locator(".canvas__frame").boundingBox()
-						return box!.width
-					})
-					.toBe(paper!.width)
+				await expect(
+					page.locator(".status-bar__zoom-label option:checked"),
+				).toHaveText("100%")
+				await expect(fit).toHaveAttribute("title", fitLabel)
+				await expect(fit).toHaveAttribute("aria-pressed", "false")
+				for (const expectedWidth of [paper!.width, size.width]) {
+					await fit.click()
+					await expect
+						.poll(async () => {
+							const box = await page.locator(".canvas__frame").boundingBox()
+							return box!.width
+						})
+						.toBe(expectedWidth)
+				}
 			}
+
+			await fit.click()
+			await page.locator(".status-bar__zoom-btn").last().click()
+			await expect(fit).toHaveAttribute("title", fitLabel)
+			await expect(fit).toHaveAttribute("aria-pressed", "false")
 
 			const zoomSelect = page.locator(".status-bar__zoom-label")
 			await zoomSelect.selectOption({ label: "100%" })

@@ -1,4 +1,5 @@
 import type {
+	BrushDefinition,
 	FontStyleId,
 	IconName,
 	PrintMenuRow,
@@ -69,8 +70,8 @@ export const SHAPE_ORDER: ShapeKind[] = [
 	"rect",
 	"rounded-rect",
 	"polygon",
-	"right-triangle",
 	"triangle",
+	"right-triangle",
 	"diamond",
 	"pentagon",
 	"hexagon",
@@ -237,6 +238,40 @@ export const TEXT_PADDING = 1
 /**
  * the 9 brushes, every measure relative to the chosen size.
  */
+export const BRUSH_CHOICES: BrushDefinition[] = [
+	{ id: "brush", icon: "brush", labelKey: "ribbon.brushes.brush" },
+	{
+		id: "calligraphy1",
+		icon: "calligraphy",
+		labelKey: "ribbon.brushes.calligraphy1",
+		rotate: -45,
+	},
+	{
+		id: "calligraphy2",
+		icon: "calligraphy",
+		labelKey: "ribbon.brushes.calligraphy2",
+		rotate: 45,
+	},
+	{
+		id: "airbrush",
+		icon: "airbrush",
+		labelKey: "ribbon.brushes.airbrush",
+	},
+	{ id: "oil", icon: "oil", labelKey: "ribbon.brushes.oil" },
+	{ id: "crayon", icon: "pencil", labelKey: "ribbon.brushes.crayon" },
+	{ id: "marker", icon: "marker", labelKey: "ribbon.brushes.marker" },
+	{
+		id: "natural-pencil",
+		icon: "natural-pencil",
+		labelKey: "ribbon.brushes.natural-pencil",
+	},
+	{
+		id: "watercolor",
+		icon: "watercolor",
+		labelKey: "ribbon.brushes.watercolor",
+	},
+]
+
 export const BRUSH_SPECS: Record<BrushKind, BrushSpec> = {
 	brush: { width: 2, alpha: 1 },
 	calligraphy1: { width: 2, alpha: 1, nib: { angle: -45, thickness: 0.25 } },

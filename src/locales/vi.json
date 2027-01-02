@@ -104,6 +104,7 @@
 		},
 		"size": {
 			"label": "Cỡ nét",
+			"stroke-label": "Nét vẽ",
 			"value": "{0}px",
 			"tooltip": "Cỡ nét ({0}px) - {1} / {2}",
 			"level-value": "Mức kích thước {0}",
@@ -488,13 +489,9 @@
 			"label": "Thanh công cụ",
 			"quick-actions": "Truy cập nhanh",
 			"show": "Hiện công cụ",
-			"pin": "Ghim thanh công cụ",
+			"hide": "Ẩn công cụ",
 			"auto-hide": "Tự động ẩn thanh công cụ",
 			"always-show": "Luôn hiện thanh công cụ"
-		},
-		"history": {
-			"undo": "Lịch sử hoàn tác",
-			"redo": "Lịch sử làm lại"
 		},
 		"feature": {
 			"unavailable": "Chưa được hỗ trợ",
@@ -508,28 +505,32 @@
 			"recent": "Gần đây",
 			"collection": "Bộ sưu tập",
 			"layers": "Lớp",
-			"object-select": "Chọn đối tượng",
 			"opacity": "Độ đậm"
 		},
 		"file": {
+			"image-format": "Ảnh {0}",
 			"import": "Chèn vào trang vẽ",
-			"back": "Trở lại menu Tệp",
 			"from-file": "Từ tệp",
-			"project": "Lưu dự án",
-			"wallpaper": "Đặt làm nền màn hình"
+			"properties": "Thuộc tính ảnh"
 		},
 		"selection": {
+			"free-form": "Tự do",
+			"rectangle": "Hình chữ nhật",
 			"label": "Vùng chọn"
 		},
 		"size": {
 			"label": "Mức kích thước"
 		},
 		"zoom": {
-			"custom": "Tỷ lệ tùy chỉnh (chưa hỗ trợ)",
+			"custom": "Tỷ lệ tùy chỉnh",
+			"range": "Nhập tỷ lệ từ {0}% đến {1}%.",
+			"actual": "Kích thước thực",
 			"fit": "Vừa cửa sổ",
 			"presets": "Tỷ lệ thu phóng"
 		},
 		"text": {
+			"background-fill": "Tô nền",
+			"move-toolbar": "Di chuyển thanh định dạng chữ",
 			"alignment": "Căn chữ",
 			"alignLeft": "Căn trái",
 			"alignCenter": "Căn giữa",

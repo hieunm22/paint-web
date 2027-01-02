@@ -63,6 +63,11 @@
 			justify-content: center;
 			font-size: 11px;
 			line-height: 1;
+
+			&[aria-pressed="true"],
+			&[aria-pressed="true"]:hover:not(:disabled) {
+				@include m.rb-selected;
+			}
 		}
 
 		&__slider {
@@ -146,6 +151,11 @@
 			justify-content: center;
 			font-size: 11px;
 			line-height: 1;
+
+			&[aria-pressed="true"],
+			&[aria-pressed="true"]:hover:not(:disabled) {
+				@include m.rb-selected;
+			}
 		}
 
 		&__slider {

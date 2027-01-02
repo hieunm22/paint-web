@@ -58,15 +58,20 @@
 			width: 34px;
 			height: 60px;
 			flex-direction: column;
-			border-left-color: var(--group-border);
 		}
 	}
 
 	.shape-gallery {
 		display: grid;
-		// the 8 columns match SHAPE_GALLERY_COLS in ShapesGroup.tsx
-		grid-template-columns: repeat(8, 24px);
+		// the 7 columns match SHAPE_GALLERY_COLS in ShapesGroup.tsx
+		grid-template-columns: repeat(7, 24px);
 		grid-auto-rows: 24px;
+		height: 80px;
+		padding: 2px;
+		overflow-y: auto;
+		scrollbar-width: thin;
+		border: 1px solid var(--ribbon-gallery-border);
+		border-radius: 4px;
 		gap: 1px;
 
 		&__cell {

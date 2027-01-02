@@ -37,8 +37,10 @@ describe("image files", () => {
 describe("stamps", () => {
 	it("shows today as its time with no tooltip", () => {
 		const now = new Date()
+		now.setHours(14, 35, 45, 0)
 
-		expect(stampLabel(now.getTime(), "en")).toBe(now.toLocaleTimeString("en"))
+		expect(stampLabel(now.getTime(), "en")).toBe("14:35")
+		expect(stampLabel(now.getTime(), "vi")).toBe("14:35")
 		expect(stampTooltip(now.getTime(), "en")).toBeNull()
 	})
 

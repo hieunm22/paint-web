@@ -6,7 +6,7 @@ import { getCursor, subscribeCursor } from "engine/cursor"
 import { subscribeOverlay } from "engine/overlay"
 import { paint } from "engine/PaintEngine"
 import { useAppDispatch, useAppSelector } from "store/hooks"
-import { setZoom } from "store/slices/viewSlice"
+import { toggleFitZoom } from "store/slices/viewSlice"
 
 /**
  * the spec asks for one second
@@ -44,7 +44,7 @@ export function useFitToWindow() {
 		)
 		if (!Number.isFinite(zoom) || zoom <= 0) return
 
-		dispatch(setZoom(zoom))
+		dispatch(toggleFitZoom(zoom))
 		viewport.scrollTo(0, 0)
 	}
 }

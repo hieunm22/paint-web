@@ -8,7 +8,7 @@ import {
 	type MouseEvent,
 	type RefObject,
 } from "react"
-import { placeMenu } from "./common"
+import { placeMenu, placeSubmenu } from "./common"
 import { useAppDispatch } from "store/hooks"
 import { closeBackstage, closeMenu, closeShellMenu } from "store/slices/uiSlice"
 import type { MenuPosition } from "./types"
@@ -27,6 +27,7 @@ export function useMenuAnchor() {
  */
 export function useMenuPlacement(
 	menuRef: RefObject<HTMLElement>,
+	side = false,
 ): MenuPosition | null {
 	const anchorRef = useMenuAnchor()
 	const [position, setPosition] = useState<MenuPosition | null>(null)
@@ -39,8 +40,9 @@ export function useMenuPlacement(
 		const place = () => {
 			const a = anchor.getBoundingClientRect()
 			const m = menu.getBoundingClientRect()
+			const align = side ? placeSubmenu : placeMenu
 			setPosition(
-				placeMenu(
+				align(
 					a,
 					{ width: m.width, height: m.height },
 					{
@@ -65,7 +67,7 @@ export function useMenuPlacement(
 			window.removeEventListener("resize", place)
 			window.removeEventListener("scroll", place, true)
 		}
-	}, [anchorRef, menuRef])
+	}, [anchorRef, menuRef, side])
 
 	return position
 }

@@ -1,93 +1,83 @@
-import { PRINT_MENU, RECENT_TITLE_KEY, SAVE_AS_MENU } from "common/constant"
-import { Icon } from "components/Icon"
-import { ChoiceRow, PrintChoices, SaveAsChoices } from "./Choices"
-import { RecentPictureList } from "./RecentFiles"
+import { useLayoutEffect, useState, type KeyboardEvent } from "react"
+import { PRINT_MENU, SAVE_AS_MENU } from "common/constant"
+import Menu from "components/Menu"
+import { MenuItem } from "components/Menu/components"
+import { PrintChoices, SaveAsChoices } from "./Choices"
 import { useFileCommands } from "hooks/useFileCommands"
+import { useMenuAnchor } from "components/Menu/hooks"
 import { useAppDispatch, useAppSelector } from "store/hooks"
 import { translate as t } from "locales/translate"
 import { closeBackstage, closeMenu, openDialog } from "store/slices/uiSlice"
 import type { ImageFormat } from "types/store.types"
 
 /**
- * what the right panel is headed while a row's choices stand in it
- */
-const PANEL_TITLE_KEYS: Record<string, string> = {
-	[SAVE_AS_MENU]: "filemenu.item.save-as",
-	[PRINT_MENU]: "filemenu.item.print",
-	"file-import": "shell.file.import",
-}
-
-/**
- * the panel beside the column
+ * a separate flyout anchored to the active File menu row
  */
 export function FileMenuPanel() {
 	const dispatch = useAppDispatch()
 	const files = useFileCommands()
-	const openMenu = useAppSelector(s => s.ui.openMenu) ?? ""
-	const titleKey = PANEL_TITLE_KEYS[openMenu] ?? RECENT_TITLE_KEY
+	const openMenu = useAppSelector(s => s.ui.openMenu)
+	const anchor = useMenuAnchor()
+	const [height, setHeight] = useState<number>()
+
+	useLayoutEffect(() => {
+		const menu = anchor?.current?.closest(".file-menu")
+		if (!menu) return
+		const measure = () => setHeight(menu.getBoundingClientRect().height - 12)
+		measure()
+		const observer = new ResizeObserver(measure)
+		observer.observe(menu)
+		return () => observer.disconnect()
+	}, [anchor])
+
 	const closePanel = () => {
-		const opener = document.querySelector<HTMLButtonElement>(
-			".file-menu__item--open",
-		)
+		const opener = anchor?.current?.querySelector<HTMLButtonElement>("button")
 		dispatch(closeMenu())
 		requestAnimationFrame(() => opener?.focus())
 	}
-	if (!openMenu.startsWith("file-")) return null
-
+	const panelKeys = (event: KeyboardEvent<HTMLDivElement>) => {
+		if (event.key !== "Escape" && event.key !== "ArrowLeft") return
+		event.preventDefault()
+		event.stopPropagation()
+		closePanel()
+	}
 	const print = () => {
 		dispatch(closeBackstage())
 		void files.print()
 	}
-
 	const saveAs = (format: ImageFormat) => {
+		dispatch(closeBackstage())
 		dispatch(closeMenu())
 		void files.saveAs(format)
 	}
+	const importFile = () => {
+		dispatch(closeBackstage())
+		dispatch(closeMenu())
+		void files.pasteFrom()
+	}
 
 	return (
-		<div className="file-menu__right" data-keytip-layer="menu" data-keytip-auto>
-			<div className="file-menu__right-heading">
-				<button
-					type="button"
-					className="file-menu__back"
-					autoFocus
-					aria-label={t("shell.file.back")}
-					onClick={closePanel}
-				>
-					<Icon name="back" size={14} />
-				</button>
-				<div className="file-menu__right-title">{t(titleKey)}</div>
-			</div>
-			<div className="file-menu__panel-body">
+		<Menu side sticky width={180}>
+			<div
+				className="file-menu__right"
+				onKeyDownCapture={panelKeys}
+				style={{ maxHeight: height }}
+			>
 				{openMenu === "file-import" ? (
-					<ChoiceRow
+					<MenuItem
 						icon="open"
 						label={t("shell.file.from-file")}
-						onClick={files.pasteFrom}
+						onClick={importFile}
 					/>
 				) : openMenu === SAVE_AS_MENU ? (
-					<div
-						className="file-menu__choice-list"
-						data-keytip-layer="menu"
-						data-keytip-auto
-					>
-						<SaveAsChoices
-							onPick={saveAs}
-							onOther={() => dispatch(openDialog("save-as"))}
-						/>
-					</div>
+					<SaveAsChoices
+						onPick={saveAs}
+						onOther={() => dispatch(openDialog("save-as"))}
+					/>
 				) : openMenu === PRINT_MENU ? (
-					<div
-						className="file-menu__choice-list"
-						data-keytip-layer="menu"
-						data-keytip-auto
-					>
-						<PrintChoices onPrint={print} />
-					</div>
-				) : (
-					<RecentPictureList />
-				)}
+					<PrintChoices onPrint={print} />
+				) : null}
 			</div>
-		</div>
+		</Menu>
 	)
 }
